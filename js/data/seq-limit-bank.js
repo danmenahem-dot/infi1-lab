@@ -1,17 +1,17 @@
 /* יחידה 03 · פתרונות מקוריים לפי סדר הבנק במפרט. */
 const r = String.raw;
-const close = (a, b) => Math.abs(a - b) <= 1e-10 * Math.max(1, Math.abs(a), Math.abs(b));
-const logFact = n => {
+export const close = (a, b) => Math.abs(a - b) <= 1e-10 * Math.max(1, Math.abs(a), Math.abs(b));
+export const logFact = n => {
   let sum = 0;
   for (let k = 2; k <= n; k++) sum += Math.log(k);
   return sum;
 };
-const step = (kind, tex, what, why, rule, goal, holds, expand, [q, right, wrong, fb], say) => ({
+export const step = (kind, tex, what, why, rule, goal, holds, expand, [q, right, wrong, fb], say) => ({
   kind, tex, what, why, rule, goal, holds, rel: '', noPre: true, say,
   expand: expand.map(([tex, rule, warn]) => ({ tex, rule, warn })),
   choice: { q, opts: [{ t: wrong, fb }, { t: right, ok: true }] },
 });
-const board = (id, level, title, start, identify, tool, domain, steps, takeaway, answer, sample, alternative) => ({
+export const board = (id, level, title, start, identify, tool, domain, steps, takeaway, answer, sample, alternative) => ({
   id, level, title, start, pre: r`\lim_{n\to\infty}`, task: 'חשבו את הגבול \\(\\displaystyle\\lim_{n\\to\\infty}' + start + '\\).',
   v: { name: 'n', type: 'n' }, identify, tool, domain, takeaway, answer, sample, alternative,
   steps: steps.map((s, i) => (level + i) % 2 ? { ...s, choice: { ...s.choice, opts: [...s.choice.opts].reverse() } } : s),
@@ -25,7 +25,7 @@ const eulerExponent = n => 10*n/(n - 3);
 const ratioBinomial = n => (3*n + 1)*(3*n + 2)*(3*n + 3)/((n + 1)*(2*n + 1)*(2*n + 2));
 const ratioGrowth = n => 3*Math.exp(-n*Math.log1p(1/n));
 const euler = n => Math.exp(2*n*Math.log1p(5/(n - 3)));
-const generalEuler = r`בצורה הכללית בודקים את התוספת ואת המעריך. אם \(u_n\to0\), גם \(u_nv_n\to L\) והבסיס \(1+u_n>0\) החל ממקום מסוים, אז \[(1+u_n)^{v_n}\to e^L.\] זאת אותה התאמה שעשינו בלוח. השבר \(1/u_n\) הוא המעריך הפנימי, והמעריך החיצוני הוא המכפלה \(u_nv_n\). ראו <a href="#/u03/summary">את ההצדקה בתיאוריה</a>.`;
+export const generalEuler = r`בצורה הכללית בודקים את התוספת ואת המעריך. אם \(u_n\to0\), גם \(u_nv_n\to L\) והבסיס \(1+u_n>0\) החל ממקום מסוים, אז \[(1+u_n)^{v_n}\to e^L.\] זאת אותה התאמה שעשינו בלוח. השבר \(1/u_n\) הוא המעריך הפנימי, והמעריך החיצוני הוא המכפלה \(u_nv_n\). ראו <a href="#/u03/summary">את ההצדקה בתיאוריה</a>.`;
 
 export const ADDITIONAL_LIMITS = [
   board('lead-n4', 1, 'מנה שבה המכנה גדל מהר יותר', r`\frac{3n^2+1}{n^4+2n}`,

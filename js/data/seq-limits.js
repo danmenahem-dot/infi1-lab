@@ -1,6 +1,8 @@
 /* יחידה 03 — דוגמת הלוח החי: כפל בצמוד (חלק ב, סעיף 9.3). תוכן מקורי.
    \k{id}{…} = איבר שעובר בין שורות, \op{kind}{…} = צבע הפעולה. */
+const r = String.raw;
 import { ADDITIONAL_LIMITS } from './seq-limit-bank.js';
+import { HARD_LIMITS } from './seq-limit-hard.js';
 const A = 'n^2+8n+3';
 const R = `\\sqrt{${A}}`;
 
@@ -42,9 +44,9 @@ export const conjugate = {
       rule: String.raw`\((a-b)(a+b)=a^2-b^2\), וגם \(\left(\sqrt{x}\right)^2=x\) כאשר \(x\ge0\).`,
       goal: 'במונה כבר אין שורש. המכנה לא השתנה.',
       expand: [
-        { tex: String.raw`(a-b)(a+b)=a^2+ab-ab-b^2=a^2-b^2`, rule: 'פתיחת סוגריים: כל איבר בכל איבר. האיברים \(ab\) וגם \(-ab\) מבטלים זה את זה.' },
+        { tex: String.raw`(a-b)(a+b)=a^2+ab-ab-b^2=a^2-b^2`, rule: r`פתיחת סוגריים: כל איבר בכל איבר. האיברים \(ab\) וגם \(-ab\) מבטלים זה את זה.` },
         { tex: String.raw`\left(${R}\right)^2=${A}`, rule: String.raw`ריבוע של שורש: \(\left(\sqrt{x}\right)^2=x\). כאן \(${A}>0\).` },
-        { tex: String.raw`\left(${R}-n\right)\left(${R}+n\right)=\left(${A}\right)-n^2`, rule: 'שמים את \(a^2\) בסוגריים, כדי שהמינוס יחול רק על \(n^2\).', warn: String.raw`בלי סוגריים קל לטעות ולכתוב \(-n^2\) בצורה \(+n^2\), או לשכוח לרבע את \(n\).` },
+        { tex: String.raw`\left(${R}-n\right)\left(${R}+n\right)=\left(${A}\right)-n^2`, rule: r`שמים את \(a^2\) בסוגריים, כדי שהמינוס יחול רק על \(n^2\).`, warn: String.raw`בלי סוגריים קל לטעות ולכתוב \(-n^2\) בצורה \(+n^2\), או לשכוח לרבע את \(n\).` },
       ],
       mistakes: [
         { tex: String.raw`\frac{${A}+n^2}{${R}+n}`, msg: String.raw`הסימן של \(n^2\) התהפך. בהפרש ריבועים \((a-b)(a+b)=a^2\,\boldsymbol{-}\,b^2\).` },
@@ -275,5 +277,5 @@ export const sandwichSum = {
   takeaway: 'כשמספר המחוברים תלוי במשתנה \\(n\\), אי אפשר לחשב גבול של כל מחובר ולסכום. חוסמים כל מחובר בביטוי שאינו תלוי במשתנה \\(k\\), סוכמים, ומשתמשים בסנדוויץ\'.',
 };
 
-export const LIMIT_BANK = [leading, ...ADDITIONAL_LIMITS.slice(0, 6), sandwichSum, ...ADDITIONAL_LIMITS.slice(6)];
+export const LIMIT_BANK = [leading, ...ADDITIONAL_LIMITS.slice(0, 6), sandwichSum, ...ADDITIONAL_LIMITS.slice(6), ...HARD_LIMITS];
 export const BOARDS = [...LIMIT_BANK, conjugate];

@@ -128,8 +128,9 @@ async function checkExample(ex) {
 }
 
 for (const b of BOARDS) await checkExample(b);
-const limitIds = ['lead-4n3','lead-n4','conj-10n','dominant-alt','bounded-trig','ratio-n2-fact','euler-10','sand-sum','binomial-root','ratio-growth'];
-LIMIT_BANK.map(b => b.id).join() === limitIds.join() && LIMIT_BANK.map(b => b.level).join() === '1,1,2,2,2,3,3,4,4,5'
+const limitIds = ['lead-4n3','lead-n4','conj-10n','dominant-alt','bounded-trig','ratio-n2-fact','euler-10','sand-sum','binomial-root','ratio-growth',
+  'conj-two-roots','exp-hierarchy','root-of-sum','nested-root','cube-root-diff','euler-hard','factorial-ratio','telescoping'];
+LIMIT_BANK.map(b => b.id).join() === limitIds.join() && LIMIT_BANK.map(b => b.level).join() === '1,1,2,2,2,3,3,4,4,5,4,4,4,5,5,5,5,5'
   ? good() : bad('יחידה 03: בנק התרגילים אינו תואם למפרט');
 for (const b of LIMIT_BANK) {
   b.steps.every(st => st.expand?.length) ? good() : bad(b.id + ': חסר פירוק אלגברה');
@@ -175,7 +176,7 @@ for (const b of SEQUENCE_BOARDS) {
   await checkExample(b);
   b.steps.every(st => st.expand?.length && st.choice && st.holds) ? good() : bad(b.id + ': חסרה בדיקה, שאלה או פירוק');
 }
-SEQUENCE_BOARDS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,4,5' ? good() : bad('בנק יחידה 02: צפויות עשר רמות לפי המפרט');
+SEQUENCE_BOARDS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,4,5,4,4,5,5,5,5' ? good() : bad('בנק יחידה 02: עשר רמות לפי המפרט ועוד שש קשות');
 for (let start = 0; start <= 8; start++) for (let end = start; end <= 10; end++) {
   const model = geometricWindow(start, end);
   model.count === end - start + 1 && model.sum === 3 ** (end + 1) - 3 ** start
@@ -196,6 +197,9 @@ trend.map(p => p.inside).join() === 'true,true,true,true,false,false'
     const glued = t.match(/[א-ת]־?\\{1,2}\(/g), joined = t.match(/\\{1,2}\),\s*\\{1,2}\(/g);
     glued ? bad(`${name}: תחילית צמודה לנוסחה ×${glued.length}`) : good();
     joined ? bad(`${name}: נוסחאות מופרדות בפסיק ×${joined.length}`) : good();
+    // מחרוזת רגילה ('...') עם \( בודד: JavaScript בולע את הלוכסן ונשאר "(" בלי נוסחה. צריך r`...` או \\(
+    const swallowed = t.split('\n').flatMap(l => [...l.replace(/`[^`]*`/g, '``').matchAll(/(?<![`\w])'((?:[^'\\\n]|\\.)*)'/g)].filter(m => /(?<!\\)\\[(\[]/.test(m[1])));
+    swallowed.length ? bad(`${name}: \\( בתוך מחרוזת רגילה ×${swallowed.length}: ${swallowed[0][1].slice(0, 40)}`) : good();
   }
 }
 

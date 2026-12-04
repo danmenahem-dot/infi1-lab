@@ -231,7 +231,7 @@ async function walkBoard(hash) {
   const show = btn('הראה את הצעד'); if (show) { show.click(); await wait(250); scan(`${hash} הראה את הצעד`); }
 }
 for (let i = 1; i <= FOUNDATIONS.length; i++) await walkBoard(`#/u01/board/${i}`);
-for (let i = 1; i <= 10; i++) await walkBoard(`#/u02/board/${i}`);
+for (let i = 1; i <= SEQUENCE_BOARDS.length; i++) await walkBoard(`#/u02/board/${i}`);
 for (let i = 1; i <= LIMIT_BANK.length; i++) await walkBoard(`#/u03/board/${i}`);
 await walkBoard('#/u03/board/demo');
 for (let i = 1; i <= 10; i++) await walkBoard(`#/alg/fractions/board/${i}`);

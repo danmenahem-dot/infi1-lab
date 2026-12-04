@@ -1,17 +1,7 @@
 /* יחידה 02 · בנק התרגילים. כל שורת טענה כוללת בדיקה מספרית ושאלת בחירה. */
 const r = String.raw;
-const sum = (n, term) => Array.from({ length: n }, (_, i) => term(i)).reduce((a, b) => a + b, 0);
-const eq = (a, b) => Math.abs(a - b) <= 1e-10 * Math.max(1, Math.abs(a), Math.abs(b));
-const step = (kind, tex, what, why, rule, goal, holds, expand, [q, right, wrong, fb]) => ({
-  kind, tex, what, why, rule, goal, holds, rel: '',
-  expand: expand.map(([tex, rule, warn]) => ({ tex, rule, warn })),
-  choice: { q, opts: [{ t: wrong, fb }, { t: right, ok: true }] },
-});
-const board = (n, level, title, task, start, identify, tool, steps, takeaway) => ({
-  id: 'u02-e' + n, level, title, task, start, identify, tool,
-  domain: r`היחידה משתמשת באינדקסים טבעיים חיוביים. בודקים את האינדקס הראשון בכל נוסחה ואת סימן המכנה לפני השוואת שברים.`,
-  v: { name: 'n', type: 'n' }, steps, takeaway,
-});
+import { sum, eq, step, board } from './sequence-helpers.js';
+import { SEQUENCE_HARD } from './sequence-hard-boards.js';
 const a1 = n => (2 * n - 1) / (n + 1);
 const a4 = n => n / (n + 2);
 const a5 = n => (-1) ** n / (n + 1);
@@ -21,7 +11,7 @@ const a8 = n => n / (n * n + 1);
 const a9 = n => (-1) ** n;
 const a10 = n => n * n - 4 * n;
 
-export const SEQUENCE_BOARDS = [
+const BASE_BOARDS = [
   board(1, 1, 'שלושה איברים לפי נוסחה', r`מצאו את שלושת האיברים הראשונים של \(a_n=\frac{2n-1}{n+1}\).`,
     r`a_n=\frac{2n-1}{n+1}`, 'האינדקס בוחר את האיבר. הערך מתקבל אחרי הצבה.', 'מציבים את אותו אינדקס בכל הופעה שלו, במונה ובמכנה.', [
       step('substitute', r`a_1=\frac12`, 'הצבנו אחת בכל מקום שבו הופיע האינדקס.', r`אנחנו מחפשים את הערך של האיבר הראשון. המספר הקטן בכתיב \(a_1\) בוחר את הקלט. מכניסים את אותה אחת למונה ולמכנה כדי לקבל שבר מספרי.`, 'מציבים באותה נוסחה בשני חלקי השבר.', 'קיבלנו את הערך הראשון.',
@@ -162,3 +152,5 @@ export const SEQUENCE_BOARDS = [
         ['מתי מתקבל המינימום?', 'כשהאינדקס שווה שתיים.', 'כשהאינדקס שווה אחת.', 'הריבוע מתאפס רק באינדקס שתיים.']),
     ], 'סימן ההפרש יכול להשתנות. כתבו במפורש את האינדקס שממנו מתחילה המונוטוניות.'),
 ];
+
+export const SEQUENCE_BOARDS = [...BASE_BOARDS, ...SEQUENCE_HARD];

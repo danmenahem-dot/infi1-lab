@@ -7,7 +7,7 @@ import { limitTheory } from './seq-limit-theory.js';
 import { sandwichLab, eulerLab } from './seq-limit-labs.js';
 
 const r = String.raw;
-export const TABS = [['summary', 'תיאוריה'], ['tools', 'ארגז כלים'], ['board', 'לוח חי: 10 תרגילים'], ['which', 'איזה כלי?'], ['eps', 'מעבדת ε–N'], ['sandwich', 'מעבדת סנדוויץ׳'], ['euler', 'מעבדת אוילר']];
+export const TABS = [['summary', 'תיאוריה'], ['tools', 'ארגז כלים'], ['board', 'לוח חי'], ['which', 'איזה כלי?'], ['eps', 'מעבדת ε–N'], ['sandwich', 'מעבדת סנדוויץ׳'], ['euler', 'מעבדת אוילר']];
 
 function summary() {
   return h('div', {},
