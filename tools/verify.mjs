@@ -14,6 +14,7 @@ import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
 import { SEQUENCE_MODELS, sequenceWindow, geometricWindow } from '../js/data/sequence-model.js';
 import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } from '../js/data/found-trainer.js';
 import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
+import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
 
 const ce = new ComputeEngine();
 setEngine(Promise.resolve(ce));
@@ -267,6 +268,22 @@ for (const sq of EPS_SEQS) {
   let mono = true;
   for (let n = 1; n < 20000; n++) if (Math.abs(sq.a(n + 1) - sq.L) > Math.abs(sq.a(n) - sq.L) + 1e-15) { mono = false; break; }
   mono ? good() : bad(`${sq.id}: השגיאה אינה יורדת`);
+}
+
+// יחידה 04: מעבדת רצועת ε (הנוסחה ל־N מספיקה; מועמד שגוי נכשל) וקורי עכביש (נקודות שבת צפויות)
+for (const sq of STRIP_SEQS) {
+  kx(sq.tex, sq.id);
+  for (const eps of [0.9, 0.5, 0.2, 0.1, 0.05]) {
+    if (sq.converges) { const N = Math.floor(sq.formulaN(eps)) + 1; stripState(sq, eps, N).ok ? good() : bad(`${sq.id}: N=${N} לא מספיק ל־ε=${eps}`); }
+    else !stripState(sq, eps, 300).ok ? good() : bad(`${sq.id}: מועמד שגוי התקבל כגבול`);
+  }
+  stripPoints(sq, 0.5, 10, 80).length === 80 ? good() : bad(sq.id + ': מספר נקודות');
+}
+for (const sq of COBWEB_SEQS) {
+  kx(sq.tex, sq.id);
+  const fp = fixedPoints(sq.f, sq.lo, sq.hi);
+  fp.length === sq.fixed.length && fp.every((x, i) => Math.abs(x - sq.fixed[i]) < 1e-4) ? good() : bad(`${sq.id}: נקודות שבת ${fp} ≠ ${sq.fixed}`);
+  orbit(sq.f, sq.start, 8).every(Number.isFinite) && sq.start >= sq.lo && sq.start <= sq.hi ? good() : bad(sq.id + ': מסלול לא סופי');
 }
 
 // בודק הצעדים: סיווג קלטים לדוגמה

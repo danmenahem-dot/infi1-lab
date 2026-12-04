@@ -109,6 +109,8 @@ select.inp{font:inherit;font-size:.9rem;background:var(--raise);color:var(--ink)
 .op-split{color:var(--op-factor)}.op-exponent{color:var(--op-induct)}.op-complete{color:var(--op-square)}
 .op-sign{color:var(--op-signflip)}.op-subseq{color:var(--op-abs)}.op-difference{color:var(--op-expand)}
 .op-ratio{color:var(--op-cancel)}.op-divideBoth{color:var(--op-divide)}.op-sumBounds{color:var(--op-mult)}
+.op-epsilon{color:var(--op-solve)}.op-estimate{color:var(--op-bound)}.op-findN{color:var(--op-divide)}.op-chooseN{color:var(--op-induct)}.op-conclude{color:var(--op-check)}
+.op-guess{color:var(--op-sets)}.op-fixed{color:var(--op-solve)}.op-monotone{color:var(--op-cancel)}
 .op-reciprocal{color:var(--op-flip)}.op-splitFraction{color:var(--op-factor)}.op-rootScale{color:var(--op-square)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--dim);margin:4px 0}
 .legend span::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:3px;margin-inline-end:.35em;vertical-align:-1px;background:currentColor}

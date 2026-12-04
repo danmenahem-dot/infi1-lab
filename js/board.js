@@ -15,6 +15,8 @@ export const KINDS = {
   sign: 'בדיקת סימן', subseq: 'תתי־סדרות', difference: 'הפרש שכנים', ratio: 'מנת שכנים',
   divideBoth: 'חלוקת שני האגפים', sumBounds: 'סכימת חסמים',
   reciprocal: 'כתיבה באמצעות ההופכי', splitFraction: 'פיצול שבר', rootScale: 'הכנסת גורם לתוך השורש',
+  epsilon: 'דרישת הדיוק', estimate: 'הערכה מלמעלה', findN: 'גילוי N', chooseN: 'בחירת N', conclude: 'מסקנה לפי ההגדרה',
+  guess: 'השערה מהאיברים', fixed: 'נקודת שבת', monotone: 'מונוטוניות',
 };
 
 const strokePath = pts => {
@@ -169,6 +171,9 @@ export function liveBoard(ex) {
       board.append(row);
     }
     if (shown === steps.length && ex.takeaway) board.append(h('div', { class: 'try', html: rich('<b>מה לוקחים לתרגילים אחרים?</b> ' + ex.takeaway) }));
+    if (shown === steps.length && ex.formal) board.append(h('details', { class: 'try alternative', ontoggle(e) {
+      if (e.currentTarget.open) fit(e.currentTarget);
+    } }, h('summary', {}, 'ההוכחה בנוסח להגשה'), h('div', { html: rich(ex.formal) })));
     if (shown === steps.length && ex.alternative) board.append(h('details', { class: 'try alternative', ontoggle(e) {
       if (e.currentTarget.open) fit(e.currentTarget);
     } }, h('summary', {}, 'דרך חלופית'), h('div', { html: rich(ex.alternative) })));

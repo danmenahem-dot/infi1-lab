@@ -4,9 +4,11 @@ import * as seq from './pages/seq-limit.js';
 import * as found from './pages/found.js';
 import * as sequences from './pages/sequences.js';
 import * as frac from './pages/fractions.js';
+import * as defs from './pages/defs.js';
 import { FOUNDATIONS } from './data/found-boards.js';
 import { SEQUENCE_BOARDS } from './data/sequence-boards.js';
 import { LIMIT_BANK } from './data/seq-limits.js';
+import { DEF_BOARDS } from './data/def-boards.js';
 
 if (window.MathfieldElement) window.MathfieldElement.soundsDirectory = null;   // בלי צלילי מקלדת
 
@@ -17,7 +19,8 @@ const UNITS = [
   ['01', 'יסודות מתמטיים ואינדוקציה', '#/u01/summary', FOUNDATIONS.length, 16, 'תיאוריה, ארגז כלים, לוח חי, מאמן ומעבדות'],
   ['02', 'סדרות, חסימות ומונוטוניות', '#/u02/summary', SEQUENCE_BOARDS.length, 16, 'תיאוריה, ארגז כלים, לוח חי ומעבדות'],
   ['03', 'חישובי גבולות של סדרות', '#/u03/summary', LIMIT_BANK.length, 18, 'תיאוריה, לוח חי, מאמן ומעבדות ε–N, סנדוויץ׳ ואוילר'],
-  ['04', 'הוכחות גבול וסדרות רקורסיביות'], ['05', 'פונקציות, תחום הגדרה ותמונה'], ['06', 'חח"ע, על, זוגיות, הרכבה והופכית'],
+  ['04', 'הוכחות גבול וסדרות רקורסיביות', '#/u04/summary', DEF_BOARDS.length, 16, 'תיאוריה, ארגז כלים, לוח חי, מאמן ומעבדות ε–N וקורי עכביש'],
+  ['05', 'פונקציות, תחום הגדרה ותמונה'], ['06', 'חח"ע, על, זוגיות, הרכבה והופכית'],
   ['07', 'חסימות, מונוטוניות, מחזוריות וגרפים'], ['08', 'גבולות של פונקציות'], ['09', 'רציפות ואי־רציפות'],
   ['10', 'הגדרת הנגזרת וכללי גזירה'], ['11', 'משפטי החשבון הדיפרנציאלי ולופיטל'], ['12', 'חקירת פונקציות ובעיות קיצון'],
   ['13', 'אינטגרלים לא מסוימים'], ['14', 'שברים רציונליים ואינטגרציה טריגונומטרית'], ['15', 'אינטגרל מסוים ויישומים'],
@@ -79,6 +82,7 @@ function route() {
   if (id === 'u01') title = found.page(app, a, b);
   else if (id === 'u02') title = sequences.page(app, a, b);
   else if (id === 'u03') title = seq.page(app, a, b);
+  else if (id === 'u04') title = defs.page(app, a, b);
   else if (id === 'alg' && a === 'fractions') title = frac.page(app, b, c);
   else if (id === 'alg') { algZone(); title = 'אלגברה'; }
   else if (id === 'proofs') { soon('הוכחות', 'אזור ההוכחות ייבנה בשלבים הבאים: מה נתון, מה רוצים, האינטואיציה, איך מגלים את האסטרטגיה, ההוכחה הפורמלית ולמה כל מעבר תקף.'); title = 'הוכחות'; }

@@ -22,6 +22,8 @@ import { FOUND_ITEMS } from '../js/data/found-trainer.js';
 import { FOUNDATIONS } from '../js/data/found-boards.js';
 import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
 import { LIMIT_BANK } from '../js/data/seq-limits.js';
+import { DEF_BOARDS } from '../js/data/def-boards.js';
+import { DEF_ITEMS } from '../js/data/def-trainer.js';
 const f = document.getElementById('f'), log = document.getElementById('log'), sum = document.getElementById('sum');
 const BAD = /\[object|undefined|NaN|\bnull\b/;
 const SPOKEN_N = /(?<![\p{L}\p{M}])אן(?![\p{L}\p{M}])/u;
@@ -94,7 +96,7 @@ await go('#/u03/board/7');
 }
 
 // מסכים סטטיים
-for (const h of ['#/', '#/u01/summary', '#/u01/tools', '#/u01/lab', '#/u02/summary', '#/u02/tools', '#/u02/lab', '#/u03/summary', '#/u03/tools', '#/u03/eps', '#/u03/sandwich', '#/u03/euler', '#/alg', '#/alg/fractions/learn', '#/proofs', '#/exam', '#/mistakes']) { await go(h); scan(h); }
+for (const h of ['#/', '#/u01/summary', '#/u01/tools', '#/u01/lab', '#/u02/summary', '#/u02/tools', '#/u02/lab', '#/u03/summary', '#/u03/tools', '#/u03/eps', '#/u03/sandwich', '#/u03/euler', '#/u04/summary', '#/u04/tools', '#/alg', '#/alg/fractions/learn', '#/proofs', '#/exam', '#/mistakes']) { await go(h); scan(h); }
 
 await go('#/');
 {
@@ -185,7 +187,7 @@ async function walkBoard(hash) {
   }
   btn('מצב מפורט').click(); await wait(150); scan(`${hash} מצב מפורט`);
   const induction = /^#\/u01\/board\//.test(hash) && Number(hash.split('/').at(-1)) >= 11;
-  if (mobile) scanFormulas(D(), hash + ' מצב מפורט', induction || /^#\/u0[23]\//.test(hash));
+  if (mobile) scanFormulas(D(), hash + ' מצב מפורט', induction || /^#\/u0[234]\//.test(hash));
   btn('⏮ מההתחלה').click(); await wait(200);
   btn('נסה לבד').click(); await wait(200); scan(`${hash} נסה לבד`);
   const i = Number(hash.split('/').at(-1)) - 1;
@@ -214,7 +216,7 @@ async function walkBoard(hash) {
     note(!!D().querySelector('.bl[data-i="1"]'), `${hash}: לא התקדם אחרי תשובה שקולה`);
     return;
   }
-  const choice = (hash.startsWith('#/u02/board/') ? SEQUENCE_BOARDS[i] : hash.startsWith('#/u03/board/') ? LIMIT_BANK[i] : null)?.steps[0].choice;
+  const choice = (hash.startsWith('#/u02/board/') ? SEQUENCE_BOARDS[i] : hash.startsWith('#/u03/board/') ? LIMIT_BANK[i] : hash.startsWith('#/u04/board/') ? DEF_BOARDS[i] : null)?.steps[0].choice;
   for (let k = 0; k < (choice ? 4 : 6); k++) { const hb = btn('רמז'); if (!hb || hb.disabled) break; hb.click(); await wait(60); }
   scan(`${hash} רמזים`);
   if (choice) {
@@ -233,6 +235,7 @@ async function walkBoard(hash) {
 for (let i = 1; i <= FOUNDATIONS.length; i++) await walkBoard(`#/u01/board/${i}`);
 for (let i = 1; i <= SEQUENCE_BOARDS.length; i++) await walkBoard(`#/u02/board/${i}`);
 for (let i = 1; i <= LIMIT_BANK.length; i++) await walkBoard(`#/u03/board/${i}`);
+for (let i = 1; i <= DEF_BOARDS.length; i++) await walkBoard(`#/u04/board/${i}`);
 await walkBoard('#/u03/board/demo');
 for (let i = 1; i <= 10; i++) await walkBoard(`#/alg/fractions/board/${i}`);
 
@@ -261,6 +264,7 @@ async function walkWhich(base, items) {
 }
 await walkWhich('#/u03/which', TOOL_ITEMS);
 await walkWhich('#/u01/which', FOUND_ITEMS);
+if (DEF_ITEMS.length) await walkWhich('#/u04/which', DEF_ITEMS);
 
 // מעבדת יחידה 01: מחוונים, תיבות סימון ובחירות
 await go('#/u01/lab');
@@ -273,6 +277,27 @@ await go('#/u01/lab');
   scan('u01/lab אחרי מחוונים');
   for (const c of D().querySelectorAll('#app input[type=checkbox]')) { c.click(); await wait(15); scan('u01/lab תיבת סימון'); c.click(); }
   for (const sel of D().querySelectorAll('#app select')) for (let i = 0; i < sel.options.length; i++) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change')); await wait(15); scan(`u01/lab בחירה ${i}`); }
+}
+
+// מעבדות יחידה 04: רצועת ε ובחירת N, וקורי עכביש
+await go('#/u04/lab');
+{
+  const strip = D().querySelector('[data-u04-lab=strip]'), web = D().querySelector('[data-u04-lab=cobweb]');
+  const set = (el, v, ev = 'input') => { el.value = v; el.dispatchEvent(new Event(ev)); };
+  const [eps, nn] = strip.querySelectorAll('input[type=range]'), pick = strip.querySelector('select');
+  note(strip.querySelectorAll('circle').length === 80, 'מעבדת ε: 80 נקודות');
+  set(eps, 0.5); set(nn, 0); note(strip.textContent.includes('לא עובד'), 'מעבדת ε: N=0 לא עובד ל־ε=0.5 בסדרה (4n+1)/(2n+3)');
+  set(nn, 40); note(strip.textContent.includes('בתוך הרצועה'), 'מעבדת ε: N=40 עובד');
+  for (let i = 0; i < pick.options.length; i++) for (const [e, n] of [[1, 0], [0.05, 30], [0.05, 80]]) {
+    set(pick, i, 'change'); set(eps, e); set(nn, n); await wait(15); scan(`מעבדת ε סדרה ${i + 1}, ε=${e}, N=${n}`);
+  }
+  const wsel = web.querySelector('select'), [start, steps] = web.querySelectorAll('input[type=range]');
+  for (let i = 0; i < wsel.options.length; i++) for (const f of [0, 0.5, 1]) {
+    set(wsel, i, 'change'); set(start, +start.min + f * (+start.max - +start.min)); set(steps, f === 1 ? 25 : 3); await wait(15); scan(`קורי עכביש ${i + 1} ב־${f}`);
+  }
+  note(web.querySelectorAll('polyline').length === 2, 'קורי עכביש: עקומה ומסלול');
+  set(wsel, 0, 'change'); note(web.textContent.includes('נקודות שבת'), 'קורי עכביש: מוצגות נקודות שבת');
+  scan('u04/lab אחרי שינויים');
 }
 
 res.done = true;
