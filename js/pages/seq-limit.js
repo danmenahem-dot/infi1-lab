@@ -1,5 +1,5 @@
 /* יחידה 03 — חישובי גבולות של סדרות: סיכום, ארגז כלים, לוח חי, מאמן "איזה כלי?", מעבדת ε–N. */
-import { h, s, R, rich, tex, tabsNav, feedback } from '../ui.js';
+import { h, s, R, rich, tex, tabsNav, feedback, ltr } from '../ui.js';
 import { boardPage, whichPage } from './shared.js';
 import { BOARDS } from '../data/seq-limits.js';
 import { TOOL_ITEMS, EPS_SEQS } from '../data/seq-trainer.js';
@@ -79,7 +79,7 @@ const which = arg => whichPage(TOOL_ITEMS, '#/u03/which', arg);
 /* ---------- מעבדת ε–N ---------- */
 function epsLab() {
   let sq = EPS_SEQS[0], eps = 0.1, N = 5;
-  const sel = h('select', { class: 'inp', 'aria-label': 'סדרה', onchange() { sq = EPS_SEQS[+sel.value]; draw(); } }, EPS_SEQS.map((x, i) => h('option', { value: i }, x.label)));
+  const sel = h('select', { class: 'inp', 'aria-label': 'סדרה', onchange() { sq = EPS_SEQS[+sel.value]; draw(); } }, EPS_SEQS.map((x, i) => h('option', { value: i }, ltr(x.label))));
   const epsIn = h('input', { type: 'range', min: '-2.3', max: '-0.3', step: '0.01', value: String(Math.log10(eps)), 'aria-label': 'אפסילון', oninput() { eps = 10 ** +epsIn.value; draw(); } });
   const nIn = h('input', { type: 'range', min: '0', max: '400', step: '1', value: String(N), 'aria-label': 'N', oninput() { N = +nIn.value; draw(); } });
   const epsVal = h('span', { class: 'val' }), nVal = h('span', { class: 'val' });
@@ -98,10 +98,10 @@ function epsLab() {
       s('rect', { x: 50, y: Y(sq.L + eps), width: 650, height: Math.max(1, Y(sq.L - eps) - Y(sq.L + eps)), fill: 'var(--ok)', opacity: '0.16' }),
       s('line', { x1: 50, x2: 700, y1: Y(sq.L), y2: Y(sq.L), stroke: 'var(--ok)', 'stroke-dasharray': '6 4' }),
       s('line', { x1: 50, x2: 50, y1: 10, y2: 315, stroke: 'var(--dim)' }), s('line', { x1: 50, x2: 700, y1: 315, y2: 315, stroke: 'var(--dim)' }),
-      s('text', { x: 8, y: Y(sq.L) + 5, 'font-size': '14' }, `L=${sq.L}`),
+      s('text', { x: 8, y: Y(sq.L) + 5, 'font-size': '14' }, ltr(`L=${sq.L}`)),
       s('line', { x1: X(N + 0.5), x2: X(N + 0.5), y1: 10, y2: 315, stroke: 'var(--acc)', 'stroke-width': 2 }),
-      s('text', { x: X(N + 0.5) + 4, y: 24, 'font-size': '14', fill: 'var(--acc)' }, `N=${N}`),
-      s('text', { x: 690, y: 333, 'font-size': '12', 'text-anchor': 'end' }, `n ≤ ${nMax}`));
+      s('text', { x: X(N + 0.5) + 4, y: 24, 'font-size': '14', fill: 'var(--acc)' }, ltr(`N=${N}`)),
+      s('text', { x: 690, y: 333, 'font-size': '12', 'text-anchor': 'end' }, ltr(`n ≤ ${nMax}`)));
     const step = nMax > 150 ? Math.ceil(nMax / 150) : 1;
     let firstBad = null;
     for (let n = 1; n <= nMax; n++) {
@@ -110,8 +110,8 @@ function epsLab() {
       if (n % step && !(n > N && out)) continue;
       svg.append(s('circle', { cx: X(n), cy: Y(sq.a(n)), r: n > N && out ? 4.5 : 3, fill: n <= N ? 'var(--dim)' : out ? 'var(--bad)' : 'var(--ok)' }));
     }
-    epsVal.textContent = `ε = ${eps < 0.01 ? eps.toExponential(1) : eps.toFixed(3)}`;
-    nVal.textContent = `N = ${N}`;
+    epsVal.textContent = ltr(`ε = ${eps < 0.01 ? eps.toExponential(1) : eps.toFixed(3)}`);
+    nVal.textContent = ltr(`N = ${N}`);
     info.innerHTML = rich(r`הכלל: לכל \(n>N\) צריך \(|a_n-${sq.L}|<\varepsilon\). הנקודות האפורות (\(n\le N\)) לא נבדקות. ה־N הקטן ביותר שמתאים ל־ε הזה: \(N=${nMin}\). הנוסחה מההוכחה נותנת \(N=${fN}\).`);
     if (firstBad != null) fb.no(r`ה־N שבחרתם לא מספיק: \(a_{${firstBad}}\) מחוץ לרצועה, כי \(|a_{${firstBad}}-${sq.L}|\approx${err(firstBad).toPrecision(3)}\ge\varepsilon\). הגדילו את N.`);
     else fb.ok(N > nMin ? r`N מתאים. הוא גדול מהמינימום (\(${nMin}\)), וזה מותר: גם כל N גדול יותר מתאים.` : r`N מתאים, והוא הקטן ביותר שמתאים ל־ε הזה.`);

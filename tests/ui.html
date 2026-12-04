@@ -29,7 +29,26 @@ function note(ok, msg) { ok ? res.pass++ : (res.fail++, res.errors.push(msg)); i
 function scan(where) {
   const txt = D().getElementById('app').innerText + '\n' + D().querySelector('header').innerText;
   const m = txt.match(BAD);
+  const mb = badMinus(); note(!mb.length, `${where}: מינוס בצד הלא נכון: "${mb[0]}"`);
   note(!m, `${where}: נמצא "${m && m[0]}" ליד: ${m ? txt.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ') : ''}`);
+}
+// מינוס לפני ספרה חייב להיות מצד שמאל של הספרה על המסך (מספר שלילי ב־RTL שלא בודד כיוונית מוצג "2-"). KaTeX מטפל בעצמו ולכן מדלגים עליו
+function badMinus() {
+  const doc = D(), out = [], w = doc.createTreeWalker(doc.getElementById('app'), W().NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    if (n.parentElement.closest('.katex')) continue;
+    for (const m of n.data.matchAll(/[−-](?=\d)/g)) {
+      const r = (a, b) => { const g = doc.createRange(); g.setStart(n, a); g.setEnd(n, b); return g.getBoundingClientRect(); };
+      const mi = r(m.index, m.index + 1), di = r(m.index + 1, m.index + 2);
+      const ctx = n.data.slice(Math.max(0, m.index - 6), m.index + 6);
+      if (mi.width && di.width && mi.left >= di.left) out.push('הפוך על המסך: ' + ctx);
+      // בדיקה שאינה תלויה במנוע: המינוס חייב לשבת בבידוד LTR (U+2066…U+2069, או אלמנט עם direction:ltr ו־unicode-bidi:isolate), אחרת מכשירים אחרים (iOS) יציגו אותו הפוך
+      const inLRI = n.data.lastIndexOf('\u2066', m.index) > n.data.lastIndexOf('\u2069', m.index);
+      const cs = W().getComputedStyle(n.parentElement), isoEl = cs.direction === 'ltr' && /isolate|embed|override/.test(cs.unicodeBidi) || n.parentElement.closest('bdi[dir=ltr]');
+      if (!inLRI && !isoEl) out.push('לא מבודד כיוונית: ' + ctx);
+    }
+  }
+  return out;
 }
 async function go(hash) { W().location.hash = hash; await wait(350); }
 const btn = (label, root = D()) => [...root.querySelectorAll('button')].find(b => b.textContent.trim() === label);
@@ -101,7 +120,7 @@ await go('#/u01/lab');
   const sliders = [...D().querySelectorAll('#app input[type=range]')];
   note(sliders.length >= 8, `u01/lab: צפויים לפחות 8 מחוונים, נמצאו ${sliders.length}`);
   for (const s of sliders) for (const frac of [0, 0.5, 1]) {
-    s.value = +s.min + frac * (+s.max - +s.min); s.dispatchEvent(new Event('input')); await wait(15);
+    s.value = +s.min + frac * (+s.max - +s.min); s.dispatchEvent(new Event('input')); await wait(15); scan(`u01/lab מחוון ${s.getAttribute('aria-label')} ב־${frac}`);
   }
   scan('u01/lab אחרי מחוונים');
   for (const c of D().querySelectorAll('#app input[type=checkbox]')) { c.click(); await wait(15); scan('u01/lab תיבת סימון'); c.click(); }

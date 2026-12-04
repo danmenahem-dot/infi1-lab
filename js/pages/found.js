@@ -1,5 +1,5 @@
 /* יחידה 01 — יסודות מתמטיים ואינדוקציה: תיאוריה, ארגז כלים, לוח חי (10 תרגילים), מאמן "איזה כלי?", מעבדה. */
-import { h, s, R, rich, tex, tabsNav, feedback } from '../ui.js';
+import { h, s, R, rich, tex, tabsNav, feedback, ltr } from '../ui.js';
 import { boardPage, whichPage } from './shared.js';
 import { FOUNDATIONS } from '../data/found-boards.js';
 import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } from '../data/found-trainer.js';
@@ -184,9 +184,9 @@ const which = arg => whichPage(FOUND_ITEMS, '#/u01/which', arg);
 
 /* ---------- מעבדה: קטעים, ערך מוחלט כמרחק, טבלת סימנים, דומינו ---------- */
 const slider = (label, min, max, step, val, on) => {
-  const out = h('span', { class: 'val' }, String(val));
-  const inp = h('input', { type: 'range', min, max, step, value: val, 'aria-label': label, oninput() { out.textContent = inp.value; on(+inp.value); } });
-  return { el: h('div', { class: 'slider' }, h('span', {}, label), inp, out), set(v) { inp.value = v; out.textContent = v; } };
+  const out = h('span', { class: 'val' }, ltr(val));
+  const inp = h('input', { type: 'range', min, max, step, value: val, 'aria-label': label, oninput() { out.textContent = ltr(inp.value); on(+inp.value); } });
+  return { el: h('div', { class: 'slider' }, h('span', {}, label), inp, out), set(v) { inp.value = v; out.textContent = ltr(v); } };
 };
 const check = (label, on, checked = false) => h('label', {}, h('input', { type: 'checkbox', checked, onchange(e) { on(e.target.checked); } }), label);
 const COL = { A: '#55aaff', B: '#ffa04d', I: '#5fd68c', U: '#c792ff' };
@@ -195,7 +195,7 @@ const COL = { A: '#55aaff', B: '#ffa04d', I: '#5fd68c', U: '#c792ff' };
 function axis(svg, lo, hi, bars, extra = []) {
   const X = v => 40 + (v - lo) / (hi - lo) * 640;
   const n = [];
-  for (let v = Math.ceil(lo); v <= hi; v++) n.push(s('line', { x1: X(v), x2: X(v), y1: 170, y2: 176, stroke: 'var(--dim)' }), s('text', { x: X(v), y: 192, 'text-anchor': 'middle', 'font-size': '12' }, String(v)));
+  for (let v = Math.ceil(lo); v <= hi; v++) n.push(s('line', { x1: X(v), x2: X(v), y1: 170, y2: 176, stroke: 'var(--dim)' }), s('text', { x: X(v), y: 192, 'text-anchor': 'middle', 'font-size': '12' }, ltr(v)));
   svg.replaceChildren(s('line', { x1: 40, x2: 680, y1: 173, y2: 173, stroke: 'var(--dim)' }), ...n);
   for (const b of bars) {
     const Is = Array.isArray(b.I) ? b.I : b.I ? [b.I] : [];
@@ -266,9 +266,9 @@ function signLab() {
   const cls = v => v === '+' ? 'pos' : v === '−' ? 'neg' : '';
   const draw = () => {
     const { rows, pts, sol } = signSolve(a, b, op);
-    const heads = pts.length === 2 ? [`x<${pts[0]}`, `x=${pts[0]}`, `${pts[0]}<x<${pts[1]}`, `x=${pts[1]}`, `x>${pts[1]}`] : [`x<${pts[0]}`, `x=${pts[0]}`, `x>${pts[0]}`];
+    const heads = pts.length === 2 ? [`x<${pts[0]}`, `x=${pts[0]}`, `${pts[0]}<x<${pts[1]}`, `x=${pts[1]}`, `x>${pts[1]}`].map(ltr) : [`x<${pts[0]}`, `x=${pts[0]}`, `x>${pts[0]}`].map(ltr);
     const line = (label, f) => h('tr', {}, h('th', {}, label), rows.map(row => { const t = sg(f(row)); return h('td', { class: cls(t) }, t); }));
-    tbl.replaceChildren(h('table', { class: 'sg' }, h('tr', {}, h('th', {}), heads.map(t => h('th', {}, t))), line(`x−${a < 0 ? `(${a})` : a}`, w => w.na), line(`x−${b < 0 ? `(${b})` : b}`, w => w.nb), line('המנה', w => w.q)));
+    tbl.replaceChildren(h('table', { class: 'sg' }, h('tr', {}, h('th', {}), heads.map(t => h('th', {}, t))), line(ltr(`x-${a < 0 ? `(${a})` : a}`), w => w.na), line(ltr(`x-${b < 0 ? `(${b})` : b}`), w => w.nb), line('המנה', w => w.q)));
     const par = v => v < 0 ? `(${v})` : v;
     const zero = a === b ? `הערך \\(x=${b}\\) מאפס גם את המונה וגם את המכנה, ולכן הוא מחוץ לפתרון.`
       : `הערך \\(x=${b}\\) מאפס את המכנה, ולכן הוא תמיד מחוץ לפתרון. ` + (op.includes('=') ? `הערך \\(x=${a}\\) מאפס את המונה, ולכן הוא בפתרון.` : 'באי־שוויון חזק, נקודת האפס של המונה לא נכללת.');

@@ -1,7 +1,7 @@
 /* הלוח החי: רכיב אחד לכל האתר. כל תרגיל מוזן כנתונים (ראו js/data).
    שורות נכתבות כמו בעט, איבר שעובר בין שורות זז למקומו החדש, סימוני עט (הקפה, מחיקה, חץ),
    הסבר ליד כל שורה, "פרק את האלגברה", מדרג רמזים, מהירות, קריינות ומצב "נסה לבד". */
-import { h, s, tex, rich, plain, feedback, store, logMistake } from './ui.js';
+import { h, s, tex, richTask as rich, plain, feedback, store, logMistake } from './ui.js';
 import { getStroke } from '../vendor/perfect-freehand/perfect-freehand.mjs';
 import { checkStep } from './checker.js';
 

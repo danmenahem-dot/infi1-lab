@@ -37,8 +37,8 @@ a.ucard:hover{border-color:var(--acc)}.ucard .tag{font-size:.75rem;color:var(--d
 .ucard.soon{opacity:.7}.ucard .pill{float:left}
 .pill{display:inline-block;font-size:.72rem;border:1px solid var(--line);border-radius:999px;padding:.05em .7em;color:var(--dim)}
 .pill.ready{border-color:var(--ok);color:var(--ok)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px}
-.tabs a{padding:.35em .85em;border-radius:10px;text-decoration:none;color:var(--dim);border:1px solid transparent;font-size:.92rem}
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin:8px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tabs a{flex:none;white-space:nowrap;padding:.35em .85em;border-radius:10px;text-decoration:none;color:var(--dim);border:1px solid transparent;font-size:.92rem}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--panel))}
 .feedback{margin:.5em 0;padding:.5em .85em;border-radius:10px;font-size:.93rem}.feedback:empty{display:none}
 .feedback.ok{background:color-mix(in srgb,var(--ok) 16%,var(--panel));border:1px solid var(--ok)}

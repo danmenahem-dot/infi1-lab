@@ -41,6 +41,8 @@ export function tex(t, display) {
 export function rich(str) {
   return String(str).replace(/\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g, (m, d, i) => d != null ? `<div class="eq">${tex(d, true)}</div>` : tex(i));
 }
+// מספר או ביטוי מספרי מחוץ ל־KaTeX (סליידרים, טבלאות, טקסט ב־SVG): מינוס אמיתי ובידוד LTR, כדי שהמינוס לא יקפוץ לצד הלא נכון בהקשר RTL
+export const ltr = v => `\u2066${String(v).replace(/-/g, '−')}\u2069`;
 // ניסוח תרגיל: שברים בגודל מלא (\dfrac) כדי שיהיו קריאים גם בטלפון
 export const richTask = t => rich(String(t).replace(/\\frac(?=[{\d\s])/g, '\\dfrac'));
 export const R =(html, tag = 'div', props = {}) => h(tag, Object.assign({ html: rich(html) }, props));
@@ -80,5 +82,7 @@ export function logMistake(entry) {
   store.set('mistakes', arr.slice(-300));
 }
 export function tabsNav(base, tabs, cur) {
-  return h('nav', { class: 'tabs', 'aria-label': 'חלקי הנושא' }, tabs.map(([id, t]) => h('a', { href: `${base}/${id}`, 'aria-current': cur === id ? 'page' : null }, t)));
+  const nav = h('nav', { class: 'tabs', 'aria-label': 'חלקי הנושא' }, tabs.map(([id, t]) => h('a', { href: `${base}/${id}`, 'aria-current': cur === id ? 'page' : null }, t)));
+  requestAnimationFrame(() => nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }));   // בטלפון הטאב הנוכחי נשאר בטווח הראייה
+  return nav;
 }
