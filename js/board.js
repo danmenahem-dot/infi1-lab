@@ -10,6 +10,11 @@ export const KINDS = {
   limit: 'מעבר לגבול', factor: 'פירוק לגורמים', common: 'מכנה משותף', flip: 'כפל בהופכי', bound: 'חסימה',
   mult: 'כפל שברים', solve: 'פעולה בשני האגפים', signflip: 'היפוך כיוון', abs: 'ערך מוחלט', sets: 'קבוצות וקטעים',
   square: 'העלאה בריבוע', check: 'בדיקת פתרון', induct: 'אינדוקציה',
+  substitute: 'הצבה', index: 'עבודה עם אינדקסים', pair: 'זיווג מחוברים',
+  split: 'פיצול מונה', exponent: 'התאמת מעריכים', complete: 'השלמה לריבוע',
+  sign: 'בדיקת סימן', subseq: 'תתי־סדרות', difference: 'הפרש שכנים', ratio: 'מנת שכנים',
+  divideBoth: 'חלוקת שני האגפים', sumBounds: 'סכימת חסמים',
+  reciprocal: 'כתיבה באמצעות ההופכי', splitFraction: 'פיצול שבר', rootScale: 'הכנסת גורם לתוך השורש',
 };
 
 const strokePath = pts => {
@@ -53,7 +58,13 @@ export function liveBoard(ex) {
         x.warn ? h('div', { class: 'w', html: rich('⚠ ' + x.warn) }) : null))) : null;
     const btn = sub ? h('button', {
       type: 'button', class: 'btn small', 'aria-expanded': String(detail),
-      onclick() { sub.hidden = !sub.hidden; btn.setAttribute('aria-expanded', String(!sub.hidden)); btn.textContent = sub.hidden ? 'פרק את האלגברה' : 'סגור את הפירוק'; redrawInk(); },
+      onclick() {
+        sub.hidden = !sub.hidden;
+        btn.setAttribute('aria-expanded', String(!sub.hidden));
+        btn.textContent = sub.hidden ? 'פרק את האלגברה' : 'סגור את הפירוק';
+        if (!sub.hidden) fit(sub);
+        redrawInk();
+      },
     }, detail ? 'סגור את הפירוק' : 'פרק את האלגברה') : null;
     return h('div', { class: 'expl' },
       h('span', { class: `kind op-${st.kind}` }, KINDS[st.kind] || ''),
@@ -157,25 +168,32 @@ export function liveBoard(ex) {
       if (i === shown) row.classList.add('cur');
       board.append(row);
     }
+    if (shown === steps.length && ex.takeaway) board.append(h('div', { class: 'try', html: rich('<b>מה לוקחים לתרגילים אחרים?</b> ' + ex.takeaway) }));
+    if (shown === steps.length && ex.alternative) board.append(h('details', { class: 'try alternative', ontoggle(e) {
+      if (e.currentTarget.open) fit(e.currentTarget);
+    } }, h('summary', {}, 'דרך חלופית'), h('div', { html: rich(ex.alternative) })));
+    if (tryMode && shown < steps.length) board.append(tryBox());
     fit();
     if (animate && shown > 0) {
       animateRow(board.querySelector(`.bl[data-i="${shown}"]`));
       for (let i = 1; i < shown; i++) drawMarks(i, false);
       speak(shown);
     } else redrawInk();
-    if (shown === steps.length && ex.takeaway) board.append(h('div', { class: 'try', html: rich('<b>מה לוקחים לתרגילים אחרים?</b> ' + ex.takeaway) }));
-    if (tryMode && shown < steps.length) board.append(tryBox());
     sync();
   }
 
-  // שורה רחבה מהמסך (בטלפון) מוקטנת עד שהיא נכנסת, עד 65% מהגודל
-  function fit() {
-    board.querySelectorAll('.bl .math').forEach(m => {
-      const k = m.querySelector('.katex-display') || m.firstElementChild;
-      if (!k) return;
-      k.style.fontSize = '';
-      const ratio = m.clientWidth / m.scrollWidth;
-      if (ratio < 1) k.style.fontSize = `${Math.max(0.65, ratio * 0.98).toFixed(3)}em`;
+  // מודדים את הרוחב הטבעי של הנוסחה, גם כשהמסגרת שלה מסתירה גלישה.
+  function fit(root = board) {
+    const formulas = [...root.querySelectorAll('.math > .katex-display, .eq > .katex-display')]
+      .filter(formula => formula.parentElement.clientWidth > 0);
+    for (const formula of formulas) formula.style.fontSize = '';
+    const scales = formulas.map(formula => {
+      const frame = formula.parentElement, style = getComputedStyle(frame);
+      const available = frame.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return available / formula.getBoundingClientRect().width;
+    });
+    formulas.forEach((formula, i) => {
+      if (scales[i] < 1) formula.style.fontSize = `${(scales[i] * 0.98).toFixed(4)}em`;
     });
   }
 
@@ -306,8 +324,19 @@ export function liveBoard(ex) {
   }
 
   board.append(ink);
-  let lastW = 0;
-  new ResizeObserver(() => { if (board.clientWidth !== lastW) { lastW = board.clientWidth; fit(); } if (!board.querySelector('.ghost')) redrawInk(); }).observe(board);
+  let lastSize = '';
+  const refit = () => { fit(); if (!board.querySelector('.ghost')) redrawInk(); };
+  const resize = new ResizeObserver(() => {
+    const size = board.clientWidth + ':' + getComputedStyle(board).fontSize;
+    if (size !== lastSize) { lastSize = size; refit(); }
+    else if (!board.querySelector('.ghost')) redrawInk();
+  });
+  resize.observe(board);
+  document.fonts.addEventListener('loadingdone', refit);
+  window.addEventListener('hashchange', () => {
+    resize.disconnect();
+    document.fonts.removeEventListener('loadingdone', refit);
+  }, { once: true });
   const kinds = [...new Set(steps.map(x => x.kind))];
   const root = h('div', { class: 'live' },
     h('div', { class: 'ctrl' }, b.start, b.back, b.next, b.play, b.tryb, b.hint, b.detail, b.voice, h('span', { class: 'speed' }, 'מהירות', spd, spdVal)),

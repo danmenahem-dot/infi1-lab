@@ -79,6 +79,7 @@ select.inp{font:inherit;font-size:.9rem;background:var(--raise);color:var(--ink)
 .board .bl.cur .expl{border-color:var(--acc)}
 .board .math{direction:ltr;text-align:left;font-size:1.18rem;overflow-x:auto;overflow-y:hidden;padding:6px 4px 10px;position:relative}
 .board .math .katex{font-size:1.15em}
+.board :is(.math,.eq)>.katex-display{width:max-content;margin-inline:auto}
 .board .math.write{animation:write var(--wdur,900ms) steps(28,end) both}
 @keyframes write{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% 0 -20% 0)}}
 .board .expl{position:relative;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:.92rem}
@@ -97,12 +98,18 @@ select.inp{font:inherit;font-size:.9rem;background:var(--raise);color:var(--ink)
 .board [data-k].fresh{animation:fresh 1.6s ease-out}
 @keyframes fresh{0%{background:var(--chg);border-radius:4px}100%{background:transparent}}
 .board .try{background:var(--panel);border:1px dashed var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0}
+.board .alternative>summary{cursor:pointer;font-weight:600}
 .board .start{font-size:.85rem;color:var(--dim)}
 @media(max-width:1000px){.board .bl{grid-template-columns:minmax(0,1fr);gap:4px}}
 @media(max-width:600px){.board .math{font-size:.92rem;padding-inline:0}.board .math .katex{font-size:1.05em}.board{padding:10px 8px 14px}:root{--fs:17px}}
 .op-conj{color:var(--op-conj)}.op-cancel{color:var(--op-cancel)}.op-divide{color:var(--op-divide)}.op-expand{color:var(--op-expand)}
 .op-mult{color:var(--op-mult)}.op-solve{color:var(--op-solve)}.op-signflip{color:var(--op-signflip)}.op-abs{color:var(--op-abs)}.op-sets{color:var(--op-sets)}.op-square{color:var(--op-square)}.op-check{color:var(--op-check)}.op-induct{color:var(--op-induct)}
 .op-limit{color:var(--op-limit)}.op-factor{color:var(--op-factor)}.op-common{color:var(--op-common)}.op-flip{color:var(--op-flip)}.op-bound{color:var(--op-bound)}
+.op-substitute{color:var(--op-check)}.op-index{color:var(--op-sets)}.op-pair{color:var(--op-mult)}
+.op-split{color:var(--op-factor)}.op-exponent{color:var(--op-induct)}.op-complete{color:var(--op-square)}
+.op-sign{color:var(--op-signflip)}.op-subseq{color:var(--op-abs)}.op-difference{color:var(--op-expand)}
+.op-ratio{color:var(--op-cancel)}.op-divideBoth{color:var(--op-divide)}.op-sumBounds{color:var(--op-mult)}
+.op-reciprocal{color:var(--op-flip)}.op-splitFraction{color:var(--op-factor)}.op-rootScale{color:var(--op-square)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--dim);margin:4px 0}
 .legend span::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:3px;margin-inline-end:.35em;vertical-align:-1px;background:currentColor}
 .ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:58px;z-index:5;background:var(--bg);padding:6px 0}

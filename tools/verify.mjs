@@ -24,6 +24,17 @@ const bad = (m) => { fail++; console.log('FAIL', m); };
 const good = () => { ok++; };
 function kx(t, where) { try { katex.renderToString(t, KOPT); good(); } catch (e) { bad(`${where}: KaTeX ${e.message}`); } }
 const texIn = str => [...String(str).matchAll(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g)].map(m => m[1] || m[2]);
+const spokenN = /(?<![\p{L}\p{M}])אן(?![\p{L}\p{M}])/u;
+function checkDisplayedText(value, where) {
+  if (typeof value === 'string') {
+    const text = value.normalize('NFD').replace(/\p{M}/gu, '');
+    spokenN.test(text) ? bad(where + ': כתיב קריינות של המשתנה בטקסט לתצוגה') : good();
+  } else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      if (key !== 'say') checkDisplayedText(child, where + '.' + key);
+    }
+  }
+}
 
 // שרשרת a=b=c עם כמה משתנים: הצבה אקראית חיובית
 const VARS = { n: [3, 7, 12.5], x: [2.3, 5.1, 9.7], a: [1.7, 4.2, 6.6], b: [0.9, 2.2, 3.1], c: [1.3, 2.9, 5.4], k: [2, 3, 5], u: [1.4, 3.3, 6.2] };
@@ -43,7 +54,8 @@ function chainOk(t) {
 async function checkExample(ex) {
   const w = ex.title;
   kx((ex.pre || '') + ex.start, `${w} start`);
-  for (const t of [ex.task, ex.identify, ex.tool, ex.domain, ex.takeaway]) texIn(t).forEach(x => kx(x, `${w} text`));
+  for (const t of [ex.task, ex.identify, ex.tool, ex.domain, ex.takeaway, ex.alternative]) texIn(t).forEach(x => kx(x, `${w} text`));
+  checkDisplayedText(ex, ex.id);
   let prev = ex.start;
   for (const [i, st] of ex.steps.entries()) {
     const where = `${w} step ${i + 1}`;
@@ -117,6 +129,16 @@ for (const b of LIMIT_BANK) {
   const expected = b.answer === '+\\infty' ? Infinity : ce.parse(b.answer).N().re;
   (expected === Infinity ? Number.isFinite(value) && value > tol : Math.abs(value-expected) < tol)
     ? good() : bad(b.id + ': ההצבה הגדולה אינה תואמת לגבול. התקבל ' + value);
+}
+// שתי הצבות החוק הכללי של אוילר: אותה חזקה, בסיס חיובי ומכפלה עם הגבול הנכון.
+for (const n of [4, 10, 1000, 1000000]) {
+  const [u, v] = [5 / (n - 3), 2 * n];
+  const [w, z] = [-1 / (n + 1), n];
+  const matches = (a, b) => Math.abs(a - b) < 1e-12 * Math.max(1, Math.abs(b));
+  [1 + u, 1 + w].every(b => b > 0) &&
+    matches(1 + u, (n + 2) / (n - 3)) && matches(u * v, 10 / (1 - 3 / n)) &&
+    matches(1 + w, n / (n + 1)) && matches(w * z, -1 + 1 / (n + 1))
+    ? good() : bad('דרך חלופית לאוילר: בסיס או מכפלה שגויים באינדקס ' + n);
 }
 for (const center of [-3,0,3]) for (const amplitude of [0.5,2,4]) for (const shrinking of [true,false]) {
   const points = sandwichPoints(60,center,amplitude,shrinking);

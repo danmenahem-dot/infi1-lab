@@ -23,6 +23,9 @@ import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
 import { LIMIT_BANK } from '../js/data/seq-limits.js';
 const f = document.getElementById('f'), log = document.getElementById('log'), sum = document.getElementById('sum');
 const BAD = /\[object|undefined|NaN|\bnull\b/;
+const SPOKEN_N = /(?<![\p{L}\p{M}])אן(?![\p{L}\p{M}])/u;
+const mobile = !new URLSearchParams(location.search).has('wide');
+if (mobile) f.style.width = '375px';
 const res = { pass: 0, fail: 0, errors: [] };
 window.__ui = res;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -31,12 +34,22 @@ function note(ok, msg) { ok ? res.pass++ : (res.fail++, res.errors.push(msg)); i
 function scan(where) {
   const txt = D().getElementById('app').innerText + '\n' + D().querySelector('header').innerText;
   const m = txt.match(BAD);
+  note(!SPOKEN_N.test(txt.normalize('NFD').replace(/\p{M}/gu, '')), `${where}: כתיב קריינות של המשתנה מופיע בטקסט הגלוי`);
   const mb = badMinus(); note(!mb.length, `${where}: מינוס בצד הלא נכון: "${mb[0]}"`);
   note(!m, `${where}: נמצא "${m && m[0]}" ליד: ${m ? txt.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ') : ''}`);
   if (/u0[23]/.test(where)) {
     note(!D().querySelector('#app .katex-error'), `${where}: שגיאת KaTeX`);
     note(D().documentElement.scrollWidth <= W().innerWidth + 2, `${where}: גלישה אופקית של העמוד`);
   }
+}
+function scanFormulas(root, where, requireEquations = false) {
+  const equations = [...root.querySelectorAll('.board .eq')].filter(eq => eq.clientWidth > 0);
+  const overflow = equations.find(eq => {
+    const frame = eq.getBoundingClientRect(), formula = eq.querySelector('.katex-display')?.getBoundingClientRect();
+    return eq.scrollWidth > eq.clientWidth + 1 || (formula && (formula.left < frame.left - 1 || formula.right > frame.right + 1));
+  });
+  if (requireEquations) note(equations.length > 0, `${where}: אין נוסחאות גלויות לבדיקה`);
+  note(!overflow, `${where}: נוסחה חורגת מהמסגרת ברוחב ${W().innerWidth}: ${overflow?.querySelector('annotation')?.textContent || ''}`);
 }
 // מינוס לפני ספרה חייב להיות מצד שמאל של הספרה על המסך (מספר שלילי ב־RTL שלא בודד כיוונית מוצג "2-"). KaTeX מטפל בעצמו ולכן מדלגים עליו
 function badMinus() {
@@ -63,6 +76,21 @@ await new Promise(r => f.complete || f.contentDocument?.readyState === 'complete
 await wait(800);
 W().addEventListener('error', e => note(false, `שגיאת JS: ${e.message}`));
 W().addEventListener('unhandledrejection', e => note(false, `שגיאת JS: ${e.reason}`));
+if (mobile) note(W().innerWidth === 375, 'רוחב בדיקת הטלפון חייב להיות 375');
+
+await go('#/u03/board/7');
+{
+  btn('צעד ←').click();
+  const first = D().querySelector('.bl.cur');
+  btn('פרק את האלגברה', first).click();
+  await D().fonts.ready;
+  scanFormulas(D(), 'לוח אוילר: פתיחת פירוק בכפתור', true);
+  note(first.querySelector('.kind').textContent === 'פיצול מונה', 'לוח אוילר: תווית הצעד הראשון');
+  btn('סגור את הפירוק', first).click();
+  note(first.querySelector('.sub').hidden, 'לוח אוילר: סגירת הפירוק');
+  btn('צעד ←').click(); btn('צעד ←').click();
+  note(D().querySelector('.bl.cur .kind').textContent === 'התאמת מעריכים', 'לוח אוילר: תווית הצעד השלישי');
+}
 
 // מסכים סטטיים
 for (const h of ['#/', '#/u01/summary', '#/u01/tools', '#/u01/lab', '#/u02/summary', '#/u02/tools', '#/u02/lab', '#/u03/summary', '#/u03/tools', '#/u03/eps', '#/u03/sandwich', '#/u03/euler', '#/alg', '#/alg/fractions/learn', '#/proofs', '#/exam', '#/mistakes']) { await go(h); scan(h); }
@@ -142,7 +170,20 @@ async function walkBoard(hash) {
   await go(hash);
   const next = btn('צעד ←');
   for (let k = 0; k < 20 && !next.disabled; k++) { next.click(); await wait(250); scan(`${hash} צעד ${k + 1}`); }
+  const isEuler = /^#\/u03\/board\/(7|10)$/.test(hash);
+  if (isEuler) {
+    const alternative = D().querySelector('.board details.alternative');
+    note(alternative?.querySelector('summary')?.textContent === 'דרך חלופית', `${hash}: חסרה דרך חלופית לאוילר`);
+    if (alternative) {
+      alternative.querySelector('summary').click();
+      await wait(50);
+      note(alternative.open && alternative.querySelectorAll('.eq').length >= 3, `${hash}: חסר פיתוח של הדרך החלופית`);
+      scan(hash + ' דרך חלופית');
+      if (mobile) scanFormulas(D(), hash + ' דרך חלופית', true);
+    }
+  }
   btn('מצב מפורט').click(); await wait(150); scan(`${hash} מצב מפורט`);
+  if (mobile) scanFormulas(D(), hash + ' מצב מפורט', /^#\/u0[23]\//.test(hash));
   btn('⏮ מההתחלה').click(); await wait(200);
   btn('נסה לבד').click(); await wait(200); scan(`${hash} נסה לבד`);
   const i = Number(hash.split('/').at(-1)) - 1;
