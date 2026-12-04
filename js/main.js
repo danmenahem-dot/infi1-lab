@@ -1,0 +1,86 @@
+/* ניתוב #/…, מסך בית, אזורים, ערכת נושא וגודל גופן. */
+import { h, R, rich, store } from './ui.js';
+import * as seq from './pages/seq-limit.js';
+import * as frac from './pages/fractions.js';
+
+if (window.MathfieldElement) window.MathfieldElement.soundsDirectory = null;   // בלי צלילי מקלדת
+
+const app = document.getElementById('app'), crumbs = document.getElementById('crumbs');
+
+// חלוקה פדגוגית לאתר (חלק ב, סעיף 4). href = יחידה שכבר נבנתה
+const UNITS = [
+  ['01', 'יסודות מתמטיים ואינדוקציה'], ['02', 'סדרות, חסימות ומונוטוניות'], ['03', 'חישובי גבולות של סדרות', '#/u03/summary'],
+  ['04', 'הוכחות גבול וסדרות רקורסיביות'], ['05', 'פונקציות, תחום הגדרה ותמונה'], ['06', 'חח"ע, על, זוגיות, הרכבה והופכית'],
+  ['07', 'חסימות, מונוטוניות, מחזוריות וגרפים'], ['08', 'גבולות של פונקציות'], ['09', 'רציפות ואי־רציפות'],
+  ['10', 'הגדרת הנגזרת וכללי גזירה'], ['11', 'משפטי החשבון הדיפרנציאלי ולופיטל'], ['12', 'חקירת פונקציות ובעיות קיצון'],
+  ['13', 'אינטגרלים לא מסוימים'], ['14', 'שברים רציונליים ואינטגרציה טריגונומטרית'], ['15', 'אינטגרל מסוים ויישומים'],
+];
+const ALG = [
+  ['שברים: צמצום, מכנה משותף, חילוק ושברים מורכבים', '#/alg/fractions/learn'], ['סדר פעולות וכללי סימנים'], ['פירוק לגורמים והפרש ריבועים'],
+  ['פתיחת סוגריים'], ['חוקי חזקות ושורשים'], ['כפל בצמוד'], ['משוואות ריבועיות'], ['אי־שוויונים, היפוך כיוון וטבלת סימנים'], ['ערך מוחלט'],
+];
+
+const ucard = (tag, title, href, blurb) => href
+  ? h('a', { class: 'ucard', href }, h('span', { class: 'pill ready' }, 'אב טיפוס'), h('div', { class: 'tag' }, tag), h('h3', {}, title), blurb ? h('p', { class: 'note' }, blurb) : null)
+  : h('div', { class: 'ucard soon' }, h('span', { class: 'pill' }, 'בבנייה'), h('div', { class: 'tag' }, tag), h('h3', {}, title));
+
+function home() {
+  const last = store.get('last', null);
+  app.append(
+    h('h1', {}, 'מעבדת אינפי 1'),
+    last && last.hash && last.hash !== '#/' ? h('div', { class: 'card' }, 'המשך מהמקום האחרון בדפדפן הזה: ', h('a', { href: last.hash }, last.title || last.hash)) : null,
+    R('מורה פרטי חזותי לחשבון אינפיניטסימלי 1: מבינים כל מושג, מזהים איזה כלי מתאים, ופותרים בלוח חי שמראה כל צעד ומנמק אותו. אפשר גם לכתוב לבד את הצעד הבא ולקבל בדיקה.', 'p'),
+    h('div', { class: 'row' },
+      h('a', { class: 'btn primary', href: '#/u03/board/1' }, 'הלוח החי: גבולות של סדרות'),
+      h('a', { class: 'btn', href: '#/alg/fractions/board/1' }, 'שברים בלוח החי'),
+      h('a', { class: 'btn', href: '#/u03/which' }, 'איזה כלי?'),
+      h('a', { class: 'btn', href: '#/u03/eps' }, 'מעבדת ε–N')),
+    h('h2', {}, 'מעבדה: יחידות הקורס'),
+    h('p', { class: 'note' }, 'החלוקה ליחידות היא חלוקה פדגוגית של האתר, ואינה מספור ההרצאות הרשמי. הניווט חופשי.'),
+    h('div', { class: 'grid-units' }, UNITS.map(([n, t, href]) => ucard(`יחידה ${n}`, t, href, href ? 'סיכום, ארגז כלים, לוח חי, מאמן "איזה כלי?" ומעבדת ε–N' : null))),
+    h('h2', {}, 'אלגברה שאינפי מניח שאתה יודע'),
+    h('div', { class: 'grid-units' }, ALG.slice(0, 3).map(([t, href]) => ucard('אלגברה', t, href, href ? 'הסבר ו־10 תרגילים בלוח החי' : null))),
+    h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/alg' }, 'כל נושאי האלגברה')));
+}
+
+function algZone() {
+  app.append(h('h1', {}, 'אלגברה שאינפי מניח שאתה יודע'),
+    R('זה אזור ליבה ולא נספח: רוב הטעויות באינפי הן טעויות אלגברה. כל נושא כאן מחובר לתרגילים שבהם הוא נדרש.', 'p'),
+    h('div', { class: 'grid-units' }, ALG.map(([t, href]) => ucard('דרגת חשיבות קריטית', t, href))));
+}
+function soon(title, text) { app.append(h('h1', {}, title), h('div', { class: 'card', html: rich(text) })); }
+function mistakes() {
+  const arr = store.get('mistakes', []);
+  app.append(h('h1', {}, 'טעויות'),
+    R('טעויות מהלוח החי במצב "נסה לבד". נשמרות רק בדפדפן הזה, ולא נשלחות לשום מקום.', 'p', { class: 'note' }),
+    arr.length ? h('ul', {}, arr.slice().reverse().map(m => h('li', {}, `${new Date(m.t).toLocaleString('he-IL')} · ${m.topic} · צעד ${m.step} · ${m.kind === 'mistake' ? 'טעות מוכרת' : 'טעות אלגברית'}`))) : h('p', {}, 'עדיין אין טעויות שמורות.'),
+    arr.length ? h('button', { type: 'button', class: 'btn', onclick() { store.set('mistakes', []); route(); } }, 'מחיקת היומן') : null);
+}
+
+function route() {
+  const [, id, a, b, c] = location.hash.split('/');
+  app.innerHTML = '';
+  window.scrollTo(0, 0);
+  let title = '';
+  if (id === 'u03') title = seq.page(app, a, b);
+  else if (id === 'alg' && a === 'fractions') title = frac.page(app, b, c);
+  else if (id === 'alg') { algZone(); title = 'אלגברה'; }
+  else if (id === 'proofs') { soon('הוכחות', 'אזור ההוכחות ייבנה בשלבים הבאים: מה נתון, מה רוצים, האינטואיציה, איך מגלים את האסטרטגיה, ההוכחה הפורמלית ולמה כל מעבר תקף.'); title = 'הוכחות'; }
+  else if (id === 'exam') { soon('מבחן', 'סימולציות מבחן מקוריות ייבנו בשלבים הבאים. הן יסומנו כמבחני אימון, ולא כבחינות רשמיות.'); title = 'מבחן'; }
+  else if (id === 'mistakes') { mistakes(); title = 'טעויות'; }
+  else { home(); }
+  crumbs.textContent = title;
+  if (title) store.set('last', { hash: location.hash, title });
+}
+window.addEventListener('hashchange', route);
+
+let fs = parseInt(store.get('fs', 19), 10);
+const setFs = v => { fs = Math.max(15, Math.min(26, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); store.set('fs', fs); };
+document.getElementById('fontUp').onclick = () => setFs(fs + 2);
+document.getElementById('fontDown').onclick = () => setFs(fs - 2);
+let theme = store.get('theme', matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+const applyTheme = t => document.documentElement.setAttribute('data-theme', t);
+applyTheme(theme);
+document.getElementById('themeBtn').onclick = () => { theme = theme === 'light' ? 'dark' : 'light'; applyTheme(theme); store.set('theme', theme); };
+setFs(fs);
+route();
