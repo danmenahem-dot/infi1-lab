@@ -15,6 +15,7 @@ import { SEQUENCE_MODELS, sequenceWindow, geometricWindow } from '../js/data/seq
 import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } from '../js/data/found-trainer.js';
 import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
 import { DEF_BOARDS } from '../js/data/def-boards.js';
+import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { EPS, BIG } from '../js/data/def-helpers.js';
 import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
 
@@ -225,6 +226,16 @@ for (const it of FOUND_ITEMS) {
   texIn(it.explain).forEach(x => kx(x, it.id + ' explain'));
 }
 FOUND_ITEMS.length === 8 ? good() : bad('צריכים 8 תרגילי "איזה כלי?" ליחידה 01');
+// יחידה 04: מאמן "איזה כלי?"
+for (const it of DEF_ITEMS) {
+  kx(it.tex, it.id);
+  texIn(it.lead).forEach(x => kx(x, it.id + ' lead'));
+  it.chk() ? good() : bad(`${it.id}: הבדיקה המספרית של התשובה נכשלה`);
+  it.qs.length === 3 && it.qs.every(q => q.opts.some(o => o.ok) && q.opts.filter(o => !o.ok).every(o => o.fb)) ? good() : bad(`${it.id}: צריכות להיות 3 שאלות, תשובה נכונה, והסבר לכל שגויה`);
+  for (const q of it.qs) { texIn(q.q).forEach(x => kx(x, it.id + ' q')); for (const o of q.opts) { texIn(o.t).forEach(x => kx(x, it.id + ' opt')); texIn(o.fb || '').forEach(x => kx(x, it.id + ' fb')); } }
+  texIn(it.explain).forEach(x => kx(x, it.id + ' explain'));
+}
+DEF_ITEMS.length === 7 ? good() : bad('יחידה 04: צריכים 7 תרגילי "איזה כלי?"');
 {
   // חיתוך ואיחוד: השוואה לבדיקת שייכות נקודה־נקודה, על כל זוגות הקטעים עם קצוות מ־{0..4} וקצוות פתוחים וסגורים
   const ends = [0, 1, 2, 3, 4], mk = [];
