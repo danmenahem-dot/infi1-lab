@@ -37,6 +37,7 @@ a.ucard:hover{border-color:var(--acc)}.ucard .tag{font-size:.75rem;color:var(--d
 .ucard.soon{opacity:.7}.ucard .pill{float:left}
 .pill{display:inline-block;font-size:.72rem;border:1px solid var(--line);border-radius:999px;padding:.05em .7em;color:var(--dim)}
 .pill.ready{border-color:var(--ok);color:var(--ok)}
+.pill.partial{border-color:var(--acc);color:var(--acc)}
 .tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin:8px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .tabs a{flex:none;white-space:nowrap;padding:.35em .85em;border-radius:10px;text-decoration:none;color:var(--dim);border:1px solid transparent;font-size:.92rem}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--panel))}
@@ -97,7 +98,7 @@ select.inp{font:inherit;font-size:.9rem;background:var(--raise);color:var(--ink)
 @keyframes fresh{0%{background:var(--chg);border-radius:4px}100%{background:transparent}}
 .board .try{background:var(--panel);border:1px dashed var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0}
 .board .start{font-size:.85rem;color:var(--dim)}
-@media(max-width:1000px){.board .bl{grid-template-columns:1fr;gap:4px}}
+@media(max-width:1000px){.board .bl{grid-template-columns:minmax(0,1fr);gap:4px}}
 @media(max-width:600px){.board .math{font-size:.92rem;padding-inline:0}.board .math .katex{font-size:1.05em}.board{padding:10px 8px 14px}:root{--fs:17px}}
 .op-conj{color:var(--op-conj)}.op-cancel{color:var(--op-cancel)}.op-divide{color:var(--op-divide)}.op-expand{color:var(--op-expand)}
 .op-mult{color:var(--op-mult)}.op-solve{color:var(--op-solve)}.op-signflip{color:var(--op-signflip)}.op-abs{color:var(--op-abs)}.op-sets{color:var(--op-sets)}.op-square{color:var(--op-square)}.op-check{color:var(--op-check)}.op-induct{color:var(--op-induct)}

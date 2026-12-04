@@ -19,6 +19,7 @@
 <script type="module">
 import { TOOL_ITEMS } from '../js/data/seq-trainer.js';
 import { FOUND_ITEMS } from '../js/data/found-trainer.js';
+import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
 const f = document.getElementById('f'), log = document.getElementById('log'), sum = document.getElementById('sum');
 const BAD = /\[object|undefined|NaN|\bnull\b/;
 const res = { pass: 0, fail: 0, errors: [] };
@@ -31,6 +32,7 @@ function scan(where) {
   const m = txt.match(BAD);
   const mb = badMinus(); note(!mb.length, `${where}: מינוס בצד הלא נכון: "${mb[0]}"`);
   note(!m, `${where}: נמצא "${m && m[0]}" ליד: ${m ? txt.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ') : ''}`);
+  if (where.includes('u02')) note(!D().querySelector('#app .katex-error'), `${where}: שגיאת KaTeX`);
 }
 // מינוס לפני ספרה חייב להיות מצד שמאל של הספרה על המסך (מספר שלילי ב־RTL שלא בודד כיוונית מוצג "2-"). KaTeX מטפל בעצמו ולכן מדלגים עליו
 function badMinus() {
@@ -59,7 +61,35 @@ W().addEventListener('error', e => note(false, `שגיאת JS: ${e.message}`));
 W().addEventListener('unhandledrejection', e => note(false, `שגיאת JS: ${e.reason}`));
 
 // מסכים סטטיים
-for (const h of ['#/', '#/u01/summary', '#/u01/tools', '#/u01/lab', '#/u03/summary', '#/u03/tools', '#/u03/eps', '#/alg', '#/alg/fractions/learn', '#/proofs', '#/exam', '#/mistakes']) { await go(h); scan(h); }
+for (const h of ['#/', '#/u01/summary', '#/u01/tools', '#/u01/lab', '#/u02/summary', '#/u02/tools', '#/u02/lab', '#/u03/summary', '#/u03/tools', '#/u03/eps', '#/alg', '#/alg/fractions/learn', '#/proofs', '#/exam', '#/mistakes']) { await go(h); scan(h); }
+
+await go('#/');
+{
+  const cards = [...D().querySelector('.grid-units').querySelectorAll('.ucard')];
+  for (const [i, card] of cards.entries()) {
+    const expected = i < 2 ? 'מוכן' : i === 2 ? 'חלקי' : 'בבנייה';
+    note(card.querySelector('.pill').textContent === expected, 'סטטוס יחידה ' + (i + 1));
+  }
+  note(cards.length === 15 && cards[1].getAttribute('href') === '#/u02/summary', 'קישור ליחידה 02');
+}
+
+await go('#/u02/lab');
+{
+  const bounds = D().querySelector('[data-u02-lab=bounds]'), count = D().querySelector('[data-u02-lab=count]');
+  const change = (input, value, event = 'input') => { input.value = value; input.dispatchEvent(new Event(event)); };
+  const select = bounds.querySelector('select');
+  const [end, lower, upper, pair] = bounds.querySelectorAll('input[type=range]');
+  change(select, 2, 'change'); change(end, 6); change(lower, -4); change(upper, 3); change(pair, 1);
+  note(bounds.querySelectorAll('circle').length === 6, 'מעבדת סדרות: מספר נקודות');
+  note(bounds.textContent.includes('מחוץ לטווח'), 'מעבדת סדרות: איתור חריגה');
+  note(bounds.querySelectorAll('circle[r="6"]').length === 2, 'מעבדת סדרות: שני שכנים מסומנים');
+  const [first, last] = count.querySelectorAll('input[type=range]');
+  note(count.querySelectorAll('li').length === 4, 'סכום מאפס עד שלוש כולל ארבעה מחוברים');
+  change(first, 1); note(count.querySelectorAll('li').length === 3, 'סכום מאחת עד שלוש כולל שלושה מחוברים');
+  change(first, 5); note(count.querySelectorAll('li').length === 1, 'כאשר ההתחלה זזה מעבר לקצה, נשאר איבר אחד');
+  change(last, 8); note(count.querySelectorAll('li').length === 4, 'שינוי המעריך האחרון מעדכן את המחוברים');
+  scan('u02/lab אחרי שינויי פרמטרים');
+}
 
 // מעבדת ε–N: כמה ערכי מחוונים וכל הסדרות
 await go('#/u03/eps');
@@ -80,11 +110,24 @@ async function walkBoard(hash) {
   btn('מצב מפורט').click(); await wait(150); scan(`${hash} מצב מפורט`);
   btn('⏮ מההתחלה').click(); await wait(200);
   btn('נסה לבד').click(); await wait(200); scan(`${hash} נסה לבד`);
-  for (let k = 0; k < 6; k++) { const hb = btn('רמז'); if (!hb || hb.disabled) break; hb.click(); await wait(60); }
+  const sequence = hash.startsWith('#/u02/board/');
+  for (let k = 0; k < (sequence ? 4 : 6); k++) { const hb = btn('רמז'); if (!hb || hb.disabled) break; hb.click(); await wait(60); }
   scan(`${hash} רמזים`);
+  if (sequence) {
+    const { opts } = SEQUENCE_BOARDS[Number(hash.split('/').at(-1)) - 1].steps[0].choice;
+    const choices = D().querySelectorAll('.try .choice');
+    choices[opts.findIndex(o => !o.ok)].click();
+    note(D().querySelector('.try .feedback.no')?.textContent.trim().length > 3, `${hash}: אין הסבר לבחירה שגויה`);
+    choices[opts.findIndex(o => o.ok)].click();
+    note(!!D().querySelector('.try .feedback.ok'), `${hash}: הבחירה הנכונה לא זוהתה`);
+    await wait(1050);
+    note(!!D().querySelector('.bl[data-i="1"]'), `${hash}: לא התקדם אחרי תשובה נכונה`);
+    return;
+  }
   const show = btn('הראה את הצעד'); if (show) { show.click(); await wait(250); scan(`${hash} הראה את הצעד`); }
 }
 for (let i = 1; i <= 10; i++) await walkBoard(`#/u01/board/${i}`);
+for (let i = 1; i <= 10; i++) await walkBoard(`#/u02/board/${i}`);
 for (let i = 1; i <= 3; i++) await walkBoard(`#/u03/board/${i}`);
 for (let i = 1; i <= 10; i++) await walkBoard(`#/alg/fractions/board/${i}`);
 

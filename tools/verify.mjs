@@ -8,6 +8,8 @@ import { setEngine, equal, strip, checkStep } from '../js/checker.js';
 import { conjugate, BOARDS } from '../js/data/seq-limits.js';
 import { FRACTIONS } from '../js/data/fractions.js';
 import { FOUNDATIONS, GRID } from '../js/data/found-boards.js';
+import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
+import { SEQUENCE_MODELS, sequenceWindow, geometricWindow } from '../js/data/sequence-model.js';
 import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } from '../js/data/found-trainer.js';
 import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
 
@@ -108,6 +110,20 @@ for (const f of FRACTIONS) await checkExample(f);
 FRACTIONS.length === 10 ? good() : bad('צריך 10 תרגילי שברים');
 for (const f of FOUNDATIONS) await checkExample(f);
 FOUNDATIONS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,5,5' ? good() : bad('בנק יחידה 01: צפויות 10 רמות לפי חלק ב, סעיף 6');
+for (const b of SEQUENCE_BOARDS) {
+  await checkExample(b);
+  b.steps.every(st => st.expand?.length && st.choice && st.holds) ? good() : bad(b.id + ': חסרה בדיקה, שאלה או פירוק');
+}
+SEQUENCE_BOARDS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,4,5' ? good() : bad('בנק יחידה 02: צפויות עשר רמות לפי המפרט');
+for (let start = 0; start <= 8; start++) for (let end = start; end <= 10; end++) {
+  const model = geometricWindow(start, end);
+  model.count === end - start + 1 && model.sum === 3 ** (end + 1) - 3 ** start
+    ? good() : bad('מעבדת ספירת מחוברים: ' + start + ' עד ' + end);
+}
+for (const model of SEQUENCE_MODELS) kx(model.formula, model.label);
+const trend = sequenceWindow(SEQUENCE_MODELS[2], 6, -4, 3);
+trend.map(p => p.inside).join() === 'true,true,true,true,false,false'
+  ? good() : bad('מעבדת חסמים: סיווג נקודות שגוי');
 
 // כיווניות: תחילית עברית לא צמודה לנוסחה, ואין רשימת נוסחאות מופרדות בפסיק (מתהפכת בטקסט RTL)
 {

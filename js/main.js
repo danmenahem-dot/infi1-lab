@@ -2,7 +2,11 @@
 import { h, R, rich, store } from './ui.js';
 import * as seq from './pages/seq-limit.js';
 import * as found from './pages/found.js';
+import * as sequences from './pages/sequences.js';
 import * as frac from './pages/fractions.js';
+import { FOUNDATIONS } from './data/found-boards.js';
+import { SEQUENCE_BOARDS } from './data/sequence-boards.js';
+import { BOARDS as LIMIT_BOARDS } from './data/seq-limits.js';
 
 if (window.MathfieldElement) window.MathfieldElement.soundsDirectory = null;   // בלי צלילי מקלדת
 
@@ -10,7 +14,9 @@ const app = document.getElementById('app'), crumbs = document.getElementById('cr
 
 // חלוקה פדגוגית לאתר (חלק ב, סעיף 4). href = יחידה שכבר נבנתה
 const UNITS = [
-  ['01', 'יסודות מתמטיים ואינדוקציה', '#/u01/summary'], ['02', 'סדרות, חסימות ומונוטוניות'], ['03', 'חישובי גבולות של סדרות', '#/u03/summary'],
+  ['01', 'יסודות מתמטיים ואינדוקציה', '#/u01/summary', FOUNDATIONS.length, 10, 'תיאוריה, ארגז כלים, לוח חי, מאמן ומעבדות'],
+  ['02', 'סדרות, חסימות ומונוטוניות', '#/u02/summary', SEQUENCE_BOARDS.length, 10, 'תיאוריה, ארגז כלים, לוח חי ומעבדות'],
+  ['03', 'חישובי גבולות של סדרות', '#/u03/summary', LIMIT_BOARDS.filter(b => b.id !== 'conj-8n3').length, 10, 'סיכום, לוח חי, מאמן ומעבדת ε–N'],
   ['04', 'הוכחות גבול וסדרות רקורסיביות'], ['05', 'פונקציות, תחום הגדרה ותמונה'], ['06', 'חח"ע, על, זוגיות, הרכבה והופכית'],
   ['07', 'חסימות, מונוטוניות, מחזוריות וגרפים'], ['08', 'גבולות של פונקציות'], ['09', 'רציפות ואי־רציפות'],
   ['10', 'הגדרת הנגזרת וכללי גזירה'], ['11', 'משפטי החשבון הדיפרנציאלי ולופיטל'], ['12', 'חקירת פונקציות ובעיות קיצון'],
@@ -21,9 +27,15 @@ const ALG = [
   ['פתיחת סוגריים'], ['חוקי חזקות ושורשים'], ['כפל בצמוד'], ['משוואות ריבועיות'], ['אי־שוויונים, היפוך כיוון וטבלת סימנים'], ['ערך מוחלט'],
 ];
 
-const ucard = (tag, title, href, blurb) => href
-  ? h('a', { class: 'ucard', href }, h('span', { class: 'pill ready' }, 'אב טיפוס'), h('div', { class: 'tag' }, tag), h('h3', {}, title), blurb ? h('p', { class: 'note' }, blurb) : null)
-  : h('div', { class: 'ucard soon' }, h('span', { class: 'pill' }, 'בבנייה'), h('div', { class: 'tag' }, tag), h('h3', {}, title));
+const ucard = (tag, title, href, blurb, status = href ? 'מוכן' : 'בבנייה') => h(href ? 'a' : 'div',
+  { class: href ? 'ucard' : 'ucard soon', href },
+  h('span', { class: status === 'מוכן' ? 'pill ready' : status === 'חלקי' ? 'pill partial' : 'pill' }, status),
+  h('div', { class: 'tag' }, tag), h('h3', {}, title), blurb ? h('p', { class: 'note' }, blurb) : null);
+
+function unitCard([n, name, href, built = 0, total, blurb]) {
+  const status = built === 0 ? 'בבנייה' : built >= total ? 'מוכן' : 'חלקי';
+  return ucard('יחידה ' + n, name, href, blurb, status);
+}
 
 function home() {
   const last = store.get('last', null);
@@ -39,7 +51,7 @@ function home() {
       h('a', { class: 'btn', href: '#/u03/eps' }, 'מעבדת ε–N')),
     h('h2', {}, 'מעבדה: יחידות הקורס'),
     h('p', { class: 'note' }, 'החלוקה ליחידות היא חלוקה פדגוגית של האתר, ואינה מספור ההרצאות הרשמי. הניווט חופשי.'),
-    h('div', { class: 'grid-units' }, UNITS.map(([n, t, href]) => ucard(`יחידה ${n}`, t, href, href ? (n === '01' ? 'תיאוריה, ארגז כלים, לוח חי, מאמן "איזה כלי?" ומעבדה' : 'סיכום, ארגז כלים, לוח חי, מאמן "איזה כלי?" ומעבדת ε–N') : null))),
+    h('div', { class: 'grid-units' }, UNITS.map(unitCard)),
     h('h2', {}, 'אלגברה שאינפי מניח שאתה יודע'),
     h('div', { class: 'grid-units' }, ALG.slice(0, 3).map(([t, href]) => ucard('אלגברה', t, href, href ? 'הסבר ו־10 תרגילים בלוח החי' : null))),
     h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/alg' }, 'כל נושאי האלגברה')));
@@ -65,6 +77,7 @@ function route() {
   window.scrollTo(0, 0);
   let title = '';
   if (id === 'u01') title = found.page(app, a, b);
+  else if (id === 'u02') title = sequences.page(app, a, b);
   else if (id === 'u03') title = seq.page(app, a, b);
   else if (id === 'alg' && a === 'fractions') title = frac.page(app, b, c);
   else if (id === 'alg') { algZone(); title = 'אלגברה'; }
