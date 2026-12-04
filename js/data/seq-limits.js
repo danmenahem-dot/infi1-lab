@@ -1,5 +1,6 @@
 /* יחידה 03 — דוגמת הלוח החי: כפל בצמוד (חלק ב, סעיף 9.3). תוכן מקורי.
    \k{id}{…} = איבר שעובר בין שורות, \op{kind}{…} = צבע הפעולה. */
+import { ADDITIONAL_LIMITS } from './seq-limit-bank.js';
 const A = 'n^2+8n+3';
 const R = `\\sqrt{${A}}`;
 
@@ -146,6 +147,9 @@ export const leading = {
       rule: String.raw`\(\frac{a}{b}=\frac{a/c}{b/c}\) כאשר \(c\neq0\): חילוק מונה ומכנה באותו מספר לא משנה את השבר.`,
       goal: 'בשורה הבאה נפצל כל קומה לסכום של שברים.',
       marks: [{ t: 'circle', k: 'a', on: 'prev' }, { t: 'circle', k: 'b', on: 'prev' }],
+      expand: [
+        { tex: String.raw`\frac{a}{b}\cdot\frac{1/n^3}{1/n^3}=\frac{a/n^3}{b/n^3}\quad(n>0,\ b\ne0)`, rule: 'כופלים את השבר בשבר ששווה לאחת. שתי הקומות מתחלקות באותה חזקה.' },
+      ],
       mistakes: [
         { tex: String.raw`\frac{4-\frac{2}{n^2}+\frac{1}{n^3}}{8n^3+n^2+3}`, msg: 'חילקתם רק את המונה. חילוק של קומה אחת משנה את ערך השבר. מחלקים את שתי הקומות באותו ביטוי.' },
       ],
@@ -244,6 +248,9 @@ export const sandwichSum = {
       why: 'משפט הסנדוויץ\' דורש ששני החסמים ישאפו <b>לאותו</b> גבול.',
       rule: String.raw`חילוק בחזקה המובילה \(n^2\), ואז \(\frac{2}{n}\to0\) וגם \(\frac{2}{n^2}\to0\).`,
       goal: 'שני החסמים שואפים לאותו מספר.',
+      expand: [
+        { tex: String.raw`\frac{n^2}{n^2+2n}=\frac{1}{1+2/n}\to1,\qquad \frac{n^2}{n^2+2}=\frac{1}{1+2/n^2}\to1`, rule: 'מחלקים מונה ומכנה בריבוע של אן בכל חסם ובודקים את גבול המכנה.' },
+      ],
       mistakes: [
         { tex: '0', msg: 'החסם הוא מנה של שני ביטויים ממעלה 2. אחרי חלוקה בחזקה \\(n^2\\) מקבלים \\(\\frac{1}{1+\\frac{2}{n}}\\), והוא שואף ל־1, לא ל־0.' },
       ],
@@ -257,6 +264,9 @@ export const sandwichSum = {
       rule: String.raw`משפט הסנדוויץ': אם \(a_n\le S_n\le b_n\) לכל \(n\), וגם \(a_n\to L\) וגם \(b_n\to L\), אז \(S_n\to L\).`,
       goal: 'הגבול הוא 1.',
       ask: { q: String.raw`לפי משפט הסנדוויץ', מה הגבול של \(S_n\)?`, ans: '1' },
+      expand: [
+        { tex: String.raw`\frac{1}{1+2/n}\le S_n\le\frac{1}{1+2/n^2}`, rule: 'מחברים את תוצאת חישוב הקצוות עם החסימה שכבר הוכחנו.' },
+      ],
       mistakes: [
         { tex: '0', msg: 'כל מחובר שואף ל־0, אבל מספר המחוברים גדל. לפי החסמים, \\(S_n\\) כלוא בין שתי סדרות ששואפות ל־1.' },
       ],
@@ -265,4 +275,5 @@ export const sandwichSum = {
   takeaway: 'כשמספר המחוברים תלוי במשתנה \\(n\\), אי אפשר לחשב גבול של כל מחובר ולסכום. חוסמים כל מחובר בביטוי שאינו תלוי במשתנה \\(k\\), סוכמים, ומשתמשים בסנדוויץ\'.',
 };
 
-export const BOARDS = [leading, conjugate, sandwichSum];
+export const LIMIT_BANK = [leading, ...ADDITIONAL_LIMITS.slice(0, 6), sandwichSum, ...ADDITIONAL_LIMITS.slice(6)];
+export const BOARDS = [...LIMIT_BANK, conjugate];

@@ -49,7 +49,7 @@ a.ucard:hover{border-color:var(--acc)}.ucard .tag{font-size:.75rem;color:var(--d
 table.tb{border-collapse:collapse;margin:8px 0;width:100%}
 table.tb th,table.tb td{border:1px solid var(--line);padding:6px 10px;text-align:right;vertical-align:top}
 table.tb th{background:var(--raise);font-size:.85rem}
-.tb-wrap{overflow-x:auto}
+.tb-wrap{position:relative;overflow-x:auto}
 details{margin:8px 0}details>summary{cursor:pointer;color:var(--acc);font-weight:600}
 .defn,.thm,.trap,.intu{background:var(--panel);padding:8px 14px;border-radius:0 10px 10px 0;margin:10px 0;border-inline-start:4px solid var(--acc)}
 .thm{border-color:var(--ok)}.trap{border-color:var(--bad)}.intu{border-color:var(--hl)}

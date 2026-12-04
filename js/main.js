@@ -6,7 +6,7 @@ import * as sequences from './pages/sequences.js';
 import * as frac from './pages/fractions.js';
 import { FOUNDATIONS } from './data/found-boards.js';
 import { SEQUENCE_BOARDS } from './data/sequence-boards.js';
-import { BOARDS as LIMIT_BOARDS } from './data/seq-limits.js';
+import { LIMIT_BANK } from './data/seq-limits.js';
 
 if (window.MathfieldElement) window.MathfieldElement.soundsDirectory = null;   // בלי צלילי מקלדת
 
@@ -16,7 +16,7 @@ const app = document.getElementById('app'), crumbs = document.getElementById('cr
 const UNITS = [
   ['01', 'יסודות מתמטיים ואינדוקציה', '#/u01/summary', FOUNDATIONS.length, 10, 'תיאוריה, ארגז כלים, לוח חי, מאמן ומעבדות'],
   ['02', 'סדרות, חסימות ומונוטוניות', '#/u02/summary', SEQUENCE_BOARDS.length, 10, 'תיאוריה, ארגז כלים, לוח חי ומעבדות'],
-  ['03', 'חישובי גבולות של סדרות', '#/u03/summary', LIMIT_BOARDS.filter(b => b.id !== 'conj-8n3').length, 10, 'סיכום, לוח חי, מאמן ומעבדת ε–N'],
+  ['03', 'חישובי גבולות של סדרות', '#/u03/summary', LIMIT_BANK.length, 10, 'תיאוריה, לוח חי, מאמן ומעבדות ε–N, סנדוויץ׳ ואוילר'],
   ['04', 'הוכחות גבול וסדרות רקורסיביות'], ['05', 'פונקציות, תחום הגדרה ותמונה'], ['06', 'חח"ע, על, זוגיות, הרכבה והופכית'],
   ['07', 'חסימות, מונוטוניות, מחזוריות וגרפים'], ['08', 'גבולות של פונקציות'], ['09', 'רציפות ואי־רציפות'],
   ['10', 'הגדרת הנגזרת וכללי גזירה'], ['11', 'משפטי החשבון הדיפרנציאלי ולופיטל'], ['12', 'חקירת פונקציות ובעיות קיצון'],

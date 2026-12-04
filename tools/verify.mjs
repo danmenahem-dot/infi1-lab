@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
 import { ComputeEngine } from '../vendor/compute-engine/compute-engine.js';
 import { setEngine, equal, strip, checkStep } from '../js/checker.js';
-import { conjugate, BOARDS } from '../js/data/seq-limits.js';
+import { conjugate, BOARDS, LIMIT_BANK } from '../js/data/seq-limits.js';
+import { sandwichPoints, eulerPoint } from '../js/data/seq-limit-labs.js';
 import { FRACTIONS } from '../js/data/fractions.js';
 import { FOUNDATIONS, GRID } from '../js/data/found-boards.js';
 import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
@@ -105,7 +106,29 @@ async function checkExample(ex) {
 }
 
 for (const b of BOARDS) await checkExample(b);
-BOARDS.map(b => b.level).join() === '1,2,4' ? good() : bad('לוחות יחידה 03: צפויות רמות 1, 2, 4');
+const limitIds = ['lead-4n3','lead-n4','conj-10n','dominant-alt','bounded-trig','ratio-n2-fact','euler-10','sand-sum','binomial-root','ratio-growth'];
+LIMIT_BANK.map(b => b.id).join() === limitIds.join() && LIMIT_BANK.map(b => b.level).join() === '1,1,2,2,2,3,3,4,4,5'
+  ? good() : bad('יחידה 03: בנק התרגילים אינו תואם למפרט');
+for (const b of LIMIT_BANK) {
+  b.steps.every(st => st.expand?.length) ? good() : bad(b.id + ': חסר פירוק אלגברה');
+  if (!b.sample) continue;
+  kx(b.answer, b.id + ': תשובה');
+  const [n, sample, tol] = b.sample, value = sample(n);
+  const expected = b.answer === '+\\infty' ? Infinity : ce.parse(b.answer).N().re;
+  (expected === Infinity ? Number.isFinite(value) && value > tol : Math.abs(value-expected) < tol)
+    ? good() : bad(b.id + ': ההצבה הגדולה אינה תואמת לגבול. התקבל ' + value);
+}
+for (const center of [-3,0,3]) for (const amplitude of [0.5,2,4]) for (const shrinking of [true,false]) {
+  const points = sandwichPoints(60,center,amplitude,shrinking);
+  points.every(p => p.low<=p.value && p.value<=p.high && Math.abs((p.high-p.low)-2*amplitude/(shrinking?p.n:1))<1e-12)
+    ? good() : bad('מעבדת סנדוויץ׳: נקודה מחוץ למעטפת או רוחב שגוי');
+}
+for (const c of [-5,0,5]) for (const d of [-2,0,2]) {
+  const p = eulerPoint(10,c,d), far = eulerPoint(100000,c,d);
+  (p.base>0 && Math.abs(p.u*p.v-c*d)<1e-12 && Math.abs(p.value-p.base**p.v)<1e-9 &&
+    Math.abs(far.value/far.target-1)<0.0003)
+    ? good() : bad('מעבדת אוילר: מכפלה או גבול לא תואמים');
+}
 for (const f of FRACTIONS) await checkExample(f);
 FRACTIONS.length === 10 ? good() : bad('צריך 10 תרגילי שברים');
 for (const f of FOUNDATIONS) await checkExample(f);

@@ -1,11 +1,13 @@
 /* יחידה 03 — חישובי גבולות של סדרות: סיכום, ארגז כלים, לוח חי, מאמן "איזה כלי?", מעבדת ε–N. */
 import { h, s, R, rich, tex, tabsNav, feedback, ltr } from '../ui.js';
 import { boardPage, whichPage } from './shared.js';
-import { BOARDS } from '../data/seq-limits.js';
+import { LIMIT_BANK, conjugate } from '../data/seq-limits.js';
 import { TOOL_ITEMS, EPS_SEQS } from '../data/seq-trainer.js';
+import { limitTheory } from './seq-limit-theory.js';
+import { sandwichLab, eulerLab } from './seq-limit-labs.js';
 
 const r = String.raw;
-export const TABS = [['summary', 'סיכום'], ['tools', 'ארגז כלים'], ['board', 'לוח חי'], ['which', 'איזה כלי?'], ['eps', 'מעבדת ε–N']];
+export const TABS = [['summary', 'תיאוריה'], ['tools', 'ארגז כלים'], ['board', 'לוח חי: 10 תרגילים'], ['which', 'איזה כלי?'], ['eps', 'מעבדת ε–N'], ['sandwich', 'מעבדת סנדוויץ׳'], ['euler', 'מעבדת אוילר']];
 
 function summary() {
   return h('div', {},
@@ -24,13 +26,9 @@ function summary() {
         .map(([a, b]) => h('tr', {}, h('td', { html: rich(a) }), h('td', { html: rich(b) }))))),
     R(r`<b>למה הסדר חשוב:</b> "\(\forall\varepsilon\ \exists N\)" אומר שלכל ε מוצאים N משלו. אם היינו כותבים "\(\exists N\ \forall\varepsilon\)", היינו דורשים N אחד שמתאים לכל הדיוקים, וזה אפשרי רק לסדרה שקבועה מ־N והלאה. <b>מותר לבחור N גדול מהנדרש:</b> אם N מתאים, כל N גדול יותר מתאים גם הוא. נסו זאת ב<a href="#/u03/eps">מעבדת ε–N</a>.`, 'p'),
     h('div', { class: 'defn', html: rich(r`<b>גבול אינסופי</b> \(a_n\to+\infty\) אם \(\forall M>0\ \exists N\ \forall n>N:\ a_n>M\). כאן הסדרה <b>מתבדרת</b> לאינסוף: \(+\infty\) אינו מספר, ולכן זו אינה התכנסות.`) }),
-    h('h2', {}, '3. משפטים שמשתמשים בהם בחישוב'),
-    h('div', { class: 'thm', html: rich(r`<b>יחידות</b> לסדרה יש לכל היותר גבול אחד.`) }),
-    h('div', { class: 'thm', html: rich(r`<b>מתכנסת ⇐ חסומה</b> כל סדרה מתכנסת היא חסומה. ההפך אינו נכון: \((-1)^n\) חסומה ואינה מתכנסת.`) }),
-    h('div', { class: 'thm', html: rich(r`<b>אריתמטיקה של גבולות</b> אם \(a_n\to a\) וגם \(b_n\to b\) <b>סופיים</b>, אז \(a_n\pm b_n\to a\pm b,\ a_nb_n\to ab\), וגם \(\frac{a_n}{b_n}\to\frac ab\) <b>בתנאי שמתקיים \(b\neq0\)</b>.`) }),
+    h('h2', {}, '3. כללים לבחירת דרך פתרון'),
     h('div', { class: 'trap', html: rich(r`<b>כשהתנאים לא מתקיימים</b> מקבלים צורות אי־ודאות: \(\infty-\infty,\ \frac\infty\infty,\ \frac00,\ 0\cdot\infty,\ 1^\infty\). צורת אי־ודאות אינה תשובה. היא סימן שצריך לשנות את מבנה הביטוי, ובשביל זה יש <a href="#/u03/tools">ארגז כלים</a>.`) }),
-    h('div', { class: 'thm', html: rich(r`<b>סנדוויץ'</b> אם \(b_n\le a_n\le c_n\) מאינדקס מסוים, וגם \(b_n\to L,\ c_n\to L\), אז \(a_n\to L\).`) }),
-    h('div', { class: 'thm', html: rich(r`<b>אפס כפול חסומה</b> אם \(b_n\to0\) וגם \(c_n\) חסומה, אז \(b_nc_n\to0\). אין צורך שלגורם החסום יהיה גבול.`) }),
+    limitTheory(),
     h('h2', {}, '4. טעויות נפוצות'),
     h('ul', {}, [
       'חילוק רק חלק מאיברי המונה או המכנה בחזקה המובילה.',
@@ -40,6 +38,8 @@ function summary() {
       r`מסקנה שהסדרה שואפת לערך \(q\) כשכלל המנה נותן \(q\).`,
       'שימוש באוילר בלי לבדוק שהבסיס שואף ל־1.',
       'הנחה שחזקה עם בסיס שלילי בהכרח מתבדרת.',
+      'חיבור מכנים כשמחברים שברים. מחפשים מכנה משותף ומחברים את המונים.',
+      'חיפוש אוטומטי של נוסחת סכום. כשאין תבנית סכום מוכרת, אפשר לעיתים לחסום כל מחובר.',
     ].map(t => h('li', { html: rich(t) }))),
     h('h2', {}, '5. סיכום קצר למבחן'),
     h('ol', {}, [
@@ -73,7 +73,11 @@ function toolbox() {
     h('div', { class: 'trap', html: rich('<b>לא רשימה לניסוי עיוור</b> המטרה היא לזהות את המבנה ולבחור כלי מנומק, לא לנסות שיטות אחת אחרי השנייה.') }));
 }
 
-const board = arg => boardPage(BOARDS, '#/u03/board', arg, 'לחצו "צעד" כדי לראות כל שורה נכתבת, או "נסה לבד" כדי לכתוב בעצמכם את הצעד הבא ולקבל בדיקה. "פרק את האלגברה" פותח את כל צעדי הביניים של המעבר.');
+const boardIntro = 'לחצו ״צעד״ כדי לראות כל שורה, או ״נסה לבד״ כדי לקבל שאלה ומשוב. ״פרק את האלגברה״ פותח את שורות הביניים.';
+const board = arg => arg === 'demo'
+  ? h('div', {}, h('a', { class: 'btn', href: '#/u03/board/3' }, 'לתרגיל הצמוד בבנק'), boardPage([conjugate], '#/u03/board/demo', null, boardIntro))
+  : h('div', {}, boardPage(LIMIT_BANK, '#/u03/board', arg, boardIntro),
+    h('a', { class: 'btn', href: '#/u03/board/demo' }, 'דוגמת צמוד נוספת עם קריינות מוקלטת'));
 const which = arg => whichPage(TOOL_ITEMS, '#/u03/which', arg);
 
 /* ---------- מעבדת ε–N ---------- */
@@ -130,6 +134,6 @@ function epsLab() {
 export function page(app, tab, arg) {
   const cur = TABS.some(t => t[0] === tab) ? tab : 'summary';
   app.append(h('div', { class: 'note' }, 'יחידה 03'), h('h1', {}, 'חישובי גבולות של סדרות'), tabsNav('#/u03', TABS, cur));
-  app.append({ summary, tools: toolbox, board: () => board(arg), which: () => which(arg), eps: epsLab }[cur]());
+  app.append({ summary, tools: toolbox, board: () => board(arg), which: () => which(arg), eps: epsLab, sandwich: sandwichLab, euler: eulerLab }[cur]());
   return 'יחידה 03: ' + TABS.find(t => t[0] === cur)[1];
 }
