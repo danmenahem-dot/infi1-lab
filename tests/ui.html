@@ -19,6 +19,7 @@
 <script type="module">
 import { TOOL_ITEMS } from '../js/data/seq-trainer.js';
 import { FOUND_ITEMS } from '../js/data/found-trainer.js';
+import { FOUNDATIONS } from '../js/data/found-boards.js';
 import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
 import { LIMIT_BANK } from '../js/data/seq-limits.js';
 const f = document.getElementById('f'), log = document.getElementById('log'), sum = document.getElementById('sum');
@@ -183,10 +184,36 @@ async function walkBoard(hash) {
     }
   }
   btn('מצב מפורט').click(); await wait(150); scan(`${hash} מצב מפורט`);
-  if (mobile) scanFormulas(D(), hash + ' מצב מפורט', /^#\/u0[23]\//.test(hash));
+  const induction = /^#\/u01\/board\//.test(hash) && Number(hash.split('/').at(-1)) >= 11;
+  if (mobile) scanFormulas(D(), hash + ' מצב מפורט', induction || /^#\/u0[23]\//.test(hash));
   btn('⏮ מההתחלה').click(); await wait(200);
   btn('נסה לבד').click(); await wait(200); scan(`${hash} נסה לבד`);
   const i = Number(hash.split('/').at(-1)) - 1;
+  if (induction) {
+    const st = FOUNDATIONS[i].steps[0];
+    for (let k = 1; k <= 4; k++) btn(`רמז ${k} מתוך 5`).click();
+    note(D().querySelectorAll('.hints li').length === 4 && !!btn('רמז אחרון: פתרון מלא'), `${hash}: מדרג הרמזים לא הושלם`);
+    scan(`${hash} רמזים`);
+    const field = D().querySelector('.try math-field');
+    await W().customElements.whenDefined('math-field');
+    const feedbackClass = async wanted => {
+      for (let j = 0; j < 60; j++) {
+        if (D().querySelector('.try .feedback.' + wanted)) return true;
+        await wait(35);
+      }
+      return false;
+    };
+    field.value = st.mistakes[0].tex;
+    btn('בדוק').click();
+    note(await feedbackClass('no'), `${hash}: תשובה שגויה לא קיבלה משוב`);
+    scan(`${hash} משוב לשגיאה`);
+    field.value = st.ask.alternate;
+    btn('בדוק').click();
+    note(await feedbackClass('ok'), `${hash}: תשובת הבסיס השקולה לא התקבלה`);
+    await wait(1000);
+    note(!!D().querySelector('.bl[data-i="1"]'), `${hash}: לא התקדם אחרי תשובה שקולה`);
+    return;
+  }
   const choice = (hash.startsWith('#/u02/board/') ? SEQUENCE_BOARDS[i] : hash.startsWith('#/u03/board/') ? LIMIT_BANK[i] : null)?.steps[0].choice;
   for (let k = 0; k < (choice ? 4 : 6); k++) { const hb = btn('רמז'); if (!hb || hb.disabled) break; hb.click(); await wait(60); }
   scan(`${hash} רמזים`);
@@ -203,7 +230,7 @@ async function walkBoard(hash) {
   }
   const show = btn('הראה את הצעד'); if (show) { show.click(); await wait(250); scan(`${hash} הראה את הצעד`); }
 }
-for (let i = 1; i <= 10; i++) await walkBoard(`#/u01/board/${i}`);
+for (let i = 1; i <= FOUNDATIONS.length; i++) await walkBoard(`#/u01/board/${i}`);
 for (let i = 1; i <= 10; i++) await walkBoard(`#/u02/board/${i}`);
 for (let i = 1; i <= LIMIT_BANK.length; i++) await walkBoard(`#/u03/board/${i}`);
 await walkBoard('#/u03/board/demo');

@@ -9,6 +9,7 @@ import { conjugate, BOARDS, LIMIT_BANK } from '../js/data/seq-limits.js';
 import { sandwichPoints, eulerPoint } from '../js/data/seq-limit-labs.js';
 import { FRACTIONS } from '../js/data/fractions.js';
 import { FOUNDATIONS, GRID } from '../js/data/found-boards.js';
+import { INDUCTION_BOARDS } from '../js/data/induction-boards.js';
 import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
 import { SEQUENCE_MODELS, sequenceWindow, geometricWindow } from '../js/data/sequence-model.js';
 import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } from '../js/data/found-trainer.js';
@@ -37,7 +38,7 @@ function checkDisplayedText(value, where) {
 }
 
 // שרשרת a=b=c עם כמה משתנים: הצבה אקראית חיובית
-const VARS = { n: [3, 7, 12.5], x: [2.3, 5.1, 9.7], a: [1.7, 4.2, 6.6], b: [0.9, 2.2, 3.1], c: [1.3, 2.9, 5.4], k: [2, 3, 5], u: [1.4, 3.3, 6.2] };
+const VARS = { n: [3, 7, 12.5], x: [2.3, 5.1, 9.7], a: [1.7, 4.2, 6.6], b: [0.9, 2.2, 3.1], c: [1.3, 2.9, 5.4], k: [2, 3, 5], m: [3, 7, 11], u: [1.4, 3.3, 6.2] };
 function chainOk(t) {
   if (/\\iff|\\Rightarrow|\\lor|\\land|\\to|\\sim|\\quad|\\text|\\gcd|\\operatorname|\\neq|\\ge|\\le|\\approx|,/.test(t)) return null;
   const parts = strip(t).split('=').filter(Boolean);
@@ -61,8 +62,8 @@ async function checkExample(ex) {
     const where = `${w} step ${i + 1}`;
     kx('=' + st.tex, where);
     for (const t of [st.what, st.why, st.rule, st.goal]) texIn(t).forEach(x => kx(x, where + ' text'));
-    if (st.holds) {   // שורת טענה: בדיקה על n=1..300 (סדרות והוכחות באינדוקציה) או על רשת של x
-      const pts = ex.v && ex.v.type === 'n' ? Array.from({ length: 300 }, (_, i) => i + 1) : GRID;
+    if (st.holds) {   // שורת טענה: 300 אינדקסים החל מתחום התרגיל, או רשת של x
+      const pts = ex.v?.type === 'n' ? Array.from({ length: 300 }, (_, i) => i + (ex.v.min ?? 1)) : GRID;
       const x0 = pts.find(x => !st.holds(x));
       x0 === undefined ? good() : bad(`${where}: הטענה לא מתקיימת ב־${ex.v && ex.v.name || 'x'}=${x0}`);
     }
@@ -85,6 +86,15 @@ async function checkExample(ex) {
       for (const m of st.mistakes || []) (await equal(m.tex, st.ask.ans, ex.v)).same ? bad(`${where}: "טעות" שווה לתשובה`) : good();
       const r = await checkStep(st.ask.ans, prev, st, ex.v);
       r.status === 'exact' ? good() : bad(`${where}: התשובה לשאלה לא מתקבלת (${r.status})`);
+      if (st.ask.alternate) {
+        kx(st.ask.alternate, where + ' alternate');
+        const alt = await checkStep(st.ask.alternate, prev, st, ex.v);
+        alt.status === 'exact' ? good() : bad(`${where}: תשובה שקולה נדחתה (${alt.status})`);
+        for (const m of st.mistakes || []) {
+          const wrong = await checkStep(m.tex, prev, st, ex.v);
+          wrong.status === 'mistake' ? good() : bad(`${where}: הטעות הצפויה לא זוהתה (${wrong.status})`);
+        }
+      }
     }
     if (st.limit != null) {
       for (const of of st.of || [prev]) {
@@ -154,7 +164,13 @@ for (const c of [-5,0,5]) for (const d of [-2,0,2]) {
 for (const f of FRACTIONS) await checkExample(f);
 FRACTIONS.length === 10 ? good() : bad('צריך 10 תרגילי שברים');
 for (const f of FOUNDATIONS) await checkExample(f);
-FOUNDATIONS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,5,5' ? good() : bad('בנק יחידה 01: צפויות 10 רמות לפי חלק ב, סעיף 6');
+FOUNDATIONS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,5,5,4,4,5,5,5,5'
+  ? good() : bad('בנק יחידה 01: צפויים 10 לוחות יסוד ו־6 לוחות אינדוקציה נוספים');
+for (const [i, b] of INDUCTION_BOARDS.entries()) {
+  b.id === 'u01-e' + (i + 11) && b.steps.some(st => st.ask?.alternate) &&
+    b.steps.every(st => st.expand.length && st.holds && (st.ask?.alternate || st.choice) && st.why && st.rule)
+    ? good() : bad(b.id + ': חסרים פירוק אלגברה, אימות, הסבר או שאלה ב״נסה לבד״');
+}
 for (const b of SEQUENCE_BOARDS) {
   await checkExample(b);
   b.steps.every(st => st.expand?.length && st.choice && st.holds) ? good() : bad(b.id + ': חסרה בדיקה, שאלה או פירוק');

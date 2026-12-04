@@ -20,7 +20,7 @@ export function strip(t) {
 
 // ערכי דגימה לפי סוג המשתנה, בלי הנקודות שהוצאו מהתחום
 function samples(v) {
-  if (v.type === 'n') return [2, 3, 5, 8, 13, 40, 101];
+  if (v.type === 'n') return [0, 1, 3, 6, 11, 38, 99].map(offset => (v.min ?? 2) + offset);
   const bad = v.exclude || [];
   return [-3.7, -1.3, 0.6, 1.7, 2.45, 3.3, 5.9, 11.2].filter(x => bad.every(b => Math.abs(x - b) > 1e-6) && (v.min == null || x > v.min));
 }

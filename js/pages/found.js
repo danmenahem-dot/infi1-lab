@@ -1,11 +1,11 @@
-/* יחידה 01 — יסודות מתמטיים ואינדוקציה: תיאוריה, ארגז כלים, לוח חי (10 תרגילים), מאמן "איזה כלי?", מעבדה. */
+/* יחידה 01 — יסודות מתמטיים ואינדוקציה: תיאוריה, ארגז כלים, לוח חי, מאמן "איזה כלי?", מעבדה. */
 import { h, s, R, rich, tex, tabsNav, feedback, ltr } from '../ui.js';
 import { boardPage, whichPage } from './shared.js';
 import { FOUNDATIONS } from '../data/found-boards.js';
 import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } from '../data/found-trainer.js';
 
 const r = String.raw;
-export const TABS = [['summary', 'תיאוריה'], ['tools', 'ארגז כלים'], ['board', 'לוח חי: 10 תרגילים'], ['which', 'איזה כלי?'], ['lab', 'מעבדה']];
+export const TABS = [['summary', 'תיאוריה'], ['tools', 'ארגז כלים'], ['board', 'לוח חי: ' + FOUNDATIONS.length + ' תרגילים'], ['which', 'איזה כלי?'], ['lab', 'מעבדה']];
 const box = (cls, html) => h('div', { class: cls, html: rich(html) });
 const table = (head, rows) => h('div', { class: 'tb-wrap' }, h('table', { class: 'tb' },
   h('tr', {}, head.map(t => h('th', {}, t))), rows.map(row => h('tr', {}, row.map(c => h('td', { html: rich(c) }))))));
