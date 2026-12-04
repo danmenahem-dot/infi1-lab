@@ -14,6 +14,8 @@ import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
 import { SEQUENCE_MODELS, sequenceWindow, geometricWindow } from '../js/data/sequence-model.js';
 import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } from '../js/data/found-trainer.js';
 import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
+import { DEF_BOARDS } from '../js/data/def-boards.js';
+import { EPS, BIG } from '../js/data/def-helpers.js';
 import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
 
 const ce = new ComputeEngine();
@@ -268,6 +270,29 @@ for (const sq of EPS_SEQS) {
   let mono = true;
   for (let n = 1; n < 20000; n++) if (Math.abs(sq.a(n + 1) - sq.L) > Math.abs(sq.a(n) - sq.L) + 1e-15) { mono = false; break; }
   mono ? good() : bad(`${sq.id}: השגיאה אינה יורדת`);
+}
+
+// יחידה 04: לוחות ההוכחה. לכל צעד פירוק, שאלה, הסבר וכלל; ה־N שבהוכחה באמת מספיק (ε או רף M); הנוסחה בנוסח להגשה עוברת KaTeX
+const U04_LEVELS = '1,2,2,3,3,3,4,4,5,5,4,4,5,5,5,5';
+DEF_BOARDS.map(b => b.id).join() === DEF_BOARDS.map((_, i) => 'u04-e' + (i + 1)).join() &&
+  DEF_BOARDS.map(b => b.level).join() === U04_LEVELS.split(',').slice(0, DEF_BOARDS.length).join()
+  ? good() : bad('יחידה 04: סדר או רמות הלוחות אינם לפי המפרט');
+for (const b of DEF_BOARDS) {
+  await checkExample(b);
+  b.steps.every(st => st.expand?.length && st.choice && st.holds && st.why && st.rule && st.goal) ? good() : bad(b.id + ': חסרים פירוק, שאלה, אימות, הסבר, כלל או מה הרווחנו');
+  b.formal ? texIn(b.formal).forEach(x => kx(x, b.id + ' formal')) : (b.id === 'u04-e5' || bad(b.id + ': חסרה הוכחה בנוסח להגשה'));
+  const p = b.proof;
+  if (!p) continue;
+  for (const e of p.inf ? BIG : EPS) {
+    const N = p.N(e);
+    if (!(Number.isInteger(N) && N >= 1)) { bad(b.id + ': N=' + N + ' אינו טבעי'); continue; }
+    let okN = true;
+    for (let n = N + 1; n <= N + 5000; n++) {
+      const v = p.a(n);
+      if (p.inf ? (p.inf > 0 ? !(v > e) : !(v < -e)) : !(Math.abs(v - p.L) < e)) { okN = false; break; }
+    }
+    okN ? good() : bad(`${b.id}: N=${N} לא מספיק עבור ${p.inf ? 'M' : 'ε'}=${e}`);
+  }
 }
 
 // יחידה 04: מעבדת רצועת ε (הנוסחה ל־N מספיקה; מועמד שגוי נכשל) וקורי עכביש (נקודות שבת צפויות)
