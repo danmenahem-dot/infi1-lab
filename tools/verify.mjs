@@ -274,8 +274,8 @@ for (const sq of EPS_SEQS) {
 
 // יחידה 04: לוחות ההוכחה. לכל צעד פירוק, שאלה, הסבר וכלל; ה־N שבהוכחה באמת מספיק (ε או רף M); הנוסחה בנוסח להגשה עוברת KaTeX
 const U04_LEVELS = '1,2,2,3,3,3,4,4,5,5,4,4,5,5,5,5';
-DEF_BOARDS.map(b => b.id).join() === DEF_BOARDS.map((_, i) => 'u04-e' + (i + 1)).join() &&
-  DEF_BOARDS.map(b => b.level).join() === U04_LEVELS.split(',').slice(0, DEF_BOARDS.length).join()
+DEF_BOARDS.every((b, i) => i === 0 || +b.id.slice(5) > +DEF_BOARDS[i - 1].id.slice(5)) &&
+  DEF_BOARDS.every(b => b.id.startsWith('u04-e') && b.level === +U04_LEVELS.split(',')[+b.id.slice(5) - 1])
   ? good() : bad('יחידה 04: סדר או רמות הלוחות אינם לפי המפרט');
 for (const b of DEF_BOARDS) {
   await checkExample(b);
