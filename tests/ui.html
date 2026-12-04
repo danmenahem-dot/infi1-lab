@@ -18,6 +18,7 @@
 <ol id="log"></ol>
 <script type="module">
 import { TOOL_ITEMS } from '../js/data/seq-trainer.js';
+import { FOUND_ITEMS } from '../js/data/found-trainer.js';
 const f = document.getElementById('f'), log = document.getElementById('log'), sum = document.getElementById('sum');
 const BAD = /\[object|undefined|NaN|\bnull\b/;
 const res = { pass: 0, fail: 0, errors: [] };
@@ -39,7 +40,7 @@ W().addEventListener('error', e => note(false, `שגיאת JS: ${e.message}`));
 W().addEventListener('unhandledrejection', e => note(false, `שגיאת JS: ${e.reason}`));
 
 // מסכים סטטיים
-for (const h of ['#/', '#/u03/summary', '#/u03/tools', '#/u03/eps', '#/alg', '#/alg/fractions/learn', '#/proofs', '#/exam', '#/mistakes']) { await go(h); scan(h); }
+for (const h of ['#/', '#/u01/summary', '#/u01/tools', '#/u01/lab', '#/u03/summary', '#/u03/tools', '#/u03/eps', '#/alg', '#/alg/fractions/learn', '#/proofs', '#/exam', '#/mistakes']) { await go(h); scan(h); }
 
 // מעבדת ε–N: כמה ערכי מחוונים וכל הסדרות
 await go('#/u03/eps');
@@ -56,7 +57,7 @@ await go('#/u03/eps');
 async function walkBoard(hash) {
   await go(hash);
   const next = btn('צעד ←');
-  for (let k = 0; k < 12 && !next.disabled; k++) { next.click(); await wait(250); scan(`${hash} צעד ${k + 1}`); }
+  for (let k = 0; k < 20 && !next.disabled; k++) { next.click(); await wait(250); scan(`${hash} צעד ${k + 1}`); }
   btn('מצב מפורט').click(); await wait(150); scan(`${hash} מצב מפורט`);
   btn('⏮ מההתחלה').click(); await wait(200);
   btn('נסה לבד').click(); await wait(200); scan(`${hash} נסה לבד`);
@@ -64,19 +65,21 @@ async function walkBoard(hash) {
   scan(`${hash} רמזים`);
   const show = btn('הראה את הצעד'); if (show) { show.click(); await wait(250); scan(`${hash} הראה את הצעד`); }
 }
+for (let i = 1; i <= 10; i++) await walkBoard(`#/u01/board/${i}`);
 for (let i = 1; i <= 3; i++) await walkBoard(`#/u03/board/${i}`);
 for (let i = 1; i <= 10; i++) await walkBoard(`#/alg/fractions/board/${i}`);
 
 // מאמן "איזה כלי?": בכל שאלה לוחצים תשובה שגויה ואז נכונה, ובודקים שמופיע משוב
-for (let i = 1; i <= 8; i++) {
-  const h = `#/u03/which/${i}`;
+async function walkWhich(base, items) {
+ for (let i = 1; i <= items.length; i++) {
+  const h = `${base}/${i}`;
   await go(h);
   const fbs = [...D().querySelectorAll('#app .feedback:not(.info)')];
   note(fbs.length === 3, `${h}: צפויות 3 שאלות, נמצאו ${fbs.length}`);
   for (const [qi, fb] of fbs.entries()) {
     const opts = [];
     for (let el = fb.previousElementSibling; el && el.matches('button.choice'); el = el.previousElementSibling) opts.unshift(el);
-    const item = TOOL_ITEMS[i - 1];
+    const item = items[i - 1];
     const q = item && item.qs[qi];
     const wrongI = q ? q.opts.findIndex(o => !o.ok) : -1, rightI = q ? q.opts.findIndex(o => o.ok) : -1;
     note(!!q && opts.length === q.opts.length, `${h} שאלה ${qi + 1}: מספר כפתורים`);
@@ -87,6 +90,22 @@ for (let i = 1; i <= 8; i++) {
   const ex = D().querySelector('#app .feedback.info');
   note(ex && !ex.hidden, `${h}: ההסבר המסכם לא נפתח אחרי שלוש תשובות נכונות`);
   scan(h + ' אחרי תשובות');
+}
+}
+await walkWhich('#/u03/which', TOOL_ITEMS);
+await walkWhich('#/u01/which', FOUND_ITEMS);
+
+// מעבדת יחידה 01: מחוונים, תיבות סימון ובחירות
+await go('#/u01/lab');
+{
+  const sliders = [...D().querySelectorAll('#app input[type=range]')];
+  note(sliders.length >= 8, `u01/lab: צפויים לפחות 8 מחוונים, נמצאו ${sliders.length}`);
+  for (const s of sliders) for (const frac of [0, 0.5, 1]) {
+    s.value = +s.min + frac * (+s.max - +s.min); s.dispatchEvent(new Event('input')); await wait(15);
+  }
+  scan('u01/lab אחרי מחוונים');
+  for (const c of D().querySelectorAll('#app input[type=checkbox]')) { c.click(); await wait(15); scan('u01/lab תיבת סימון'); c.click(); }
+  for (const sel of D().querySelectorAll('#app select')) for (let i = 0; i < sel.options.length; i++) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change')); await wait(15); scan(`u01/lab בחירה ${i}`); }
 }
 
 res.done = true;

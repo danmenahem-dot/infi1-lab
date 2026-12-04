@@ -1,6 +1,6 @@
 /* יחידה 03 — חישובי גבולות של סדרות: סיכום, ארגז כלים, לוח חי, מאמן "איזה כלי?", מעבדת ε–N. */
-import { h, s, R, M, rich, richTask, tex, tabsNav, feedback } from '../ui.js';
-import { liveBoard } from '../board.js';
+import { h, s, R, rich, tex, tabsNav, feedback } from '../ui.js';
+import { boardPage, whichPage } from './shared.js';
 import { BOARDS } from '../data/seq-limits.js';
 import { TOOL_ITEMS, EPS_SEQS } from '../data/seq-trainer.js';
 
@@ -73,44 +73,8 @@ function toolbox() {
     h('div', { class: 'trap', html: rich('<b>לא רשימה לניסוי עיוור</b> המטרה היא לזהות את המבנה ולבחור כלי מנומק, לא לנסות שיטות אחת אחרי השנייה.') }));
 }
 
-function board(arg) {
-  const i = Math.max(0, Math.min(BOARDS.length - 1, (parseInt(arg, 10) || 1) - 1));
-  const ex = BOARDS[i];
-  return h('div', {},
-    h('div', { class: 'row' }, BOARDS.map((x, k) => h('a', { class: 'btn small', href: `#/u03/board/${k + 1}`, style: k === i ? { borderColor: 'var(--acc)' } : null, title: x.title }, `${k + 1} · רמה ${x.level}`))),
-    h('div', { class: 'sheet' },
-      h('div', { class: 'note' }, `${ex.title} · רמה ${ex.level} מתוך 5`),
-      h('span', { class: 'qnum' }, `תרגיל ${i + 1}.`), h('span', { class: 'task', html: richTask(ex.task) })),
-    R('לחצו "צעד" כדי לראות כל שורה נכתבת, או "נסה לבד" כדי לכתוב בעצמכם את הצעד הבא ולקבל בדיקה. "פרק את האלגברה" פותח את כל צעדי הביניים של המעבר.', 'p', { class: 'note' }),
-    liveBoard(ex),
-    h('div', { class: 'row' }, i < BOARDS.length - 1 ? h('a', { class: 'btn primary', href: `#/u03/board/${i + 2}` }, 'לתרגיל הבא') : null));
-}
-
-function which(arg) {
-  const i = Math.max(0, Math.min(TOOL_ITEMS.length - 1, (parseInt(arg, 10) || 1) - 1));
-  const it = TOOL_ITEMS[i];
-  const out = h('div', {});
-  const done = new Set();
-  const explain = h('div', { class: 'feedback info', hidden: true, html: rich(it.explain) });
-  it.qs.forEach((q, qi) => {
-    const fb = feedback();
-    out.append(h('h3', {}, `${qi + 1}. ${q.q}`), q.opts.map(o => {
-      const btn = h('button', {
-        type: 'button', class: 'btn choice', html: rich(o.t), onclick() {
-          btn.classList.add(o.ok ? 'right' : 'wrong');
-          if (o.ok) { fb.ok(o.fb || 'נכון.'); done.add(qi); if (done.size === it.qs.length) explain.hidden = false; } else fb.no(o.fb);
-        },
-      });
-      return btn;
-    }), fb.el);
-  });
-  return h('div', {},
-    R('כאן לא פותרים עד הסוף. בוחרים את צורת הבעיה, את הכלי ואת הצעד הראשון, ומקבלים הסבר לכל בחירה. כשיש כמה דרכים תקינות, כולן מתקבלות.', 'p', { class: 'note' }),
-    h('div', { class: 'row' }, TOOL_ITEMS.map((x, k) => h('a', { class: 'btn small', href: `#/u03/which/${k + 1}`, 'aria-current': k === i ? 'page' : null, style: k === i ? { borderColor: 'var(--acc)' } : null }, String(k + 1)))),
-    h('div', { class: 'sheet' }, h('span', { class: 'qnum' }, `תרגיל ${i + 1}.`), h('span', { class: 'task' }, 'זהו את הכלי לחישוב'), M(it.tex)),
-    out, explain,
-    h('div', { class: 'row' }, i < TOOL_ITEMS.length - 1 ? h('a', { class: 'btn primary', href: `#/u03/which/${i + 2}` }, 'לתרגיל הבא') : null));
-}
+const board = arg => boardPage(BOARDS, '#/u03/board', arg, 'לחצו "צעד" כדי לראות כל שורה נכתבת, או "נסה לבד" כדי לכתוב בעצמכם את הצעד הבא ולקבל בדיקה. "פרק את האלגברה" פותח את כל צעדי הביניים של המעבר.');
+const which = arg => whichPage(TOOL_ITEMS, '#/u03/which', arg);
 
 /* ---------- מעבדת ε–N ---------- */
 function epsLab() {

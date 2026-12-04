@@ -1,11 +1,11 @@
 /* מעבדת אינפי 1 · RTL, כהה/בהיר, גופן בסיס ניתן להגדלה. שפת העיצוב של מעבדת האלגברה הליניארית */
 :root{--fs:19px;--bg:#0d1117;--panel:#141b26;--raise:#1b2433;--line:#2a3649;--ink:#e9eef5;--dim:#9aa9bf;--acc:#55aaff;--hl:#ffd75e;
   --ok:#6fe0a0;--bad:#ff7b72;--chg:#3a3213;--svgbg:#10161f;--grid:#1d2735;--paper:#111824;
-  --op-conj:#c792ff;--op-cancel:#ff7b72;--op-divide:#5aa9ff;--op-expand:#ffa04d;--op-limit:#5fd68c;--op-factor:#3fd0c9;--op-common:#ffd75e;--op-flip:#ff8fc8;--op-bound:#e0a3ff;
+  --op-conj:#c792ff;--op-cancel:#ff7b72;--op-divide:#5aa9ff;--op-expand:#ffa04d;--op-limit:#5fd68c;--op-factor:#3fd0c9;--op-common:#ffd75e;--op-flip:#ff8fc8;--op-bound:#e0a3ff;--op-mult:#f6c1ff;--op-solve:#9be564;--op-signflip:#ff6b8b;--op-abs:#4dd9e8;--op-sets:#f2a65a;--op-square:#ff9770;--op-check:#7bdcb5;--op-induct:#b8c0ff;
   --font:"Segoe UI",Arial,sans-serif;--math:"Cambria Math",Cambria,"Segoe UI",serif}
 [data-theme=light]{--bg:#f6f7fb;--panel:#ffffff;--raise:#eef1f7;--line:#d3d9e4;--ink:#18202c;--dim:#5a6577;--acc:#1f6fd1;--hl:#9a6b00;
   --ok:#1d8a4a;--bad:#c4372c;--chg:#fff3cf;--svgbg:#fbfcfe;--grid:#e6eaf1;--paper:#fdfdf8;
-  --op-conj:#7b3fc4;--op-cancel:#c4372c;--op-divide:#1f62c4;--op-expand:#c25e00;--op-limit:#1d8a4a;--op-factor:#0f8a84;--op-common:#9a6b00;--op-flip:#b8327a;--op-bound:#8a3fb0}
+  --op-conj:#7b3fc4;--op-cancel:#c4372c;--op-divide:#1f62c4;--op-expand:#c25e00;--op-limit:#1d8a4a;--op-factor:#0f8a84;--op-common:#9a6b00;--op-flip:#b8327a;--op-bound:#8a3fb0;--op-mult:#9c3fb0;--op-solve:#4a8a14;--op-signflip:#c22b52;--op-abs:#0b7f8f;--op-sets:#b5651d;--op-square:#c4511f;--op-check:#1b8a63;--op-induct:#4a54c4}
 *{box-sizing:border-box}
 html{font-size:var(--fs)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6}
@@ -100,6 +100,7 @@ select.inp{font:inherit;font-size:.9rem;background:var(--raise);color:var(--ink)
 @media(max-width:1000px){.board .bl{grid-template-columns:1fr;gap:4px}}
 @media(max-width:600px){.board .math{font-size:.92rem;padding-inline:0}.board .math .katex{font-size:1.05em}.board{padding:10px 8px 14px}:root{--fs:17px}}
 .op-conj{color:var(--op-conj)}.op-cancel{color:var(--op-cancel)}.op-divide{color:var(--op-divide)}.op-expand{color:var(--op-expand)}
+.op-mult{color:var(--op-mult)}.op-solve{color:var(--op-solve)}.op-signflip{color:var(--op-signflip)}.op-abs{color:var(--op-abs)}.op-sets{color:var(--op-sets)}.op-square{color:var(--op-square)}.op-check{color:var(--op-check)}.op-induct{color:var(--op-induct)}
 .op-limit{color:var(--op-limit)}.op-factor{color:var(--op-factor)}.op-common{color:var(--op-common)}.op-flip{color:var(--op-flip)}.op-bound{color:var(--op-bound)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--dim);margin:4px 0}
 .legend span::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:3px;margin-inline-end:.35em;vertical-align:-1px;background:currentColor}
@@ -113,3 +114,12 @@ math-field{direction:ltr;font-size:1.2rem;min-width:min(100%,22em);background:va
   .ctrl{position:fixed;bottom:0;left:0;right:0;top:auto;z-index:20;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);justify-content:center;gap:4px}
   .ctrl .btn{min-height:36px;font-size:.74rem;padding:.2em .5em}.ctrl .speed input{width:70px}
   main:has(.ctrl){padding-bottom:150px}}
+
+/* ---------- יחידה 01: מעבדות ---------- */
+.lab-sec{margin:14px 0}
+.opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.opts label{display:inline-flex;gap:.35em;align-items:center;font-size:.88rem}
+table.sg{border-collapse:collapse;margin:8px auto;direction:ltr;font-family:var(--math)}
+table.sg th,table.sg td{border:1px solid var(--line);padding:4px 12px;text-align:center}
+table.sg th{background:var(--raise);font-weight:600}
+table.sg .pos{color:var(--ok)}table.sg .neg{color:var(--bad)}

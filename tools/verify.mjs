@@ -7,6 +7,8 @@ import { ComputeEngine } from '../vendor/compute-engine/compute-engine.js';
 import { setEngine, equal, strip, checkStep } from '../js/checker.js';
 import { conjugate, BOARDS } from '../js/data/seq-limits.js';
 import { FRACTIONS } from '../js/data/fractions.js';
+import { FOUNDATIONS, GRID } from '../js/data/found-boards.js';
+import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } from '../js/data/found-trainer.js';
 import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
 
 const ce = new ComputeEngine();
@@ -21,9 +23,9 @@ function kx(t, where) { try { katex.renderToString(t, KOPT); good(); } catch (e)
 const texIn = str => [...String(str).matchAll(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g)].map(m => m[1] || m[2]);
 
 // שרשרת a=b=c עם כמה משתנים: הצבה אקראית חיובית
-const VARS = { n: [3, 7, 12.5], x: [2.3, 5.1, 9.7], a: [1.7, 4.2, 6.6], b: [0.9, 2.2, 3.1], c: [1.3, 2.9, 5.4] };
+const VARS = { n: [3, 7, 12.5], x: [2.3, 5.1, 9.7], a: [1.7, 4.2, 6.6], b: [0.9, 2.2, 3.1], c: [1.3, 2.9, 5.4], k: [2, 3, 5], u: [1.4, 3.3, 6.2] };
 function chainOk(t) {
-  if (/\\to|\\sim|\\quad|\\text|\\gcd|\\operatorname|\\neq|\\ge|\\le|\\approx|,/.test(t)) return null;
+  if (/\\iff|\\Rightarrow|\\lor|\\land|\\to|\\sim|\\quad|\\text|\\gcd|\\operatorname|\\neq|\\ge|\\le|\\approx|,/.test(t)) return null;
   const parts = strip(t).split('=').filter(Boolean);
   if (parts.length < 2) return null;
   for (let i = 0; i < 3; i++) {
@@ -44,11 +46,24 @@ async function checkExample(ex) {
     const where = `${w} step ${i + 1}`;
     kx('=' + st.tex, where);
     for (const t of [st.what, st.why, st.rule, st.goal]) texIn(t).forEach(x => kx(x, where + ' text'));
-    if (st.holds) {   // שורת טענה (אי־שוויון): בדיקה מספרית ל־n=1..300
-      let okH = true;
-      for (let n = 1; n <= 300; n++) if (!st.holds(n)) { okH = false; bad(`${where}: הטענה לא מתקיימת ב־n=${n}`); break; }
-      if (okH) good();
+    if (st.holds) {   // שורת טענה: בדיקה על n=1..300 (סדרות והוכחות באינדוקציה) או על רשת של x
+      const pts = ex.v && ex.v.type === 'n' ? Array.from({ length: 300 }, (_, i) => i + 1) : GRID;
+      const x0 = pts.find(x => !st.holds(x));
+      x0 === undefined ? good() : bad(`${where}: הטענה לא מתקיימת ב־${ex.v && ex.v.name || 'x'}=${x0}`);
     }
+    if (st.irrev) GRID.some(st.witness) ? good() : bad(`${where}: סומן כגרירה בלבד, אבל אין פתרון זר שמוכיח זאת`);
+    if (st.truth) for (const m of st.mistakes || []) if (m.truth) GRID.some(x => m.truth(x) !== st.truth(x)) ? good() : bad(`${where}: "טעות" שקולה לשורה הנכונה`);
+    if (st.choice) {
+      const c = st.choice;
+      texIn(c.q).forEach(x => kx(x, where + ' choice q'));
+      c.opts.some(o => o.ok) && c.opts.some(o => !o.ok) ? good() : bad(`${where}: בשאלת בחירה צריכה להיות תשובה נכונה ושגויה`);
+      for (const o of c.opts) {
+        texIn(o.t).forEach(x => kx(x, where + ' choice opt'));
+        if (!o.ok) { o.fb ? texIn(o.fb).forEach(x => kx(x, where + ' choice fb')) : bad(`${where}: תשובה שגויה בלי הסבר`); }
+        if (o.truth && st.truth) (GRID.every(x => o.truth(x) === st.truth(x)) === !!o.ok) ? good() : bad(`${where}: אפשרות "${o.t}" מסומנת ${o.ok ? 'נכונה' : 'שגויה'} בניגוד לבדיקה`);
+      }
+    }
+    if (st.ask && st.ask.hint) texIn(st.ask.hint).forEach(x => kx(x, where + ' ask hint'));
     if (st.ask) {
       kx(st.ask.ans, where + ' ask');
       texIn(st.ask.q).forEach(x => kx(x, where + ' ask text'));
@@ -66,8 +81,9 @@ async function checkExample(ex) {
         Math.abs(ce.parse(tail).N().re - st.limit) < 1e-12 ? good() : bad(`${where}: הערך המוצג אינו ${st.limit}`);
       }
       for (const m of st.mistakes || []) Math.abs(ce.parse(m.tex).N().re - st.limit) > 1e-9 ? good() : bad(`${where}: טעות צפויה שווה לגבול`);
-    } else if (st.rel === '' || st.ask) {
+    } else if ((st.rel != null && st.rel !== '=') || st.ask) {
       if (!st.holds && !st.ask) bad(`${where}: שורת טענה בלי holds או ask`);
+      if (st.expr) prev = st.expr;
     } else {
       const r = await equal(st.tex, prev, ex.v);
       r.same ? good() : bad(`${where}: לא שווה לשורה הקודמת (בהצבה ${r.at}: ${r.b} מול ${r.a})`);
@@ -75,7 +91,7 @@ async function checkExample(ex) {
         kx(m.tex, where + ' mistake');
         (await equal(m.tex, prev, ex.v)).same ? bad(`${where}: "טעות" ${m.tex} דווקא נכונה`) : good();
       }
-      prev = st.tex;
+      prev = st.expr ?? st.tex;
     }
     for (const x of st.expand || []) {
       kx(x.tex, where + ' expand');
@@ -90,6 +106,8 @@ for (const b of BOARDS) await checkExample(b);
 BOARDS.map(b => b.level).join() === '1,2,4' ? good() : bad('לוחות יחידה 03: צפויות רמות 1, 2, 4');
 for (const f of FRACTIONS) await checkExample(f);
 FRACTIONS.length === 10 ? good() : bad('צריך 10 תרגילי שברים');
+for (const f of FOUNDATIONS) await checkExample(f);
+FOUNDATIONS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,5,5' ? good() : bad('בנק יחידה 01: צפויות 10 רמות לפי חלק ב, סעיף 6');
 
 // כיווניות: תחילית עברית לא צמודה לנוסחה, ואין רשימת נוסחאות מופרדות בפסיק (מתהפכת בטקסט RTL)
 {
@@ -113,6 +131,47 @@ for (const it of TOOL_ITEMS) {
   for (const q of it.qs) for (const o of q.opts) texIn(o.t).forEach(x => kx(x, it.id + ' opt'));
   texIn(it.explain).forEach(x => kx(x, it.id + ' explain'));
 }
+// יחידה 01: מאמן "איזה כלי?" ולוגיקת המעבדות
+for (const it of FOUND_ITEMS) {
+  kx(it.tex, it.id);
+  texIn(it.lead).forEach(x => kx(x, it.id + ' lead'));
+  GRID.every(x => it.chk(x)) ? good() : bad(`${it.id}: הבדיקה המספרית של התשובה נכשלה`);
+  it.qs.length === 3 && it.qs.every(q => q.opts.some(o => o.ok) && q.opts.filter(o => !o.ok).every(o => o.fb)) ? good() : bad(`${it.id}: צריכות להיות 3 שאלות, תשובה נכונה, והסבר לכל שגויה`);
+  for (const q of it.qs) { texIn(q.q).forEach(x => kx(x, it.id + ' q')); for (const o of q.opts) { texIn(o.t).forEach(x => kx(x, it.id + ' opt')); texIn(o.fb || '').forEach(x => kx(x, it.id + ' fb')); } }
+  texIn(it.explain).forEach(x => kx(x, it.id + ' explain'));
+}
+FOUND_ITEMS.length === 8 ? good() : bad('צריכים 8 תרגילי "איזה כלי?" ליחידה 01');
+{
+  // חיתוך ואיחוד: השוואה לבדיקת שייכות נקודה־נקודה, על כל זוגות הקטעים עם קצוות מ־{0..4} וקצוות פתוחים וסגורים
+  const ends = [0, 1, 2, 3, 4], mk = [];
+  for (const lo of ends) for (const hi of ends) if (lo < hi) for (const lo_o of [0, 1]) for (const hi_o of [0, 1]) mk.push({ lo, hi, loOpen: !!lo_o, hiOpen: !!hi_o });
+  const pts = []; for (let x = -1; x <= 5; x += 0.5) pts.push(x);
+  let okSets = true;
+  for (const A of mk) for (const B of mk) {
+    const I = interOf(A, B), U = unionOf(A, B);
+    for (const x of pts) {
+      if ((inI(A, x) && inI(B, x)) !== (I ? inI(I, x) : false)) okSets = false;
+      if ((inI(A, x) || inI(B, x)) !== U.some(J => inI(J, x))) okSets = false;
+    }
+    for (let i = 1; i < U.length; i++) if (!(U[i - 1].hi < U[i].lo || (U[i - 1].hi === U[i].lo && U[i - 1].hiOpen && U[i].loOpen))) okSets = false;   // האיחוד זר וממוין
+  }
+  okSets ? good() : bad('interOf/unionOf לא מתאימים לבדיקת שייכות נקודתית');
+  fmtU(unionOf({ lo: -2, hi: 4, loOpen: true, hiOpen: false }, { lo: 1, hi: 5, loOpen: false, hiOpen: true })) === '(-2,5)' ? good() : bad('האיחוד של (−2,4] ושל [1,5) צריך להיות (−2,5)');
+  fmtI(interOf({ lo: -2, hi: 4, loOpen: true, hiOpen: false }, { lo: 1, hi: 5, loOpen: false, hiOpen: true })) === '[1,4]' ? good() : bad('החיתוך של (−2,4] ושל [1,5) צריך להיות [1,4]');
+  // טבלת סימנים: הפתרון שמחושב מול בדיקה ישירה של (x−a)/(x−b) בכל נקודה
+  let okSign = true;
+  for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) for (const op of ['>=', '>', '<=', '<']) {
+    const { sol } = signSolve(a, b, op);
+    for (let x = -7; x <= 7; x += 0.5) {
+      const v = (x - a) / (x - b), truth = x !== b && (op === '>=' ? v >= 0 : op === '>' ? v > 0 : op === '<=' ? v <= 0 : v < 0);
+      if (truth !== sol.some(J => inI(J, x))) okSign = false;
+    }
+  }
+  okSign ? good() : bad('signSolve לא מתאים לבדיקה ישירה');
+  fmtU(signSolve(2, -1, '>=').sol) === '(-∞,-1) ∪ [2,∞)' ? good() : bad('הפתרון של (x−2)/(x+1) ≥ 0 צריך להיות (−∞,−1) ∪ [2,∞)');
+  fallCount(12, true, null) === 12 && fallCount(12, false, null) === 0 && fallCount(12, true, 5) === 5 ? good() : bad('fallCount');
+}
+
 // מעבדת ε–N: נוסחת N שמוצגת אכן מספיקה, והשגיאה יורדת (כדי שחיפוש N יהיה נכון)
 for (const sq of EPS_SEQS) {
   kx(sq.tex, sq.id);

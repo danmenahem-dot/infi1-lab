@@ -8,6 +8,8 @@ import { checkStep } from './checker.js';
 export const KINDS = {
   conj: 'כפל בצמוד', cancel: 'ביטול וצמצום', divide: 'חילוק מונה ומכנה', expand: 'פתיחת סוגריים וזהויות',
   limit: 'מעבר לגבול', factor: 'פירוק לגורמים', common: 'מכנה משותף', flip: 'כפל בהופכי', bound: 'חסימה',
+  mult: 'כפל שברים', solve: 'פעולה בשני האגפים', signflip: 'היפוך כיוון', abs: 'ערך מוחלט', sets: 'קבוצות וקטעים',
+  square: 'העלאה בריבוע', check: 'בדיקת פתרון', induct: 'אינדוקציה',
 };
 
 const strokePath = pts => {
@@ -33,7 +35,8 @@ export function liveBoard(ex) {
 
   // rel: מה מחבר את השורה לקודמת ('=' כברירת מחדל, '' לשורה שהיא טענה בפני עצמה, למשל חסימה)
   const lineTex = i => i === 0 ? pre + ex.start : (steps[i - 1].rel ?? '=') + (steps[i - 1].noPre ? '' : pre) + steps[i - 1].tex;
-  const exprOf = i => i === 0 ? ex.start : steps[i - 1].tex;
+  // expr: הביטוי שממנו ממשיכה שרשרת השוויון, כשהשורה עצמה היא טענה (למשל "סכום = סכום + איבר אחרון")
+  const exprOf = i => i === 0 ? ex.start : steps[i - 1].expr ?? steps[i - 1].tex;
 
   function explFor(i) {
     if (i === 0) {
@@ -204,6 +207,24 @@ export function liveBoard(ex) {
   /* ---------- נסה לבד ---------- */
   function tryBox() {
     const st = steps[shown];
+    const showBtn = h('button', { type: 'button', class: 'btn', onclick() { go(shown + 1); } }, 'הראה את הצעד');
+    if (st.choice) {   // שורה שאינה ביטוי (אי־שוויון, קבוצה, טענה): בחירה מנומקת במקום הקלדה
+      const out = feedback();
+      return h('div', { class: 'try' }, h('div', { html: rich(st.choice.q) }),
+        st.choice.opts.map(o => {
+          const btn = h('button', {
+            type: 'button', class: 'btn choice', html: rich(o.t), onclick() {
+              btn.classList.add(o.ok ? 'right' : 'wrong');
+              if (o.ok) { out.ok(o.fb || 'נכון.'); setTimeout(() => go(shown + 1), 900); }
+              else { out.no(o.fb); logMistake({ topic: ex.title, step: shown + 1, input: plain(o.t), kind: 'choice' }); }
+            },
+          });
+          return btn;
+        }), out.el, h('div', { class: 'row' }, showBtn));
+    }
+    if (st.rel != null && st.rel !== '=' && !st.ask && st.limit == null) {   // אין בדיקה אוטומטית לשורה כזאת
+      return h('div', { class: 'try' }, h('div', { html: rich('בשורה הזאת אין בדיקה אוטומטית. כתבו אותה על דף, ואז לחצו "הראה את הצעד" כדי להשוות.') }), h('div', { class: 'row' }, showBtn));
+    }
     const mf = document.createElement('math-field');
     mf.setAttribute('dir', 'ltr');
     mf.setAttribute('aria-label', 'השורה הבאה');
