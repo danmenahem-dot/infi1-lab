@@ -20,7 +20,7 @@ import { KINDS } from '../js/kinds.js';
 import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
 import { FN_IMAGE } from '../js/data/fn-image-boards.js';
-import { DOMAIN_TOOLS } from '../js/data/fn-trainer.js';
+import { DOMAIN_TOOLS, MAPPING_TOOLS } from '../js/data/fn-trainer.js';
 import { DOMAINS, SNAKES, RELATIONS, matchesDomain, snakeState, quadraticImage, numberLine } from '../js/data/fn-labs.js';
 import { EPS, BIG } from '../js/data/def-helpers.js';
 import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
@@ -344,7 +344,7 @@ async function checkFnList(list, count, label) {
 }
 await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
 await checkFnList(FN_IMAGE, 20, 'יחידה 05 תמונה');
-for (const it of DOMAIN_TOOLS) {
+for (const it of [...DOMAIN_TOOLS, ...MAPPING_TOOLS]) {
   kx(it.tex, it.lead);
   texIn(it.explain).forEach(t => kx(t, it.lead));
   for (const q of it.qs) {

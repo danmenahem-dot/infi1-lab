@@ -24,7 +24,7 @@ import { SEQUENCE_BOARDS } from '../js/data/sequence-boards.js';
 import { LIMIT_BANK } from '../js/data/seq-limits.js';
 import { DEF_BOARDS } from '../js/data/def-boards.js';
 import { DEF_ITEMS } from '../js/data/def-trainer.js';
-import { DOMAIN_TOOLS } from '../js/data/fn-trainer.js';
+import { DOMAIN_TOOLS, MAPPING_TOOLS } from '../js/data/fn-trainer.js';
 const f = document.getElementById('f'), log = document.getElementById('log'), sum = document.getElementById('sum');
 const BAD = /\[object|undefined|NaN|\bnull\b/;
 const SPOKEN_N = /(?<![\p{L}\p{M}])אן(?![\p{L}\p{M}])/u;
@@ -41,7 +41,7 @@ function scan(where) {
   note(!SPOKEN_N.test(txt.normalize('NFD').replace(/\p{M}/gu, '')), `${where}: כתיב קריינות של המשתנה מופיע בטקסט הגלוי`);
   const mb = badMinus(); note(!mb.length, `${where}: מינוס בצד הלא נכון: "${mb[0]}"`);
   note(!m, `${where}: נמצא "${m && m[0]}" ליד: ${m ? txt.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ') : ''}`);
-  if (/u0[235]/.test(where)) {
+  if (/u0[2356]/.test(where)) {
     note(!D().querySelector('#app .katex-error'), `${where}: שגיאת KaTeX`);
     note(D().documentElement.scrollWidth <= W().innerWidth + 2, `${where}: גלישה אופקית של העמוד`);
   }
@@ -110,7 +110,7 @@ await go('#/');
 {
   const cards = [...D().querySelector('.grid-units').querySelectorAll('.ucard')];
   for (const [i, card] of cards.entries()) {
-    const expected = i < 5 ? 'מוכן' : 'בבנייה';
+    const expected = i < 5 ? 'מוכן' : i === 5 ? 'חלקי' : 'בבנייה';
     note(card.querySelector('.pill').textContent === expected, 'סטטוס יחידה ' + (i + 1));
   }
   note(cards.length === 15 && cards[1].getAttribute('href') === '#/u02/summary', 'קישור ליחידה 02');
@@ -284,6 +284,11 @@ await walkWhich('#/u03/which', TOOL_ITEMS);
 await walkWhich('#/u01/which', FOUND_ITEMS);
 if (DEF_ITEMS.length) await walkWhich('#/u04/which', DEF_ITEMS);
 await walkWhich('#/u05/which', DOMAIN_TOOLS);
+for(const tab of ['summary','onto']) {
+  await go('#/u06/'+tab);
+  scan('u06/'+tab);
+}
+await walkWhich('#/u06/which', MAPPING_TOOLS);
 
 await go('#/u05/lab');
 {

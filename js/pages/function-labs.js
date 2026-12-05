@@ -47,7 +47,7 @@ export function arrowsLab() {
     for(let i=0;i<3;i++) for(let side=0;side<2;side++) {
       const x=side?447:74,y=62+68*i;
       diagram.append(s('circle',{cx:x,cy:y,r:22,fill:'var(--panel)',stroke:'var(--dim)'}),
-        s('text',{x,y:y+6,'text-anchor':'middle',fill:'var(--ink)'},String(side?i+1:i-1)));
+        s('text',{x,y:y+6,'text-anchor':'middle',fill:'var(--ink)'},ltr(side?i+1:i-1)));
     }
     const missing=state.findIndex(set=>!set.size), multiple=state.findIndex(set=>set.size>1);
     report.textContent=missing>=0?'יש קלט ללא פלט. דרישת הקיום אינה מתקיימת.':multiple>=0?'יש קלט עם כמה פלטים. דרישת היחידות אינה מתקיימת.':'זו פונקציה. לכל קלט יוצא חץ יחיד. שני קלטים יכולים להגיע לאותו פלט, ופלט אפשרי יכול להישאר בלי חץ.';
