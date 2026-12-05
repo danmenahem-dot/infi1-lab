@@ -192,6 +192,8 @@ async function walkBoard(hash) {
       if (mobile) scanFormulas(D(), hash + ' דרך חלופית', true);
     }
   }
+  const labels = [...D().querySelectorAll('.board .bl:not([data-i="0"]) .kind')].map(k => k.textContent.trim());
+  note(labels.length > 0 && labels.every(Boolean), `${hash}: לצעד חסרה תווית פעולה`);
   btn('מצב מבחן').click(); await wait(100); scan(`${hash} מצב מבחן`);
   note(!D().querySelector('.board .algebra'), `${hash}: במצב מבחן אין לוח פירוק`);
   btn('אלגברה מפורטת').click(); await wait(150); scan(`${hash} אלגברה מפורטת`);

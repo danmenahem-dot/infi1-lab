@@ -17,6 +17,7 @@ import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
 import { DEF_BOARDS } from '../js/data/def-boards.js';
 import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { KINDS } from '../js/kinds.js';
+import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
 import { EPS, BIG } from '../js/data/def-helpers.js';
 import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
@@ -44,7 +45,7 @@ function checkDisplayedText(value, where) {
 }
 
 // שרשרת a=b=c עם כמה משתנים: הצבה אקראית חיובית
-const VARS = { n: [3, 7, 12.5], x: [2.3, 5.1, 9.7], a: [1.7, 4.2, 6.6], b: [0.9, 2.2, 3.1], c: [1.3, 2.9, 5.4], k: [2, 3, 5], m: [3, 7, 11], u: [1.4, 3.3, 6.2] };
+const VARS = { n: [3, 7, 12.5], x: [2.3, 5.1, 9.7], a: [1.7, 4.2, 6.6], b: [0.9, 2.2, 3.1], c: [1.3, 2.9, 5.4], k: [2, 3, 5], m: [3, 7, 11], u: [1.4, 3.3, 6.2], L: [1.6, 2.7, 4.1] };
 function chainOk(t) {
   if (/\\iff|\\Rightarrow|\\lor|\\land|\\to|\\sim|\\quad|\\text|\\gcd|\\operatorname|\\neq|\\ge|\\le|\\approx|,/.test(t)) return null;
   const parts = strip(t).split('=').filter(Boolean);
@@ -67,6 +68,7 @@ async function checkExample(ex) {
   for (const [i, st] of ex.steps.entries()) {
     const where = `${w} step ${i + 1}`;
     KINDS[st.kind] ? good() : bad(`${where}: לסוג הצעד "${st.kind}" אין תווית ב־js/kinds.js`);
+    if (NEEDS.has(st.kind)) st.expand?.length ? good() : bad(`${where}: צעד אלגברי (${st.kind}) בלי שורות פירוק`);
     kx('=' + st.tex, where);
     for (const t of [st.what, st.why, st.rule, st.goal]) texIn(t).forEach(x => kx(x, where + ' text'));
     if (st.holds) {   // שורת טענה: 300 אינדקסים החל מתחום התרגיל, או רשת של x
