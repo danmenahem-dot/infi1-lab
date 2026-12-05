@@ -80,34 +80,27 @@ select.inp{font:inherit;font-size:.9rem;background:var(--raise);color:var(--ink)
 .board .math{direction:ltr;text-align:left;font-size:1.18rem;overflow-x:auto;overflow-y:hidden;padding:6px 4px 10px;position:relative}
 .board .math .katex{font-size:1.15em}
 .board :is(.math,.eq)>.katex-display{width:max-content;margin-inline:auto}
-.board .math.write{animation:write var(--wdur,900ms) steps(28,end) both}
+.board .math.write{animation:write var(--wdur,650ms) steps(28,end) var(--wdelay,0ms) both}
 @keyframes write{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% 0 -20% 0)}}
 .board .expl{position:relative;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:.92rem}
 .board .expl .q{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:2px 0}
 .board .expl .q b{color:var(--dim);font-size:.78rem;font-weight:600;white-space:nowrap;padding-top:.15em}
 .board .expl .rule{border-inline-start:3px solid var(--op-limit);padding-inline-start:8px;margin:6px 0;font-size:.88rem}
 .board .kind{display:inline-block;font-size:.72rem;border-radius:999px;padding:0 .7em;margin-bottom:4px;border:1px solid currentColor}
-.board .sub{list-style:none;margin:8px 0 2px;padding:0}
-.board .sub li{background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}
-.board .sub .eq{text-align:left;margin:.2em 0}
-.board .sub .r{font-size:.85rem;color:var(--dim)}
-.board .sub .w{font-size:.85rem;color:var(--bad)}
-.board .algebra{margin:8px 0 2px;border:1px dashed var(--line);border-radius:12px;padding:6px 8px}
-.board .algebra[hidden]{display:none}
-.board .algebra .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.board .algebra .sub{margin:6px 0 0}
-.board .algebra .sub .q{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:.85rem;margin:1px 0}
-.board .algebra .sub .q b{color:var(--dim);font-size:.75rem;font-weight:600;white-space:nowrap}
-.board .algebra .sub .tag{font-size:.72rem;color:var(--dim)}
-.board .algebra .sub li.before,.board .algebra .sub li.after{background:transparent;border-style:dashed}
-.board .algebra .sub li.new{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}
+.board .frame-detail .math{margin:.1em 0}
+.board .frame-detail .expl{border-style:dashed}
+.board .frame-trap .math,.board .warning-title{color:var(--bad)}
+.board .frame-trap .expl{border-color:var(--bad)}
+.board .frame-trap .math .katex-html{text-decoration:line-through}
+.board .bl{scroll-margin-block:135px}
 .board .expl.brief{padding:4px 10px}
 .seg{display:inline-flex;gap:2px;flex-wrap:wrap}
 .seg .btn[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .board svg.ink{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;overflow:visible;max-width:none}
 .board .ghost{position:absolute;pointer-events:none;z-index:3;transition:transform var(--mdur,700ms) cubic-bezier(.3,.7,.2,1);color:var(--hl)}
-.board [data-k].pending{opacity:0}
-.board [data-k].fresh{animation:fresh 1.6s ease-out}
+.board .pending{opacity:0}
+.board .fresh{animation:fresh 1.6s ease-out}
+.board .colored-term{color:var(--mark);background:color-mix(in srgb,var(--mark) 14%,transparent);border-radius:3px}
 @keyframes fresh{0%{background:var(--chg);border-radius:4px}100%{background:transparent}}
 .board .try{background:var(--panel);border:1px dashed var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0}
 .board .alternative>summary{cursor:pointer;font-weight:600}

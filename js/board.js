@@ -4,6 +4,7 @@
 import { h, s, tex, richTask as rich, plain, feedback, store, logMistake } from './ui.js';
 import { getStroke } from '../vendor/perfect-freehand/perfect-freehand.mjs';
 import { checkStep } from './checker.js';
+import { boardFrames, inkPlan } from './board-flow.js';
 
 import { KINDS } from './kinds.js';
 export { KINDS };
@@ -23,80 +24,62 @@ const manifest = () => manifestP || (manifestP = fetch('audio/manifest.json').th
 export function liveBoard(ex) {
   const steps = ex.steps;
   window.addEventListener('hashchange', () => { playing = null; hush(); }, { once: true });
-  const pre = ex.pre || '';
   let shown = 0, playing = null, level = store.get('level', 'learn'), tryMode = false, hintLvl = 0;
+  const expanded = new Set();
+  let frames = boardFrames(ex, level, expanded);
+  let animating = false;
   let speed = store.get('speed', 1), voice = store.get('voice', false);
   const board = h('div', { class: 'board', 'aria-live': 'polite' });
   const ink = s('svg', { class: 'ink', 'aria-hidden': 'true' });
   const fb = feedback();
   const hintBox = h('ol', { class: 'hints' });
 
-  // rel: מה מחבר את השורה לקודמת ('=' כברירת מחדל, '' לשורה שהיא טענה בפני עצמה, למשל חסימה)
-  const lineTex = i => i === 0 ? pre + ex.start : (steps[i - 1].rel ?? '=') + (steps[i - 1].noPre ? '' : pre) + steps[i - 1].tex;
-  // expr: הביטוי שממנו ממשיכה שרשרת השוויון, כשהשורה עצמה היא טענה (למשל "סכום = סכום + איבר אחרון")
+  // בדיקת צעד מתייחסת לביטוי המתמטי הראשי הקודם גם אם הלוח כולל שורות עזר או מלכודות.
   const exprOf = i => i === 0 ? ex.start : steps[i - 1].expr ?? steps[i - 1].tex;
+  const complete = () => shown === frames.length - 1;
+  const nextStep = () => frames[shown + 1]?.step;
+  const awaitingAnswer = () => tryMode && !playing?.force && !complete() && nextStep() !== frames[shown].step;
 
-  function explFor(i) {
-    if (i === 0) {
-      return h('div', { class: 'expl' },
-        h('div', { class: 'q' }, h('b', {}, 'זיהוי'), h('div', { html: rich(ex.identify) })),
-        h('div', { class: 'q' }, h('b', {}, 'בחירת כלי'), h('div', { html: rich(ex.tool) })),
-        ex.domain ? h('div', { class: 'q' }, h('b', {}, 'תנאים'), h('div', { html: rich(ex.domain) })) : null);
-    }
-    const st = steps[i - 1];
-    const kindChip = h('span', { class: `kind op-${st.kind}` }, KINDS[st.kind] || st.kind);
-    if (level === 'exam') return h('div', { class: 'expl brief' }, kindChip, h('div', { class: 'q' }, h('b', {}, 'מה עשינו'), h('div', { html: rich(st.what) })));
-    const alg = st.expand && st.expand.length ? algebra(i, st) : null;
-    return h('div', { class: 'expl' }, kindChip,
-      h('div', { class: 'q' }, h('b', {}, 'מה עשינו'), h('div', { html: rich(st.what) })),
-      st.why ? h('div', { class: 'q' }, h('b', {}, 'למה'), h('div', { html: rich(st.why) })) : null,
-      st.rule ? h('div', { class: 'rule', html: rich('<b>הכלל:</b> ' + st.rule) }) : null,
-      st.goal ? h('div', { class: 'q' }, h('b', {}, 'מה הרווחנו'), h('div', { html: rich(st.goal) })) : null,
-      alg ? h('div', { class: 'row' }, alg.btn) : null, alg && alg.panel);
+  function reframe() {
+    const current = frames[shown];
+    frames = boardFrames(ex, level, expanded);
+    const same = frames.findIndex(frame => frame.id === current.id);
+    shown = same >= 0 ? same : frames.findIndex(frame => frame.step === current.step - 1 && (frame.type === 'main' || frame.type === 'start'));
+    render(false);
   }
 
-  /* לוח ביניים של "פרק את האלגברה": השורה שלפני, כל שורות הביניים כמשוואות אמיתיות (אפשר להתקדם שורה אחת בכל פעם), והשורה שבלוח.
-     לכל שורת ביניים אפשר לצרף: what (מה עשינו), why (למה), rule (הכלל), cond (תנאים), gain (מה הרווחנו), warn (אזהרה). */
-  function algebra(i, st) {
-    const rows = st.expand, open0 = level === 'detail';
-    let k = open0 ? rows.length : 1;
-    const panel = h('div', { class: 'algebra', hidden: !open0 });
-    const list = h('ol', { class: 'sub' }), count = h('span', { class: 'note', role: 'status' });
-    const mk = (label, fn) => h('button', { type: 'button', class: 'btn small', onclick: fn }, label);
-    const prevB = mk('→ שורה קודמת', () => { k = Math.max(1, k - 1); draw(true); });
-    const nextB = mk('שורה הבאה ←', () => { k = Math.min(rows.length, k + 1); draw(true); });
-    const allB = mk('הצג את כל השורות', () => { k = rows.length; draw(true); });
-    const eqRow = x => h('div', { class: 'eq', html: tex(x, true) });
-    const lab = (name, text) => text ? h('div', { class: 'q' }, h('b', {}, name), h('div', { html: rich(text) })) : null;
-    function draw(live) {
-      list.replaceChildren(
-        h('li', { class: 'before' }, h('div', { class: 'tag' }, 'לפני'), eqRow(lineTex(i - 1))),
-        ...rows.slice(0, k).map((x, j) => h('li', { class: j === k - 1 && live ? 'new' : '' },
-          h('div', { class: 'tag' }, `שורה ${j + 1}`), eqRow(x.tex),
-          lab('מה עשינו', x.what), lab('למה', x.why), lab('הכלל', x.rule), lab('תנאים', x.cond), lab('מה הרווחנו', x.gain),
-          x.warn ? h('div', { class: 'w', html: rich('⚠ ' + x.warn) }) : null)),
-        k === rows.length ? h('li', { class: 'after' }, h('div', { class: 'tag' }, 'אחרי: השורה בלוח'), eqRow(lineTex(i))) : null);
-      count.textContent = `שורה ${k} מתוך ${rows.length}`;
-      prevB.disabled = k <= 1; nextB.disabled = allB.disabled = k >= rows.length;
-      if (live) { fit(panel); redrawInk(); }
+  function explFor(frame) {
+    if (frame.type === 'start') {
+      return h('div', { class: 'expl' },
+        h('div', { class: 'q' }, h('b', {}, 'זיהוי'), h('div', { html: rich(ex.identify) })),
+        !tryMode ? h('div', { class: 'q' }, h('b', {}, 'בחירת כלי'), h('div', { html: rich(ex.tool) })) : null,
+        ex.domain ? h('div', { class: 'q' }, h('b', {}, 'תנאים'), h('div', { html: rich(ex.domain) })) : null);
     }
-    panel.append(h('div', { class: 'row' }, prevB, nextB, allB, count), list);
-    draw(false);
-    const btn = h('button', {
-      type: 'button', class: 'btn small', 'aria-expanded': String(open0),
-      onclick() {
-        panel.hidden = !panel.hidden;
-        btn.setAttribute('aria-expanded', String(!panel.hidden));
-        btn.textContent = panel.hidden ? 'פרק את האלגברה' : 'סגור את הפירוק';
-        if (!panel.hidden) { fit(panel); }
-        redrawInk();
-      },
-    }, open0 ? 'סגור את הפירוק' : 'פרק את האלגברה');
-    return { btn, panel };
+    const { data, kind, step, type } = frame;
+    const caption = (name, content) => content ? h('div', { class: 'q' }, h('b', {}, name), h('div', { html: rich(content) })) : null;
+    if (type === 'trap') return h('div', { class: 'expl' },
+      h('b', { class: 'warning-title' }, 'למה אסור'), h('div', { html: rich(data.why) }));
+    const kindChip = h('span', { class: `kind op-${kind}` }, type === 'detail' ? 'שורת ביניים' : KINDS[kind]);
+    if (level === 'exam') return h('div', { class: 'expl brief' }, kindChip, caption('מה עשינו', data.what));
+    const hasDetails = type === 'main' && level === 'learn' && data.expand?.some(row => !row.onBoard);
+    const open = expanded.has(step);
+    return h('div', { class: 'expl' }, kindChip,
+      caption(type === 'detail' ? 'מה השתנה' : 'מה עשינו', data.what),
+      caption('למה', data.why),
+      data.rule ? h('div', { class: 'rule', html: rich('<b>הכלל:</b> ' + data.rule) }) : null,
+      caption('תנאים', data.cond), caption('מה הרווחנו', data.gain),
+      data.warn ? h('div', { class: 'warning-title', html: rich(data.warn) }) : null,
+      hasDetails ? h('button', { type: 'button', class: 'btn small', 'aria-pressed': String(open), onclick() {
+        stop();
+        if (open) expanded.delete(step); else expanded.add(step);
+        reframe();
+      } }, open ? 'סגור את הפירוק' : 'פרק את האלגברה') : null);
   }
 
   function rowFor(i) {
-    return h('div', { class: 'bl', 'data-i': i }, h('div', { class: 'math', html: tex(lineTex(i), true) }), explFor(i));
+    const frame = frames[i];
+    return h('div', { class: `bl frame-${frame.type}`, 'data-i': i, 'data-step': frame.step },
+      h('div', { class: frame.type === 'detail' ? 'math eq' : 'math', html: tex(frame.tex, true) }), explFor(frame));
   }
 
   /* ---------- סימוני עט ---------- */
@@ -104,10 +87,63 @@ export function liveBoard(ex) {
     const b = board.getBoundingClientRect(), r = el.getBoundingClientRect();
     return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
   }
-  function markPoints(m, row) {
-    const find = k => row && row.querySelector(`[data-k="${k}"]`);
-    const a = find(m.k);
-    if (!a) return null;
+  const visual = row => row?.querySelector('.math .katex-html') || row?.querySelector('.math');
+  const marked = (row, key) => [...(visual(row)?.querySelectorAll('[data-k]') || [])].find(node => node.dataset.k === key);
+  const signature = node => node.textContent.replace(/\s+/g, '');
+  function atoms(row) {
+    const root = visual(row);
+    return [...(root?.querySelectorAll('.mord,.mbin,.mrel,.mop') || [])]
+      .filter(node => signature(node) && !node.querySelector('.mord,.mbin,.mrel,.mop'));
+  }
+
+  function unmatched(from, to) {
+    const pending = atoms(to).map(signature);
+    return atoms(from).filter(node => {
+      const i = pending.indexOf(signature(node));
+      if (i < 0) return true;
+      pending.splice(i, 1);
+      return false;
+    });
+  }
+
+  function targets(aim, row, other) {
+    const root = visual(row);
+    if (!root) return [];
+    const tokens = atoms(row);
+    const query = selector => [...root.querySelectorAll(selector)];
+    const byTarget = {
+      equation: () => [root],
+      relations: () => query('.mrel'),
+      variables: () => tokens.filter(node => /^[a-z]$/i.test(signature(node))),
+      groups: () => query('.minner,.mfrac'),
+      leading: () => {
+        const powers = query('.mord > .msupsub').map(node => node.parentElement);
+        const fractions = query('.mfrac').filter(node => !node.parentElement.closest('.mfrac'));
+        const compartments = fractions.flatMap(fraction => {
+          const rule = fraction.querySelector('.frac-line');
+          const middle = rule?.getBoundingClientRect().top;
+          return [powers.filter(p => fraction.contains(p) && p.getBoundingClientRect().bottom <= middle + 2),
+            powers.filter(p => fraction.contains(p) && p.getBoundingClientRect().top > middle)];
+        });
+        const degree = node => Math.max(0, ...[...signature(node).matchAll(/\d+/g)].map(m => +m[0]));
+        return (compartments.length ? compartments : [powers])
+          .map(part => part.sort((a, b) => degree(b) - degree(a))[0]).filter(Boolean);
+      },
+      denominators: () => query('.mfrac').map(fraction => {
+        const rule = fraction.querySelector('.frac-line');
+        return rule?.parentElement?.previousElementSibling?.querySelector(':scope > span.psize') || fraction;
+      }),
+      removed: () => unmatched(row, other).filter(node => !node.matches('.mrel,.mbin')),
+      changed: () => unmatched(row, other),
+      repeated: () => tokens.filter(node => /^[a-z]$/i.test(signature(node)) && tokens.filter(t => signature(t) === signature(node)).length > 1),
+      result: () => tokens.slice(-1),
+      terms: () => query('.mord:has(> .msupsub),.mord:has(> .sqrt)'),
+    };
+    const items = (byTarget[aim] || byTarget.equation)();
+    return items.length ? items.slice(0, 4) : [root];
+  }
+
+  function markPoints(m, a, bEl) {
     const r = rel(a);
     const pts = [];
     if (m.t === 'circle') {
@@ -117,8 +153,12 @@ export function liveBoard(ex) {
       for (let t = 0; t <= 1; t += 0.05) pts.push([r.x - 3 + t * (r.w + 6), r.y + r.h * 0.78 - t * r.h * 0.56 + Math.sin(t * 7) * 1.2, 0.6]);
     } else if (m.t === 'under') {
       for (let t = 0; t <= 1; t += 0.05) pts.push([r.x + t * r.w, r.y + r.h + 3 + Math.sin(t * 6) * 1.1, 0.5]);
+    } else if (m.t === 'box' || m.t === 'color') {
+      for (const [x0, y0, x1, y1] of [[-3,-3,r.w+3,-3],[r.w+3,-3,r.w+3,r.h+3],[r.w+3,r.h+3,-3,r.h+3],[-3,r.h+3,-3,-3]]) {
+        for (let t = 0; t < 1; t += 0.1) pts.push([r.x+x0+t*(x1-x0),r.y+y0+t*(y1-y0),0.35]);
+      }
+      pts.push([r.x-3,r.y-3,0.35]);
     } else if (m.t === 'arrow') {
-      const bEl = m.to && (m.toRow === 'cur' ? board.querySelector(`.bl[data-i="${shown}"] [data-k="${m.to}"]`) : find(m.to));
       if (!bEl) return null;
       const q = rel(bEl);
       const x0 = r.x + r.w / 2, y0 = r.y + r.h + 2, x1 = q.x + q.w / 2, y1 = q.y - 2;
@@ -132,55 +172,91 @@ export function liveBoard(ex) {
   }
   const opts = { size: 3.4, thinning: 0.45, smoothing: 0.6, streamline: 0.4, simulatePressure: true };
   function drawMarks(i, animate) {
-    const st = steps[i - 1];
-    if (!st || !st.marks) return;
-    for (const m of st.marks) {
-      const row = board.querySelector(`.bl[data-i="${m.on === 'prev' ? i - 1 : i}"]`);
-      const pts = markPoints(m, row);
-      if (!pts) continue;
-      const path = s('path', { fill: `var(--op-${m.c || st.kind})`, opacity: '0.85' });
-      ink.append(path);
-      if (!animate) { path.setAttribute('d', strokePath(getStroke(pts, opts))); continue; }
-      const dur = 650 / speed, t0 = performance.now();
-      const tick = now => {
-        const k = Math.min(1, (now - t0) / dur), n = Math.max(2, Math.round(k * pts.length));
-        path.setAttribute('d', strokePath(getStroke(pts.slice(0, n), Object.assign({}, opts, { last: k === 1 }))));
-        if (k < 1 && path.isConnected) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
+    const frame = frames[i], cur = board.querySelector(`.bl[data-i="${i}"]`);
+    const previous = [...board.querySelectorAll('.bl')].slice(0, i).findLast(row => !row.classList.contains('frame-trap'));
+    if (!frame || !cur) return;
+    const manualPrevious = board.querySelector(`.frame-main[data-step="${frame.step - 1}"],.frame-start[data-step="${frame.step - 1}"]`);
+    for (const m of inkPlan(frame)) {
+      const isPrev = m.on === 'prev';
+      const row = isPrev ? previous : cur;
+      const other = isPrev ? cur : previous;
+      const key = m.k && (marked(row, m.k) || (isPrev && marked(manualPrevious, m.k)));
+      const chosen = key ? [key] : targets(m.target || 'changed', row, other);
+      const destination = m.to ? marked(m.toRow === 'cur' ? cur : row, m.to) : targets(m.target, other, row)[0];
+      const color = frame.type === 'trap' ? 'var(--bad)' : `var(--op-${m.c || frame.kind}, var(--acc))`;
+      for (const a of chosen) {
+        const uncertainStrike = m.t === 'strike' && frame.type !== 'trap' &&
+          (m.target === 'removed' && a === visual(row) || m.k && !key);
+        const actual = uncertainStrike || m.t === 'arrow' && !destination ? 'under' : m.t;
+        const pts = markPoints({ ...m, t: actual }, a, destination);
+        if (!pts?.length) continue;
+        if (actual === 'color') { a.style.setProperty('--mark', color); a.classList.add('colored-term'); }
+        const path = s('path', { fill: color, opacity: actual === 'color' ? '0.55' : '0.85', 'data-ink-row': i, 'data-ink-type': actual });
+        ink.append(path);
+        if (!animate) { path.setAttribute('d', strokePath(getStroke(pts, opts))); continue; }
+        const dur = (actual === 'strike' ? 260 : 450) / speed, t0 = performance.now();
+        const tick = now => {
+          const k = Math.min(1, (now - t0) / dur), n = Math.max(2, Math.round(k * pts.length));
+          path.setAttribute('d', strokePath(getStroke(pts.slice(0, n), { ...opts, last: k === 1 })));
+          if (k < 1 && path.isConnected) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
     }
   }
-  function redrawInk() { ink.replaceChildren(); for (let i = 1; i <= shown; i++) drawMarks(i, false); }
+  function redrawInk() {
+    ink.replaceChildren();
+    board.querySelectorAll('.colored-term').forEach(el => el.classList.remove('colored-term'));
+    for (let i = 1; i <= shown; i++) drawMarks(i, false);
+  }
 
   /* ---------- מעבר מונפש בין שורות ---------- */
   function animateRow(row) {
     const math = row.querySelector('.math');
-    const prev = board.querySelector(`.bl[data-i="${shown - 1}"] .math`);
-    board.style.setProperty('--wdur', `${900 / speed}ms`);
-    board.style.setProperty('--mdur', `${750 / speed}ms`);
+    const i = shown;
+    const previous = [...board.querySelectorAll('.bl')].slice(0, i).findLast(el => !el.classList.contains('frame-trap'));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delay = inkPlan(frames[i]).some(m => m.t === 'strike' && m.on === 'prev') ? 280 / speed : 0;
+    row.style.setProperty('--wdur', `${650 / speed}ms`);
+    row.style.setProperty('--wdelay', `${delay}ms`);
     const ghosts = [];
-    math.querySelectorAll('[data-k]').forEach(el => {
-      const src = prev && prev.querySelector(`[data-k="${el.dataset.k}"]`);
-      if (!src) { el.classList.add('fresh'); return; }
+    const pairs = [...(visual(row)?.querySelectorAll('[data-k]') || [])]
+      .map(el => [marked(previous, el.dataset.k), el]).filter(([src]) => src);
+    if (!pairs.length && frames[i].type !== 'trap') {
+      const dest = atoms(row), source = atoms(previous);
+      const moved = dest.find(el => {
+        const matches = source.filter(src => signature(src) === signature(el));
+        return matches.length === 1 && /^[a-z\d]$/i.test(signature(el)) && Math.abs(rel(matches[0]).x-rel(el).x)>6;
+      });
+      if (moved) pairs.push([source.find(src => signature(src) === signature(moved)), moved]);
+    }
+    if (reduced) { redrawInk(); return; }
+    animating = true;
+    pairs.forEach(([src, el]) => {
       const a = rel(src), b = rel(el);
-      if (Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1) return;
       const g = src.cloneNode(true);
       g.classList.add('ghost');
-      Object.assign(g.style, { left: a.x + 'px', top: a.y + 'px' });
+      g.setAttribute('aria-hidden', 'true');
+      Object.assign(g.style, { left: a.x + 'px', top: a.y + 'px', fontSize: getComputedStyle(src).fontSize,
+        transitionDuration: `${550 / speed}ms`, transitionDelay: `${delay}ms` });
       board.append(g);
       el.classList.add('pending');
       ghosts.push([g, el, b.x - a.x, b.y - a.y]);
     });
     math.classList.add('write');
+    drawMarks(i, true);
     requestAnimationFrame(() => requestAnimationFrame(() => ghosts.forEach(([g, , dx, dy]) => { g.style.transform = `translate(${dx}px,${dy}px)`; })));
     setTimeout(() => {
+      if (!row.isConnected) return;
       ghosts.forEach(([g, el]) => { g.remove(); el.classList.remove('pending'); el.classList.add('fresh'); });
       math.classList.remove('write');
-      drawMarks(shown, true);
-    }, 780 / speed);
+      animating = false;
+      redrawInk();
+    }, 700 / speed + delay);
   }
 
   function render(animate) {
+    animating = false;
     board.querySelectorAll('.bl,.ghost,.try').forEach(e => e.remove());
     ink.replaceChildren();
     for (let i = 0; i <= shown; i++) {
@@ -188,19 +264,21 @@ export function liveBoard(ex) {
       if (i === shown) row.classList.add('cur');
       board.append(row);
     }
-    if (shown === steps.length && ex.takeaway) board.append(h('div', { class: 'try', html: rich('<b>מה לוקחים לתרגילים אחרים?</b> ' + ex.takeaway) }));
-    if (shown === steps.length && ex.formal) board.append(h('details', { class: 'try alternative', ontoggle(e) {
+    if (complete() && ex.takeaway) board.append(h('div', { class: 'try', html: rich('<b>מה לוקחים לתרגילים אחרים?</b> ' + ex.takeaway) }));
+    if (complete() && ex.formal) board.append(h('details', { class: 'try alternative', ontoggle(e) {
       if (e.currentTarget.open) fit(e.currentTarget);
     } }, h('summary', {}, 'ההוכחה בנוסח להגשה'), h('div', { html: rich(ex.formal) })));
-    if (shown === steps.length && ex.alternative) board.append(h('details', { class: 'try alternative', ontoggle(e) {
+    if (complete() && ex.alternative) board.append(h('details', { class: 'try alternative', ontoggle(e) {
       if (e.currentTarget.open) fit(e.currentTarget);
     } }, h('summary', {}, 'דרך חלופית'), h('div', { html: rich(ex.alternative) })));
-    if (tryMode && shown < steps.length) board.append(tryBox());
+    if (awaitingAnswer()) board.append(tryBox(nextStep()));
     fit();
     if (animate && shown > 0) {
-      animateRow(board.querySelector(`.bl[data-i="${shown}"]`));
       for (let i = 1; i < shown; i++) drawMarks(i, false);
-      speak(shown);
+      const row = board.querySelector(`.bl[data-i="${shown}"]`);
+      animateRow(row);
+      if (frames[shown].type === 'main') speak(frames[shown].step);
+      if (ex.followWriting) row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     } else redrawInk();
     sync();
   }
@@ -246,25 +324,27 @@ export function liveBoard(ex) {
   }
 
   /* ---------- נסה לבד ---------- */
-  function tryBox() {
-    const st = steps[shown];
-    const showBtn = h('button', { type: 'button', class: 'btn', onclick() { go(shown + 1); } }, 'הראה את הצעד');
+  function tryBox(step) {
+    const st = steps[step - 1], at = shown;
+    const question = h('b', { class: 'note' }, 'מה הצעד הבא?');
+    const advance = () => { if (shown === at && question.isConnected) go(at + 1); };
+    const showBtn = h('button', { type: 'button', class: 'btn', onclick: advance }, 'הראה את הצעד');
     if (st.choice) {   // שורה שאינה ביטוי (אי־שוויון, קבוצה, טענה): בחירה מנומקת במקום הקלדה
       const out = feedback();
-      return h('div', { class: 'try' }, h('div', { html: rich(st.choice.q) }),
+      return h('div', { class: 'try' }, question, h('div', { html: rich(st.choice.q) }),
         st.choice.opts.map(o => {
           const btn = h('button', {
             type: 'button', class: 'btn choice', html: rich(o.t), onclick() {
               btn.classList.add(o.ok ? 'right' : 'wrong');
-              if (o.ok) { out.ok(o.fb || 'נכון.'); setTimeout(() => go(shown + 1), 900); }
-              else { out.no(o.fb); logMistake({ topic: ex.title, step: shown + 1, input: plain(o.t), kind: 'choice' }); }
+              if (o.ok) { out.ok(o.fb || 'נכון.'); setTimeout(advance, 900); }
+              else { out.no(o.fb); logMistake({ topic: ex.title, step, input: plain(o.t), kind: 'choice' }); }
             },
           });
           return btn;
         }), out.el, h('div', { class: 'row' }, showBtn));
     }
     if (st.rel != null && st.rel !== '=' && !st.ask && st.limit == null) {   // אין בדיקה אוטומטית לשורה כזאת
-      return h('div', { class: 'try' }, h('div', { html: rich('בשורה הזאת אין בדיקה אוטומטית. כתבו אותה על דף, ואז לחצו "הראה את הצעד" כדי להשוות.') }), h('div', { class: 'row' }, showBtn));
+      return h('div', { class: 'try' }, question, h('div', { html: rich('כתבו מה תעשו בשורה הבאה, ואז לחצו ״הראה את הצעד״ כדי להשוות.') }), h('div', { class: 'row' }, showBtn));
     }
     const mf = document.createElement('math-field');
     mf.setAttribute('dir', 'ltr');
@@ -272,27 +352,27 @@ export function liveBoard(ex) {
     const out = feedback();
     const check = async () => {
       out.info('בודק…');
-      const r = await checkStep(mf.value, exprOf(shown), st, ex.v);
-      if (r.status === 'exact' || r.status === 'alt') { out.ok(r.msg); setTimeout(() => go(shown + 1), 900); }
-      else { out.no(r.msg); if (r.status !== 'empty') logMistake({ topic: ex.title, step: shown + 1, input: mf.value, kind: r.status }); }
+      const r = await checkStep(mf.value, exprOf(step - 1), st, ex.v);
+      if (r.status === 'exact' || r.status === 'alt') { out.ok(r.msg); setTimeout(advance, 900); }
+      else { out.no(r.msg); if (r.status !== 'empty') logMistake({ topic: ex.title, step, input: mf.value, kind: r.status }); }
     };
     mf.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
-    return h('div', { class: 'try' },
+    return h('div', { class: 'try' }, question,
       h('div', { html: rich(st.ask ? st.ask.q : st.limit != null ? 'מה ערך הגבול? כתבו מספר.' : 'כתבו את השורה הבאה (מה שבא אחרי סימן השוויון):') }),
       h('div', { class: 'row' }, mf, h('button', { type: 'button', class: 'btn primary', onclick: check }, 'בדוק'),
-        h('button', { type: 'button', class: 'btn', onclick() { go(shown + 1); } }, 'הראה את הצעד')),
+        showBtn),
       out.el);
   }
 
   /* ---------- רמזים: מבנה, כלי, הצעד הבא, פירוק, פתרון מלא ---------- */
   function nextHint() {
-    const st = steps[shown];
+    const st = steps[nextStep() - 1];
     const lv = hintLvl + 1;
     let t;
     if (lv === 1) t = '<b>מבנה:</b> ' + ex.identify;
     else if (lv === 2) t = '<b>כלי:</b> ' + ex.tool;
     else if (lv === 3 && st) t = '<b>הצעד הבא:</b> ' + st.what;
-    else if (lv === 4 && st) t = '<b>פירוק הצעד:</b> ' + (st.expand ? st.expand.map(x => `\\(${x.tex}\\)`).join(' , ') : st.rule || st.what);
+    else if (lv === 4 && st) t = '<b>פירוק הצעד:</b> ' + (st.expand?.length ? st.expand.map(x => `\\[${x.tex}\\]`).join('') : st.rule || st.what);
     else { play(true); hintLvl = 5; sync(); return; }
     hintLvl = lv;
     hintBox.append(h('li', { html: rich(t) }));
@@ -300,34 +380,34 @@ export function liveBoard(ex) {
   }
 
   function go(n) {
-    const target = Math.max(0, Math.min(steps.length, n));
+    const target = Math.max(0, Math.min(frames.length - 1, n));
     const forward = target === shown + 1;
     shown = target;
     hush();
+    spoken = Promise.resolve();
     if (hintLvl > 2) { hintLvl = 2; hintBox.querySelectorAll('li:nth-child(n+3)').forEach(e => e.remove()); }
     fb.clear();
     render(forward);
   }
   function play(force) {
     if (playing) { stop(); sync(); return; }
-    if (shown >= steps.length) go(0);
-    const was = tryMode; if (force) tryMode = false;
-    const tok = playing = {};
+    if (complete()) go(0);
+    const tok = playing = { force };
     (async () => {
-      while (playing === tok && shown < steps.length) {
+      while (playing === tok && !complete() && !awaitingAnswer()) {
         go(shown + 1);
         await Promise.all([new Promise(r => setTimeout(r, 2600 / speed)), spoken]);
       }
-      if (playing === tok) { playing = null; tryMode = was; sync(); }
+      if (playing === tok) { playing = null; sync(); }
     })();
   }
 
   const b = {
     start: h('button', { type: 'button', class: 'btn', 'aria-label': 'מההתחלה', onclick() { stop(); go(0); } }, '⏮ מההתחלה'),
     back: h('button', { type: 'button', class: 'btn', 'aria-label': 'צעד אחורה', onclick() { stop(); go(shown - 1); } }, '→ אחורה'),
-    next: h('button', { type: 'button', class: 'btn primary', 'aria-label': 'צעד קדימה', onclick() { stop(); if (tryMode) return; go(shown + 1); } }, 'צעד ←'),
+    next: h('button', { type: 'button', class: 'btn primary', 'aria-label': 'צעד קדימה', onclick() { stop(); if (!awaitingAnswer()) go(shown + 1); } }, 'צעד ←'),
     play: h('button', { type: 'button', class: 'btn', onclick() { play(); } }, '▶ נגן'),
-    levels: LEVELS.map(([id, label]) => h('button', { type: 'button', class: 'btn', 'data-level': id, 'aria-pressed': String(level === id), onclick() { level = id; store.set('level', id); render(false); } }, label)),
+    levels: LEVELS.map(([id, label]) => h('button', { type: 'button', class: 'btn', 'data-level': id, 'aria-pressed': String(level === id), onclick() { stop(); level = id; store.set('level', id); reframe(); } }, label)),
     tryb: h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', onclick() { tryMode = !tryMode; stop(); render(false); } }, 'נסה לבד'),
     voice: h('button', { type: 'button', class: 'btn', 'aria-pressed': String(voice), onclick() { voice = !voice; store.set('voice', voice); if (!voice) hush(); sync(); } }, 'קריינות'),
     hint: h('button', { type: 'button', class: 'btn', onclick: nextHint }, 'רמז'),
@@ -337,22 +417,22 @@ export function liveBoard(ex) {
   function stop() { playing = null; hush(); }
   function sync() {
     b.back.disabled = shown === 0; b.start.disabled = shown === 0;
-    b.next.disabled = shown >= steps.length || tryMode;
+    b.next.disabled = complete() || awaitingAnswer();
     b.play.textContent = playing ? '⏸ עצור' : '▶ נגן';
     b.levels.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.level === level)));
     b.tryb.setAttribute('aria-pressed', String(tryMode));
     b.voice.setAttribute('aria-pressed', String(voice));
-    b.hint.disabled = hintLvl >= 5 || shown >= steps.length;
+    b.hint.disabled = hintLvl >= 5 || complete();
     b.hint.textContent = hintLvl >= 4 ? 'רמז אחרון: פתרון מלא' : `רמז ${hintLvl + 1} מתוך 5`;
   }
 
   board.append(ink);
   let lastSize = '';
-  const refit = () => { fit(); if (!board.querySelector('.ghost')) redrawInk(); };
+  const refit = () => { fit(); if (!animating) redrawInk(); };
   const resize = new ResizeObserver(() => {
     const size = board.clientWidth + ':' + getComputedStyle(board).fontSize;
     if (size !== lastSize) { lastSize = size; refit(); }
-    else if (!board.querySelector('.ghost')) redrawInk();
+    else if (!animating) redrawInk();
   });
   resize.observe(board);
   document.fonts.addEventListener('loadingdone', refit);

@@ -17,6 +17,7 @@ import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
 import { DEF_BOARDS } from '../js/data/def-boards.js';
 import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { KINDS } from '../js/kinds.js';
+import { boardFrames, inkPlan } from '../js/board-flow.js';
 import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
 import { FN_IMAGE } from '../js/data/fn-image-boards.js';
@@ -36,6 +37,14 @@ const KOPT = { throwOnError: true, strict: 'ignore', trust: true, macros: { '\\k
 let fail = 0, ok = 0;
 const bad = (m) => { fail++; console.log('FAIL', m); };
 const good = () => { ok++; };
+{
+  const example = {start:'2x+2',steps:[{kind:'factor',tex:'2(x+1)',trap:{tex:'x+1'},
+    expand:[{tex:'2x+2\\cdot1',onBoard:true},{tex:'x+1'}]}]};
+  const order = level => boardFrames(example,level).map(row=>row.type).join();
+  order('learn')==='start,trap,detail,main' && order('detail')==='start,trap,detail,detail,main' &&
+    order('exam')==='start,main' && inkPlan(boardFrames(example,'learn')[1])[0].t==='strike'
+    ? good() : bad('הלוח החי: סדר שורות ביניים ומלכודת או הסימון שלהן שגוי');
+}
 function kx(t, where) { try { katex.renderToString(t, KOPT); good(); } catch (e) { bad(`${where}: KaTeX ${e.message}`); } }
 const texIn = str => [...String(str).matchAll(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g)].map(m => m[1] || m[2]);
 const spokenN = /(?<![\p{L}\p{M}])אן(?![\p{L}\p{M}])/u;
@@ -71,12 +80,22 @@ async function checkExample(ex) {
   kx((ex.pre || '') + ex.start, `${w} start`);
   for (const t of [ex.task, ex.identify, ex.tool, ex.domain, ex.takeaway, ex.alternative]) texIn(t).forEach(x => kx(x, `${w} text`));
   checkDisplayedText(ex, ex.id);
+  for (const frame of boardFrames(ex, 'learn').filter(frame => frame.type === 'main')) {
+    const marks = inkPlan(frame);
+    marks.length && marks.every(m => ['circle','box','strike','under','arrow','color'].includes(m.t) && (m.k || m.target))
+      ? good() : bad(ex.id + ' צעד ' + frame.step + ': אין סימון עט תקף');
+  }
   let prev = ex.start;
   for (const [i, st] of ex.steps.entries()) {
     const where = `${w} step ${i + 1}`;
     KINDS[st.kind] ? good() : bad(`${where}: לסוג הצעד "${st.kind}" אין תווית ב־js/kinds.js`);
     if (NEEDS.has(st.kind)) st.expand?.length ? good() : bad(`${where}: צעד אלגברי (${st.kind}) בלי שורות פירוק`);
     kx('=' + st.tex, where);
+    if (st.trap) {
+      kx(st.trap.tex, where + ' trap');
+      st.trap.why ? good() : bad(where + ': חסר הסבר לשורת המלכודת');
+      texIn(st.trap.why).forEach(x => kx(x, where + ' trap explanation'));
+    }
     for (const t of [st.what, st.why, st.rule, st.goal]) texIn(t).forEach(x => kx(x, where + ' text'));
     if (st.holds) {   // שורת טענה: 300 אינדקסים החל מתחום התרגיל, או רשת של x
       const pts = ex.v?.type === 'n' ? Array.from({ length: 300 }, (_, i) => i + (ex.v.min ?? 1)) : GRID;
