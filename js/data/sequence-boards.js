@@ -3,6 +3,7 @@ const r = String.raw;
 import { sum, eq, step, board } from './sequence-helpers.js';
 import { SEQUENCE_HARD } from './sequence-hard-boards.js';
 import { alternatingReference } from './reference-proofs.js';
+import { withSequenceInk } from './sequence-ink.js';
 const a1 = n => (2 * n - 1) / (n + 1);
 const a4 = n => n / (n + 2);
 const a5 = n => (-1) ** n / (n + 1);
@@ -241,4 +242,5 @@ const BASE_BOARDS = [
     ], 'סימן ההפרש יכול להשתנות. כתבו במפורש את האינדקס שממנו מתחילה המונוטוניות.'),
 ];
 
-export const SEQUENCE_BOARDS = [...BASE_BOARDS.map(board => board.id === 'u02-e5' ? alternatingReference(board) : board), ...SEQUENCE_HARD];
+export const SEQUENCE_BOARDS = [...BASE_BOARDS, ...SEQUENCE_HARD]
+  .map(board => board.id === 'u02-e5' ? alternatingReference(board) : withSequenceInk(board));
