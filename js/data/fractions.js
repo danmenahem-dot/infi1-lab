@@ -2,6 +2,8 @@
    10 תרגילים מקוריים ללוח החי. */
 const r = String.raw;
 
+import { withFractionInk } from './fraction-ink.js';
+
 export const FRACTIONS = [
   {
     id: 'f1', skill: 'צמצום', level: 1, title: 'צמצום שבר מספרי',
@@ -167,7 +169,7 @@ export const FRACTIONS = [
     ],
     takeaway: 'בשבר מורכב כופלים פעם אחת, את המונה ואת המכנה, במכנה המשותף של כל השברים הפנימיים.',
   },
-];
+].map(withFractionInk);
 
 /* ---------- שורות פירוק לצעדים שהיו בלי פירוק: אין דילוגים באלגברה ---------- */
 const E = (tex, what, why, rule, cond, gain) => ({ tex, what, why, rule, cond, gain });
