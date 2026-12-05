@@ -392,7 +392,19 @@ async function checkFnList(list, count, label) {
 await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
 await checkFnList(FN_IMAGE, 20, 'יחידה 05 תמונה');
 await checkFnList(FN_INJECTIVE, 23, 'יחידה 06 חד־חד־ערכיות');
-await checkFnList(FN_EXTENSIONS, 5, 'יחידה 06 זוגיות, הרכבה והופכית');
+await checkFnList(FN_EXTENSIONS, 10, 'יחידה 06 זוגיות, הרכבה והופכית');
+{
+  const points = [0,1,2], maps = points.flatMap(a=>points.flatMap(b=>points.map(c=>[a,b,c])));
+  const bijective = f => new Set(f).size === points.length;
+  let failsInjectiveConverse = false, failsOntoConverse = false;
+  for (const f of maps) for (const g of maps) {
+    const composition = f.map(y=>g[y]);
+    !bijective(composition) || (bijective(f) && bijective(g)) ? good() : bad('הרכבה: כשל בגרירה על מרחב סופי');
+    failsInjectiveConverse ||= bijective(f) && !bijective(composition);
+    failsOntoConverse ||= bijective(g) && !bijective(composition);
+  }
+  failsInjectiveConverse && failsOntoConverse ? good() : bad('הרכבה: חסרות דוגמאות נגדיות');
+}
 for (const it of [...DOMAIN_TOOLS, ...MAPPING_TOOLS]) {
   kx(it.tex, it.lead);
   texIn(it.explain).forEach(t => kx(t, it.lead));

@@ -195,7 +195,7 @@ await go('#/');
 {
   const cards = [...D().querySelector('.grid-units').querySelectorAll('.ucard')];
   for (const [i, card] of cards.entries()) {
-    const expected = i < 5 ? 'מוכן' : i === 5 ? 'חלקי' : 'בבנייה';
+    const expected = i < 6 ? 'מוכן' : 'בבנייה';
     note(card.querySelector('.pill').textContent === expected, 'סטטוס יחידה ' + (i + 1));
   }
   note(cards.length === 15 && cards[1].getAttribute('href') === '#/u02/summary', 'קישור ליחידה 02');

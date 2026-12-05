@@ -1,6 +1,7 @@
 import { fnBoard, step } from './fn-helpers.js';
 import { eq } from './sequence-helpers.js';
 import { withMappingInk } from './mapping-ink.js';
+import { FN_ADVANCED } from './mapping-advanced.js';
 
 const r=String.raw;
 const line=(kind,tex,what,why,rule,holds,expand,question)=>{
@@ -10,7 +11,7 @@ const line=(kind,tex,what,why,rule,holds,expand,question)=>{
 const board=(n,level,title,task,formula,identify,tool,steps,takeaway)=>
   fnBoard('u06-ext-'+n,level,title,task,formula,identify,tool,steps,takeaway);
 
-export const FN_EXTENSIONS = [
+const introductoryMappings = [
   board(1,1,'ריבוע על כל הישר',
     r`בדקו אם \(f:\mathbb R\to\mathbb R\), עם \(f(x)=x^2\), היא חד־חד־ערכית ועל.`,
     r`f(x)=x^2,\qquad X=Y=\mathbb R`,
@@ -118,3 +119,4 @@ export const FN_EXTENSIONS = [
         ['מה פוסל את התכונות?', 'תחום לא סימטרי', 'התוצאה של הריבוע']),
     ],'אותה נוסחה על תחום אחר יכולה לאבד תכונה שקיימת לפונקציה המקורית.'),
 ].map(withMappingInk);
+export const FN_EXTENSIONS = [...introductoryMappings, ...FN_ADVANCED];
