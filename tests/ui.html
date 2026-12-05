@@ -25,6 +25,7 @@ import { LIMIT_BANK } from '../js/data/seq-limits.js';
 import { DEF_BOARDS } from '../js/data/def-boards.js';
 import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { DOMAIN_TOOLS, MAPPING_TOOLS } from '../js/data/fn-trainer.js';
+import { BEHAVIOR_TOOLS, FUNCTION_BEHAVIOR } from '../js/data/function-behavior-boards.js';
 const f = document.getElementById('f'), log = document.getElementById('log'), sum = document.getElementById('sum');
 const BAD = /\[object|undefined|NaN|\bnull\b/;
 const SPOKEN_N = /(?<![\p{L}\p{M}])אן(?![\p{L}\p{M}])/u;
@@ -195,7 +196,7 @@ await go('#/');
 {
   const cards = [...D().querySelector('.grid-units').querySelectorAll('.ucard')];
   for (const [i, card] of cards.entries()) {
-    const expected = i < 6 ? 'מוכן' : i === 6 ? 'חלקי' : 'בבנייה';
+    const expected = i < 7 ? 'מוכן' : 'בבנייה';
     note(card.querySelector('.pill').textContent === expected, 'סטטוס יחידה ' + (i + 1));
   }
   note(cards.length === 15 && cards[1].getAttribute('href') === '#/u02/summary', 'קישור ליחידה 02');
@@ -318,7 +319,7 @@ async function walkBoard(hash) {
     note(!!D().querySelector('.bl[data-i="1"]'), `${hash}: לא התקדם אחרי תשובה שקולה`);
     return;
   }
-  const choice = (hash.startsWith('#/u02/board/') ? SEQUENCE_BOARDS[i] : hash.startsWith('#/u03/board/') ? LIMIT_BANK[i] : hash.startsWith('#/u04/board/') ? DEF_BOARDS[i] : null)?.steps[0].choice;
+  const choice = (hash.startsWith('#/u02/board/') ? SEQUENCE_BOARDS[i] : hash.startsWith('#/u03/board/') ? LIMIT_BANK[i] : hash.startsWith('#/u04/board/') ? DEF_BOARDS[i] : hash.startsWith('#/u07/board/') ? FUNCTION_BEHAVIOR[i] : null)?.steps[0].choice;
   for (let k = 0; k < (choice ? 4 : 6); k++) { const hb = btn('רמז'); if (!hb || hb.disabled) break; hb.click(); await wait(60); }
   scan(`${hash} רמזים`);
   if (choice) {
@@ -338,6 +339,7 @@ for (let i = 1; i <= FOUNDATIONS.length; i++) await walkBoard(`#/u01/board/${i}`
 for (let i = 1; i <= SEQUENCE_BOARDS.length; i++) await walkBoard(`#/u02/board/${i}`);
 for (let i = 1; i <= LIMIT_BANK.length; i++) await walkBoard(`#/u03/board/${i}`);
 for (let i = 1; i <= DEF_BOARDS.length; i++) await walkBoard(`#/u04/board/${i}`);
+for (let i = 1; i <= FUNCTION_BEHAVIOR.length; i++) await walkBoard(`#/u07/board/${i}`);
 await walkBoard('#/u03/board/demo');
 for (let i = 1; i <= 10; i++) await walkBoard(`#/alg/fractions/board/${i}`);
 
@@ -347,7 +349,8 @@ async function walkWhich(base, items) {
   const h = `${base}/${i}`;
   await go(h);
   const fbs = [...D().querySelectorAll('#app .feedback:not(.info)')];
-  note(fbs.length === 3, `${h}: צפויות 3 שאלות, נמצאו ${fbs.length}`);
+  const required = items[i - 1].qs.length;
+  note(fbs.length === required, `${h}: צפויות ${required} שאלות, נמצאו ${fbs.length}`);
   for (const [qi, fb] of fbs.entries()) {
     const opts = [];
     for (let el = fb.previousElementSibling; el && el.matches('button.choice'); el = el.previousElementSibling) opts.unshift(el);
@@ -360,7 +363,7 @@ async function walkWhich(base, items) {
     note(fb.classList.contains('ok') && fb.innerText.trim().length > 3, `${h} שאלה ${qi + 1}: אין משוב לתשובה נכונה`);
   }
   const ex = D().querySelector('#app .feedback.info');
-  note(ex && !ex.hidden, `${h}: ההסבר המסכם לא נפתח אחרי שלוש תשובות נכונות`);
+  note(ex && !ex.hidden, `${h}: ההסבר המסכם לא נפתח אחרי כל התשובות הנכונות`);
   scan(h + ' אחרי תשובות');
 }
 }
@@ -373,6 +376,7 @@ for(const tab of ['summary','onto','extensions']) {
   scan('u06/'+tab);
 }
 await walkWhich('#/u06/which', MAPPING_TOOLS);
+await walkWhich('#/u07/which', BEHAVIOR_TOOLS);
 await go('#/u06/lab');
 {
   const horizontal=D().querySelector('[data-fn-lab=horizontal]'), onto=D().querySelector('[data-fn-lab=onto]');

@@ -393,8 +393,10 @@ await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
 await checkFnList(FN_IMAGE, 20, 'יחידה 05 תמונה');
 await checkFnList(FN_INJECTIVE, 23, 'יחידה 06 חד־חד־ערכיות');
 await checkFnList(FN_EXTENSIONS, 10, 'יחידה 06 זוגיות, הרכבה והופכית');
-const { FUNCTION_BEHAVIOR } = await import('../js/data/function-behavior-boards.js');
-await checkFnList(FUNCTION_BEHAVIOR, 5, 'יחידה 07 חסמים ומונוטוניות');
+const { BEHAVIOR_TOOLS, FUNCTION_BEHAVIOR } = await import('../js/data/function-behavior-boards.js');
+await checkFnList(FUNCTION_BEHAVIOR, 10, 'יחידה 07 חסמים ומונוטוניות');
+for (const board of FUNCTION_BEHAVIOR.filter(b=>b.level>=3))
+  board.steps.some(step=>step.trap?.check && step.trap?.marks?.length) ? good() : bad(board.id + ': חסרה מלכודת מסומנת ומאומתת');
 {
   const points = [0,1,2], maps = points.flatMap(a=>points.flatMap(b=>points.map(c=>[a,b,c])));
   const bijective = f => new Set(f).size === points.length;
@@ -407,7 +409,7 @@ await checkFnList(FUNCTION_BEHAVIOR, 5, 'יחידה 07 חסמים ומונוטו
   }
   failsInjectiveConverse && failsOntoConverse ? good() : bad('הרכבה: חסרות דוגמאות נגדיות');
 }
-for (const it of [...DOMAIN_TOOLS, ...MAPPING_TOOLS]) {
+for (const it of [...DOMAIN_TOOLS, ...MAPPING_TOOLS, ...BEHAVIOR_TOOLS]) {
   kx(it.tex, it.lead);
   texIn(it.explain).forEach(t => kx(t, it.lead));
   for (const q of it.qs) {

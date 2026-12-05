@@ -1,7 +1,7 @@
 import { h, R, M, tabsNav } from '../ui.js';
 import { card, plot, selector, slider, svg, valueText } from './function-labs.js';
-import { boardPage } from './shared.js';
-import { FUNCTION_BEHAVIOR } from '../data/function-behavior-boards.js';
+import { boardPage, whichPage } from './shared.js';
+import { BEHAVIOR_TOOLS, FUNCTION_BEHAVIOR } from '../data/function-behavior-boards.js';
 
 const r = String.raw;
 const BASE = '#/u07';
@@ -107,11 +107,12 @@ function compositionLab() {
     h('label', {}, 'חיצונית ', outer), graph, report);
 }
 
-const tabs = [['summary','סיכום'],['theory','תיאוריה'],['board','לוח חי'],['labs','מעבדות']];
+const tabs = [['summary','סיכום'],['theory','תיאוריה'],['board','לוח חי'],['which','איזה כלי?'],['labs','מעבדות']];
 
 export function page(app, tab, arg) {
   const section = tab === 'theory' ? theory() : tab === 'labs' ? h('div', {}, transformLab(), boundsLab(), compositionLab()) :
     tab === 'board' ? boardPage(FUNCTION_BEHAVIOR, `${BASE}/board`, arg, 'לפני הפעולה הבאה בדקו איזה תנאי על התחום משפיע על הבחירה.') :
+    tab === 'which' ? whichPage(BEHAVIOR_TOOLS, `${BASE}/which`, arg) :
     h('div', {},
       topic('איך ניגשים לחקירת תכונות',
         h('ol', {},
