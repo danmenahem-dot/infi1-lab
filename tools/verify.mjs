@@ -20,6 +20,7 @@ import { KINDS } from '../js/kinds.js';
 import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
 import { FN_IMAGE } from '../js/data/fn-image-boards.js';
+import { FN_INJECTIVE } from '../js/data/fn-injective.js';
 import { DOMAIN_TOOLS, MAPPING_TOOLS } from '../js/data/fn-trainer.js';
 import { DOMAINS, SNAKES, RELATIONS, matchesDomain, snakeState, quadraticImage, numberLine } from '../js/data/fn-labs.js';
 import { EPS, BIG } from '../js/data/def-helpers.js';
@@ -48,9 +49,10 @@ function checkDisplayedText(value, where) {
 }
 
 // שרשרת a=b=c עם כמה משתנים: הצבה אקראית חיובית
-const VARS = { n: [3, 7, 12.5], x: [2.3, 5.1, 9.7], a: [1.7, 4.2, 6.6], b: [0.9, 2.2, 3.1], c: [1.3, 2.9, 5.4], k: [2, 3, 5], m: [3, 7, 11], u: [1.4, 3.3, 6.2], L: [1.6, 2.7, 4.1] };
+const VARS = { n: [3, 7, 12.5], x: [2.3, 5.1, 9.7], a: [1.7, 4.2, 6.6], b: [0.9, 2.2, 3.1], c: [1.3, 2.9, 5.4], k: [2, 3, 5], m: [3, 7, 11], u: [1.4, 3.3, 6.2], L: [1.6, 2.7, 4.1],
+  A:[2,5,8], B:[3,7,9], C:[1,4,6], x_1:[-2,0,2], x_2:[1,3,5] };
 function chainOk(t) {
-  if (/\\iff|\\Rightarrow|\\lor|\\land|\\to|\\sim|\\quad|\\text|\\gcd|\\operatorname|\\neq|\\ge|\\le|\\approx|,/.test(t)) return null;
+  if (/\\iff|\\(?:Rightarrow|Longrightarrow)|\\lor|\\land|\\to|\\sim|\\quad|\\text|\\gcd|\\operatorname|\\neq|\\ge|\\le|\\approx|,/.test(t)) return null;
   const parts = strip(t).split('=').filter(Boolean);
   if (parts.length < 2) return null;
   for (let i = 0; i < 3; i++) {
@@ -344,6 +346,7 @@ async function checkFnList(list, count, label) {
 }
 await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
 await checkFnList(FN_IMAGE, 20, 'יחידה 05 תמונה');
+await checkFnList(FN_INJECTIVE, 5, 'יחידה 06 חד־חד־ערכיות');
 for (const it of [...DOMAIN_TOOLS, ...MAPPING_TOOLS]) {
   kx(it.tex, it.lead);
   texIn(it.explain).forEach(t => kx(t, it.lead));
