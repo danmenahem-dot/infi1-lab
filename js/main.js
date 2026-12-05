@@ -16,6 +16,7 @@ import { FN_DOMAIN } from './data/fn-domain-boards.js';
 import { FN_IMAGE } from './data/fn-image-boards.js';
 import { FN_INJECTIVE } from './data/fn-injective.js';
 import { FN_EXTENSIONS } from './data/fn-mappings-boards.js';
+import { FUNCTION_BEHAVIOR } from './data/function-behavior-boards.js';
 
 if (window.MathfieldElement) window.MathfieldElement.soundsDirectory = null;   // בלי צלילי מקלדת
 
@@ -29,7 +30,7 @@ const UNITS = [
   ['04', 'הוכחות גבול וסדרות רקורסיביות', '#/u04/summary', DEF_BOARDS.length, 16, 'תיאוריה, ארגז כלים, לוח חי, מאמן ומעבדות ε–N וקורי עכביש'],
   ['05', 'פונקציות, תחום הגדרה ותמונה', '#/u05/summary', FN_DOMAIN.length + FN_IMAGE.length, 37, '37 לוחות, שיטת הנחש ומעבדות פונקציות'],
   ['06', 'חד־חד־ערכיות, על, זוגיות, הרכבה והופכית', '#/u06/summary', FN_INJECTIVE.length+FN_EXTENSIONS.length, 33, 'נקודת ההמשך שלי: פונקציה על'],
-  ['07', 'חסימות, מונוטוניות, מחזוריות וגרפים', '#/u07/summary', 0, 10, 'תיאוריה ומעבדות', 'חלקי'], ['08', 'גבולות של פונקציות'], ['09', 'רציפות ואי־רציפות'],
+  ['07', 'חסימות, מונוטוניות, מחזוריות וגרפים', '#/u07/summary', FUNCTION_BEHAVIOR.length, 10, 'תיאוריה, לוח חי ומעבדות'], ['08', 'גבולות של פונקציות'], ['09', 'רציפות ואי־רציפות'],
   ['10', 'הגדרת הנגזרת וכללי גזירה'], ['11', 'משפטי החשבון הדיפרנציאלי ולופיטל'], ['12', 'חקירת פונקציות ובעיות קיצון'],
   ['13', 'אינטגרלים לא מסוימים'], ['14', 'שברים רציונליים ואינטגרציה טריגונומטרית'], ['15', 'אינטגרל מסוים ויישומים'],
 ];

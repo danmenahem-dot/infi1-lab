@@ -393,6 +393,8 @@ await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
 await checkFnList(FN_IMAGE, 20, 'יחידה 05 תמונה');
 await checkFnList(FN_INJECTIVE, 23, 'יחידה 06 חד־חד־ערכיות');
 await checkFnList(FN_EXTENSIONS, 10, 'יחידה 06 זוגיות, הרכבה והופכית');
+const { FUNCTION_BEHAVIOR } = await import('../js/data/function-behavior-boards.js');
+await checkFnList(FUNCTION_BEHAVIOR, 5, 'יחידה 07 חסמים ומונוטוניות');
 {
   const points = [0,1,2], maps = points.flatMap(a=>points.flatMap(b=>points.map(c=>[a,b,c])));
   const bijective = f => new Set(f).size === points.length;
