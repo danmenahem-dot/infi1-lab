@@ -289,6 +289,17 @@ for(const tab of ['summary','onto']) {
   scan('u06/'+tab);
 }
 await walkWhich('#/u06/which', MAPPING_TOOLS);
+await go('#/u06/lab');
+{
+  const horizontal=D().querySelector('[data-fn-lab=horizontal]'), onto=D().querySelector('[data-fn-lab=onto]');
+  note(horizontal.querySelectorAll('circle').length===2,'קו אופקי: שני מקורות');
+  const domain=horizontal.querySelector('select');domain.value=1;domain.dispatchEvent(new Event('change'));
+  note(horizontal.querySelectorAll('circle').length===1,'קו אופקי: תחום מוגבל מסיר מקור כפול');
+  const target=onto.querySelector('select');target.value=1;target.dispatchEvent(new Event('change'));
+  note(onto.querySelector('[role=status]').textContent.includes('הפונקציה על'),'מעבדת על: שינוי קבוצת היעד');
+  scan('u06/lab');
+}
+await go('#/u06/algebra');scan('u06/algebra');
 
 await go('#/u05/lab');
 {

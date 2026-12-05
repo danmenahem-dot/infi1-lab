@@ -2,6 +2,7 @@ import { h, R, tabsNav } from '../ui.js';
 import { boardPage, whichPage } from './shared.js';
 import { MAPPING_TOOLS } from '../data/fn-trainer.js';
 import { FN_INJECTIVE } from '../data/fn-injective.js';
+import { horizontalLab, ontoLab, personalAlgebra } from './mapping-labs.js';
 
 const r = String.raw;
 const title = text => h('h2', {}, text);
@@ -32,12 +33,13 @@ export function ontoTheory() {
     box('intu',r`הריבוע על \(\mathbb R\) נותן רק פלטים אי־שליליים. אם \(Y=\mathbb R\), הפלט \(-1\) חסר. אם משנים את היעד ל־ \([0,\infty)\), לכל פלט ביעד יש הקלט \(x=\sqrt y\), ולכן הפונקציה על. תחום ההגדרה נשאר \(\mathbb R\), ולכן \(1\) וגם \(-1\) ממשיכים לתת אותו פלט.`));
 }
 
-const TABS = [['summary','חד־חד־ערכיות'],['onto','פונקציה על'],['board','לוח חי'],['which','איזה כלי?']];
+const TABS = [['summary','חד־חד־ערכיות'],['onto','פונקציה על'],['board','לוח חי'],['which','איזה כלי?'],['lab','מעבדות'],['algebra','אלגברה אישית']];
 
 export function page(app, tab, arg) {
   const current=TABS.some(([key])=>key===tab)?tab:'summary';
   app.append(h('div',{class:'note'},'יחידה 06'),h('h1',{},'חד־חד־ערכיות ופונקציה על'),tabsNav('#/u06',TABS,current));
-  const parts={summary:injectiveTheory,onto:ontoTheory,which:()=>whichPage(MAPPING_TOOLS,'#/u06/which',arg),
+  const parts={summary:injectiveTheory,onto:()=>h('div',{},ontoTheory(),ontoLab()),which:()=>whichPage(MAPPING_TOOLS,'#/u06/which',arg),
+    lab:()=>h('div',{},horizontalLab(),ontoLab()),algebra:personalAlgebra,
     board:()=>boardPage(FN_INJECTIVE,'#/u06/board',arg,'נסו לזהות אם כדאי להשוות פלטים, לחשב הפרש, או לחפש דוגמה נגדית.')};
   app.append(parts[current]());
   return 'יחידה 06 · '+TABS.find(([key])=>key===current)[1];

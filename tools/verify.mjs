@@ -23,6 +23,7 @@ import { FN_IMAGE } from '../js/data/fn-image-boards.js';
 import { FN_INJECTIVE } from '../js/data/fn-injective.js';
 import { DOMAIN_TOOLS, MAPPING_TOOLS } from '../js/data/fn-trainer.js';
 import { DOMAINS, SNAKES, RELATIONS, matchesDomain, snakeState, quadraticImage, numberLine } from '../js/data/fn-labs.js';
+import { PERSONAL, LOWER_BOUNDS, BOUND_SIGNS } from '../js/data/fn-personal.js';
 import { EPS, BIG } from '../js/data/def-helpers.js';
 import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
 
@@ -346,7 +347,7 @@ async function checkFnList(list, count, label) {
 }
 await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
 await checkFnList(FN_IMAGE, 20, 'יחידה 05 תמונה');
-await checkFnList(FN_INJECTIVE, 20, 'יחידה 06 חד־חד־ערכיות');
+await checkFnList(FN_INJECTIVE, 23, 'יחידה 06 חד־חד־ערכיות');
 for (const it of [...DOMAIN_TOOLS, ...MAPPING_TOOLS]) {
   kx(it.tex, it.lead);
   texIn(it.explain).forEach(t => kx(t, it.lead));
@@ -381,6 +382,19 @@ for(const [a,b,openA,openB,lo,hi,openLo,openHi] of [[-2,3,false,true,-4,5,false,
 }
 RELATIONS[1].atX(0).length===2 && RELATIONS[1].atX(2).length===1 && RELATIONS[1].atX(3).length===0
   ? good() : bad('מעבדת קו אנכי: מספר נקודות החיתוך שגוי');
+for(const ex of PERSONAL) for (const [formula] of ex.steps) kx(formula,'מעבדת אלגברה אישית');
+for(const exercise of LOWER_BOUNDS) {
+  kx(exercise.tex,'חסם תחתון מיטבי');kx(exercise.proof,'חסם תחתון מיטבי');
+  const witnesses=exercise.eval(exercise.a,exercise.b)===exercise.min;
+  const ref=ce.parse(exercise.proof);
+  const consistent=GRID.every(a=>[-5,-1,0,1,4].every(b=>{
+    const value=exercise.eval(a,b),fromProof=ref.subs({a,b}).N().re;
+    return value>=exercise.min && Math.abs(value-fromProof)<1e-9;
+  }));
+  witnesses&&consistent ? good() : bad('מעבדת אלגברה: חסם שגוי או חסרה נקודת שוויון');
+}
+BOUND_SIGNS[2].ok(-1)&&BOUND_SIGNS[2].ok(0)&&BOUND_SIGNS[2].ok(1)&&!BOUND_SIGNS[3].ok(0)
+  ? good() : bad('מעבדת סימנים: משמעות החסמים אינה תואמת לאי־השוויונות');
 
 // בודק הצעדים: סיווג קלטים לדוגמה
 const s1 = conjugate.steps[2];
