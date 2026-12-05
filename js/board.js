@@ -92,10 +92,13 @@ export function liveBoard(ex) {
   const marked = (row, key) => [...(visual(row)?.querySelectorAll('[data-k]') || [])].find(node => node.dataset.k === key);
 
   function markPoints(m, a, bEl) {
-    const r = rel(a);
+    // מעטפת KaTeX היא בגובה שורת טקסט. טבלת השבר כוללת גם את המונה והמכנה.
+    const fraction = a.querySelector(':scope > .mord > .mfrac > .vlist-t');
+    const r = rel(fraction || a);
     const pts = [];
     if (m.t === 'circle') {
-      const cx = r.x + r.w / 2, cy = r.y + r.h / 2, rx = r.w / 2 + 7, ry = r.h / 2 + 5;
+      const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      const rx = r.w / 2 + (m.pad ?? (fraction ? 3 : 7)), ry = r.h / 2 + (fraction ? 4 : 5);
       for (let t = 0; t <= 1.12; t += 0.02) { const a2 = -Math.PI * 0.6 + t * Math.PI * 2; const wob = 1 + 0.04 * Math.sin(t * 9); pts.push([cx + rx * wob * Math.cos(a2), cy + ry * wob * Math.sin(a2), 0.5]); }
     } else if (m.t === 'strike') {
       for (let t = 0; t <= 1; t += 0.05) pts.push([r.x - 3 + t * (r.w + 6), r.y + r.h * 0.78 - t * r.h * 0.56 + Math.sin(t * 7) * 1.2, 0.6]);
@@ -131,7 +134,7 @@ export function liveBoard(ex) {
       const pts = markPoints(m, a, destination);
       if (!pts?.length) continue;
       if (m.t === 'color') { a.style.setProperty('--mark', color); a.classList.add('colored-term'); }
-      const path = s('path', { fill: color, opacity: '0.85', 'data-ink-row': i, 'data-ink-type': m.t });
+      const path = s('path', { fill: color, opacity: '0.85', 'data-ink-row': i, 'data-ink-type': m.t, 'data-ink-anchor': m.k });
       ink.append(path);
       if (!animate) { path.setAttribute('d', strokePath(getStroke(pts, opts))); continue; }
       const dur = (m.t === 'strike' ? 260 : 450) / speed, t0 = performance.now();
@@ -146,7 +149,7 @@ export function liveBoard(ex) {
   function redrawInk() {
     ink.replaceChildren();
     board.querySelectorAll('.colored-term').forEach(el => el.classList.remove('colored-term'));
-    for (let i = 1; i <= shown; i++) drawMarks(i, false);
+    for (let i = 0; i <= shown; i++) drawMarks(i, false);
   }
 
   /* ---------- מעבר מונפש בין שורות ---------- */
@@ -205,7 +208,7 @@ export function liveBoard(ex) {
     if (awaitingAnswer()) board.append(tryBox(nextStep()));
     fit();
     if (animate && shown > 0) {
-      for (let i = 1; i < shown; i++) drawMarks(i, false);
+      for (let i = 0; i < shown; i++) drawMarks(i, false);
       const row = board.querySelector(`.bl[data-i="${shown}"]`);
       animateRow(row);
       if (frames[shown].type === 'main') speak(frames[shown].step);

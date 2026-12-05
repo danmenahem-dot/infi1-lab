@@ -85,18 +85,34 @@ if (mobile) note(W().innerWidth === 375, 'רוחב בדיקת הטלפון חי�
 await go('#/u03/board/2');
 {
   const next = btn('צעד ←');
+  const ink = () => [...D().querySelectorAll('.board .ink path')];
+  const inkSignature = () => ink().map(path => [path.dataset.inkType, path.dataset.inkAnchor].join(':')).join(',');
+  note(inkSignature() === 'circle:dominant', 'בלוח הייחוס רק החזקה המובילה במכנה מוקפת בשורת הפתיחה');
   btn('נסה לבד').click();
   note(next.disabled && D().querySelector('.try')?.textContent.includes('מה הצעד הבא?'), 'לוח הייחוס עוצר לפני הנרמול');
   btn('הראה את הצעד').click();
   note(!!D().querySelector('.frame-trap.cur .math') && !!D().querySelector('.frame-trap.cur .warning-title'), 'לוח הייחוס מציג נוסחה שגויה ונימוק');
-  note(!D().querySelector('.board .ink path'), 'לוח הייחוס מציג את המלכודת בלי סימון עט אוטומטי');
+  note(inkSignature() === 'circle:dominant', 'לוח הייחוס מציג את המלכודת בלי סימון עט אוטומטי');
   next.click();
   note(!!D().querySelector('.frame-main.cur[data-step="1"]'), 'אחרי המלכודת מופיעה חלוקה נכונה של שתי הקומות');
+  note(D().querySelector('.frame-main.cur annotation').textContent === String.raw`\frac{\frac{3n^2+1}{n^4}}{\frac{n^4+2n}{n^4}}`, 'לפני הפיצול מופיע שבר עם חלוקה מלאה של שתי הקומות');
   btn('נסה לבד').click();
   for (let i=0;i<20&&!next.disabled;i++) next.click();
   await D().fonts.ready;
-  note(D().querySelectorAll('.frame-main').length===8 && !D().querySelector('.frame-detail'), 'מצב למידה מציג שמונה מהלכים מרכזיים');
-  note(!D().querySelector('.board .ink path'), 'בלוח הייחוס אין סימוני ברירת מחדל');
+  note(D().querySelectorAll('.frame-main').length===9 && !D().querySelector('.frame-detail'), 'מצב למידה מציג תשעה מהלכים, כולל צמצום נפרד לאחת');
+  note(inkSignature() === 'circle:dominant,strike:leading-ratio,circle:vanish-a,circle:vanish-b,circle:vanish-c', 'בלוח הייחוס מופיעים רק חמשת הסימונים הידניים שנבחרו');
+  note(D().querySelector('.frame-main[data-step="3"] [data-k="leading-ratio"]') &&
+    D().querySelector('.frame-main[data-step="4"] annotation').textContent.includes(String.raw`}{1+\frac{2n}{n^4}}`), 'שורת הפיצול מראה את המנה לפני צמצומה לאחת');
+  note([...D().querySelectorAll('.board .bl')].every(row => ink().filter(path => path.dataset.inkRow === row.dataset.i).length <= 2), 'לוח הייחוס: עד שני סימוני עט לצעד');
+  note(ink().every(path => {
+    const term = D().querySelector(`.board .math .katex-html [data-k="${path.dataset.inkAnchor}"]`);
+    const target = (term.querySelector(':scope > .mord > .mfrac > .vlist-t') || term).getBoundingClientRect();
+    const mark = path.getBoundingClientRect();
+    const centered = Math.abs(mark.left + mark.width / 2 - target.left - target.width / 2) < 5 &&
+      Math.abs(mark.top + mark.height / 2 - target.top - target.height / 2) < 5;
+    return centered && (path.dataset.inkType !== 'circle' ||
+      mark.left <= target.left && mark.right >= target.right && mark.top <= target.top && mark.bottom >= target.bottom);
+  }), `לוח הייחוס: הסימונים ממורכזים על האיברים ברוחב ${W().innerWidth}`);
   btn('אלגברה מפורטת').click();
   note(D().querySelectorAll('.frame-detail > .math .katex').length>=8, 'שורות הביניים נכתבות על הלוח במצב מפורט');
   if (mobile) scanFormulas(D(), 'לוח הייחוס: כל שורות הביניים', true);
@@ -234,7 +250,7 @@ async function walkBoard(hash) {
   const primary = [...D().querySelectorAll('.board .frame-main')];
   const labels = primary.map(row => row.querySelector('.kind').textContent.trim());
   note(labels.length > 0 && labels.every(Boolean), `${hash}: לצעד חסרה תווית פעולה`);
-  const approvedPen = /^#\/(?:u01\/board\/(?:1|2|9)|u03\/board\/1)$/.test(hash);
+  const approvedPen = /^#\/(?:u01\/board\/(?:1|2|9)|u03\/board\/[12])$/.test(hash);
   if (!approvedPen) note(!D().querySelector('.board .ink path'), `${hash}: הופיע סימון עט שלא הוגדר בלוח מאושר`);
   btn('מצב מבחן').click(); await wait(100); scan(`${hash} מצב מבחן`);
   note(!D().querySelector('.board .frame-detail,.board .frame-trap'), `${hash}: במצב מבחן אין שורות ביניים או מלכודת`);

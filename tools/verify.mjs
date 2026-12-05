@@ -84,7 +84,7 @@ async function checkExample(ex) {
   checkDisplayedText(ex, ex.id);
   for (const frame of boardFrames(ex, 'detail')) {
     const marks = inkPlan(frame);
-    const approved = ['u01-e1', 'u01-e2', 'u01-e9', 'lead-4n3'].includes(ex.id);
+    const approved = ['u01-e1', 'u01-e2', 'u01-e9', 'lead-4n3', 'lead-n4'].includes(ex.id);
     (!marks.length || approved && marks.every(m => ['circle','strike','under','arrow','color'].includes(m.t) && m.k))
       ? good() : bad(ex.id + ' צעד ' + frame.step + ': סימון עט שאינו תואם למוסכמה');
   }
@@ -167,6 +167,15 @@ async function checkExample(ex) {
 }
 
 for (const b of BOARDS) await checkExample(b);
+{
+  const reference = BOARDS.find(ex => ex.id === 'lead-n4');
+  const frames = boardFrames(reference, 'learn');
+  const ink = frames.flatMap(frame => inkPlan(frame).map(mark => `${frame.step}:${mark.t}:${mark.k}`));
+  const normalized = String.raw`\frac{\frac{3n^2+1}{n^4}}{\frac{n^4+2n}{n^4}}`;
+  ink.join(',') === '0:circle:dominant,4:strike:leading-ratio,7:circle:vanish-a,7:circle:vanish-b,8:circle:vanish-c' &&
+    reference.steps[0].tex === normalized && frames.every(frame => inkPlan(frame).length <= 2)
+    ? good() : bad('לוח הייחוס: חסרה שורת החלוקה המלאה או שסימוני העט חורגים מן הסימונים הידניים שנבחרו');
+}
 const limitIds = ['lead-4n3','lead-n4','conj-10n','dominant-alt','bounded-trig','ratio-n2-fact','euler-10','sand-sum','binomial-root','ratio-growth',
   'conj-two-roots','exp-hierarchy','root-of-sum','nested-root','cube-root-diff','euler-hard','factorial-ratio','telescoping'];
 LIMIT_BANK.map(b => b.id).join() === limitIds.join() && LIMIT_BANK.map(b => b.level).join() === '1,1,2,2,2,3,3,4,4,5,4,4,4,5,5,5,5,5'
