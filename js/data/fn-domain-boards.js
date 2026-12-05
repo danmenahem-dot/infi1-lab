@@ -48,6 +48,7 @@ const UNION = ['איחוד או חיתוך כאן?', 'איחוד: שני ענפ�
 const BR = (q, right, wrong, fb) => ({ choice: [q, right, wrong, fb] });
 
 import { domainReference } from './reference-proofs.js';
+import { withDomainInk } from './function-image-ink.js';
 export const FN_DOMAIN = [];
 const add = (n, level, title, fx, f, identify, tool, steps, takeaway) =>
   FN_DOMAIN.push(fnBoard('u05-d' + n, level, title, r`מצאו את תחום ההגדרה של \(f(x)=${fx}\).`, `f(x)=${fx}`, identify, tool, steps, takeaway));
@@ -184,5 +185,6 @@ const add = (n, level, title, fx, f, identify, tool, steps, takeaway) =>
       meet(r`(-\infty,-3]\cup[3,6)`, f, x => (x <= -3 || x >= 3) && x < 6, { why: r`החלק הראשון נותן \((-\infty,-3]\cup[3,\infty)\) והשני \((-\infty,6)\). הענף השמאלי כולו קטן מ־ \(6\), ולכן נשאר. הענף הימני נחתך ב־ \(6\), והקצה \(6\) נפסל.`,
         choice: ['מה קורה לענף השמאלי בחיתוך?', 'נשאר כמו שהוא', 'נעלם', r`כל המספרים שקטנים מ־ \(-3\) קטנים גם מ־ \(6\), ולכן התנאי \(x<6\) לא נוגע בו.`] })],
     'שני חלקים: חיתוך, ובדיקה לכל ענף.'); }
-const domainIndex = FN_DOMAIN.findIndex(board => board.id === 'u05-d14');
-FN_DOMAIN[domainIndex] = domainReference(FN_DOMAIN[domainIndex]);
+for (const [index, board] of FN_DOMAIN.entries()) {
+  FN_DOMAIN[index] = board.id === 'u05-d14' ? domainReference(board) : withDomainInk(board);
+}

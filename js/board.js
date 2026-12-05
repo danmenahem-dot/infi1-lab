@@ -64,13 +64,15 @@ export function liveBoard(ex) {
     const hasDetails = type === 'main' && level === 'learn' && data.expand?.some(row => !row.onBoard);
     const open = expanded.has(step);
     const action = data.what || (type === 'detail' ? (data.rule?.length >= 12 ? data.rule : steps[step - 1].what || data.rule) : '');
+    const labels = inkPlan(frame).filter(mark => mark.label || mark.labelTex).map(mark =>
+      mark.labelTex ? h('span', { html: tex(mark.labelTex, false) }) : h('span', {}, mark.label));
     return h('div', { class: 'expl' }, kindChip,
       caption('מה עשינו', action),
       caption('למה', data.why),
       data.rule && data.rule !== action ? h('div', { class: 'rule', html: rich('<b>הכלל:</b> ' + data.rule) }) : null,
       caption('תנאים', data.cond), caption('מה הרווחנו', data.gain),
       data.warn ? h('div', { class: 'warning-title', html: rich(data.warn) }) : null,
-      inkPlan(frame).some(mark => mark.label) ? h('span', { class: 'sr-only' }, inkPlan(frame).map(mark => mark.label).filter(Boolean).join('. ')) : null,
+      labels.length ? h('span', { class: 'sr-only' }, labels) : null,
       ex.inkStandard && inkPlan(frame).length ? h('button', { type: 'button', class: 'btn small', onclick() {
         focusedInk = frames.indexOf(frame);
         redrawInk();

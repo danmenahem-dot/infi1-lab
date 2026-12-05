@@ -117,12 +117,13 @@ export function cubeConjugateReference(ex) {
     step(5).marks = tracePairs('color', 'expand-', 'cur');
     step(6).marks = tracePairs('color', '', 'cur');
     step(7).tex = r`=\frac{${p}^3+\k{zeroA}{0}+\k{zeroB}{0}-${q}^3}{C_n}`;
-    step(7).expand = [write(r`\begin{aligned}&\frac{${p}^3+0+0-${q}^3}{C_n}\\&=\frac{${p}^3-${q}^3}{C_n}\end{aligned}\quad`, 'הסרנו שני אפסים.', 'אפס אינו משנה סכום.', false)];
+    step(7).expand = [write(`${firstPair}-${firstPair}=0`, 'חיברנו את שני האיברים בזוג הראשון.', 'לשני האיברים אותו גודל וסימנים הפוכים.', false),
+      write(`${secondPair}-${secondPair}=0`, 'חיברנו את שני האיברים בזוג השני.', 'גם הזוג השני מסתכם לאפס.', false)];
     step(7).marks = tracePairs('strike', '', 'prev');
     step(7).marks.push({ t: 'color', k: 'zeroA', tone: 'operation', track: 'plusA', levels: ['learn', 'detail'] },
       { t: 'color', k: 'zeroB', tone: 'focus', track: 'plusB', levels: ['learn', 'detail'] });
     step(8).tex = r`=\frac{${p}^3-${q}^3}{C_n}`;
-    step(8).expand = [write(r`${p}^3-${q}^3=(n+1)-n`, 'חזקה שלישית מבטלת שורש שלישי.', 'בכל אחד מהאיברים מתקבל הביטוי שהיה בתוך השורש.', false)];
+    step(8).expand = [write(r`\begin{aligned}&\frac{${p}^3+0+0-${q}^3}{C_n}\\&=\frac{${p}^3-${q}^3}{C_n}\end{aligned}\quad`, 'הסרנו שני אפסים.', 'אפס אינו משנה סכום.', false)];
     step(9).tex = r`=\frac{(n+1)-n}{C_n}`;
     step(9).what = 'ביטלנו את שני השורשים בחזקה שלישית.';
     step(9).why = 'כך המונה נהפך להפרש פשוט. את המחוברים במכנה נפשט בנפרד.';

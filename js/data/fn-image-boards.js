@@ -25,6 +25,7 @@ const domainRow = (tex, check, what, why) => step('restrict', tex, what, why, '�
   q4('מה מוצאים קודם: תחום ההגדרה או התמונה?', 'קודם תחום ההגדרה', 'קודם התמונה', 'התמונה היא ערכים שמתקבלים מקלטים. בלי לדעת מאילו קלטים לוקחים אי אפשר לדעת מה מתקבל.'));
 
 import { imageReference } from './reference-proofs.js';
+import { withImageInk } from './function-image-ink.js';
 export const FN_IMAGE = [];
 const push = (n, level, title, fx, tail, identify, tool, steps, takeaway) =>
   FN_IMAGE.push(fnBoard('u05-i' + n, level, title, r`מצאו את התמונה של \(f(x)=${fx}\)${tail}.`, `f(x)=${fx}`, identify, tool, steps, takeaway));
@@ -262,5 +263,6 @@ quadDomain(18, 4, 0, -2, 3, true, true, 'קטע פתוח משני הצדדים')
 reciprocal(19, 3, 2, 5);
 quadDomain(20, 3, 0, -3, -1, false, false, 'קטע שלילי');
 FN_IMAGE.sort((a, b) => +a.id.split('-i')[1] - +b.id.split('-i')[1]);
-const imageIndex = FN_IMAGE.findIndex(board => board.id === 'u05-i6');
-FN_IMAGE[imageIndex] = imageReference(FN_IMAGE[imageIndex]);
+for (const [index, board] of FN_IMAGE.entries()) {
+  FN_IMAGE[index] = board.id === 'u05-i6' ? imageReference(board) : withImageInk(board);
+}
