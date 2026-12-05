@@ -4,7 +4,7 @@ const r = String.raw;
 function step(kind, tex, what, why, rule, holds, expand, practice) {
   return {
     kind, tex, rel: '', what, why, rule, holds: k => holds(BigInt(k)),
-    expand: expand.map(([tex, rule, warn]) => ({ tex, rule, warn })),
+    expand: expand.map(([tex, rule, warn, more]) => ({ tex, rule, warn, ...more })),
     ...practice,
   };
 }

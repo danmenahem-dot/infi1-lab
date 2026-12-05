@@ -83,6 +83,7 @@ if (mobile) note(W().innerWidth === 375, 'רוחב בדיקת הטלפון חי�
 
 await go('#/u03/board/7');
 {
+  btn('מצב למידה').click(); await wait(50);
   btn('צעד ←').click();
   const first = D().querySelector('.bl.cur');
   btn('פרק את האלגברה', first).click();
@@ -90,7 +91,13 @@ await go('#/u03/board/7');
   scanFormulas(D(), 'לוח אוילר: פתיחת פירוק בכפתור', true);
   note(first.querySelector('.kind').textContent === 'פיצול מונה', 'לוח אוילר: תווית הצעד הראשון');
   btn('סגור את הפירוק', first).click();
-  note(first.querySelector('.sub').hidden, 'לוח אוילר: סגירת הפירוק');
+  note(first.querySelector('.algebra').hidden, 'לוח אוילר: סגירת הפירוק');
+  btn('פרק את האלגברה', first).click();
+  const all = btn('הצג את כל השורות', first);
+  if (!all.disabled) { btn('שורה הבאה ←', first).click(); all.click(); }
+  await wait(30);
+  note(!!first.querySelector('.algebra .sub li.before') && !!first.querySelector('.algebra .sub li.after'), 'לוח אוילר: שורת לפני ושורת אחרי בלוח הפירוק');
+  btn('סגור את הפירוק', first).click();
   btn('צעד ←').click(); btn('צעד ←').click();
   note(D().querySelector('.bl.cur .kind').textContent === 'התאמת מעריכים', 'לוח אוילר: תווית הצעד השלישי');
 }
@@ -185,9 +192,17 @@ async function walkBoard(hash) {
       if (mobile) scanFormulas(D(), hash + ' דרך חלופית', true);
     }
   }
-  btn('מצב מפורט').click(); await wait(150); scan(`${hash} מצב מפורט`);
+  btn('מצב מבחן').click(); await wait(100); scan(`${hash} מצב מבחן`);
+  note(!D().querySelector('.board .algebra'), `${hash}: במצב מבחן אין לוח פירוק`);
+  btn('אלגברה מפורטת').click(); await wait(150); scan(`${hash} אלגברה מפורטת`);
+  const alg = D().querySelector('.board .algebra:not([hidden])');
+  if (alg) {
+    const sub = alg.querySelector('.sub');
+    note(sub.querySelector('li.before') && sub.querySelectorAll('li:not(.before):not(.after)').length >= 1, `${hash}: חסרות שורות בלוח הפירוק`);
+  }
   const induction = /^#\/u01\/board\//.test(hash) && Number(hash.split('/').at(-1)) >= 11;
-  if (mobile) scanFormulas(D(), hash + ' מצב מפורט', induction || /^#\/u0[234]\//.test(hash));
+  if (mobile) scanFormulas(D(), hash + ' אלגברה מפורטת', induction || /^#\/u0[234]\//.test(hash));
+  btn('מצב למידה').click(); await wait(100);
   btn('⏮ מההתחלה').click(); await wait(200);
   btn('נסה לבד').click(); await wait(200); scan(`${hash} נסה לבד`);
   const i = Number(hash.split('/').at(-1)) - 1;

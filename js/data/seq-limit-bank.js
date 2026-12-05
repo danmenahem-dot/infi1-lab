@@ -8,7 +8,7 @@ export const logFact = n => {
 };
 export const step = (kind, tex, what, why, rule, goal, holds, expand, [q, right, wrong, fb], say) => ({
   kind, tex, what, why, rule, goal, holds, rel: '', noPre: true, say,
-  expand: expand.map(([tex, rule, warn]) => ({ tex, rule, warn })),
+  expand: expand.map(([tex, rule, warn, more]) => ({ tex, rule, warn, ...more })),
   choice: { q, opts: [{ t: wrong, fb }, { t: right, ok: true }] },
 });
 export const board = (id, level, title, start, identify, tool, domain, steps, takeaway, answer, sample, alternative) => ({

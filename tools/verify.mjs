@@ -16,6 +16,7 @@ import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } 
 import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
 import { DEF_BOARDS } from '../js/data/def-boards.js';
 import { DEF_ITEMS } from '../js/data/def-trainer.js';
+import { KINDS } from '../js/kinds.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
 import { EPS, BIG } from '../js/data/def-helpers.js';
 import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
@@ -65,6 +66,7 @@ async function checkExample(ex) {
   let prev = ex.start;
   for (const [i, st] of ex.steps.entries()) {
     const where = `${w} step ${i + 1}`;
+    KINDS[st.kind] ? good() : bad(`${where}: לסוג הצעד "${st.kind}" אין תווית ב־js/kinds.js`);
     kx('=' + st.tex, where);
     for (const t of [st.what, st.why, st.rule, st.goal]) texIn(t).forEach(x => kx(x, where + ' text'));
     if (st.holds) {   // שורת טענה: 300 אינדקסים החל מתחום התרגיל, או רשת של x
@@ -127,7 +129,7 @@ async function checkExample(ex) {
       kx(x.tex, where + ' expand');
       const c = chainOk(x.tex);
       if (c === true) good(); else if (c) bad(`${where} expand: ${c}`);
-      for (const t of [x.rule, x.warn]) texIn(t).forEach(y => kx(y, where + ' expand text'));
+      for (const t of [x.rule, x.warn, x.what, x.why, x.cond, x.gain]) texIn(t).forEach(y => kx(y, where + ' expand text'));
     }
   }
 }

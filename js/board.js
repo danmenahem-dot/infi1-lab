@@ -5,19 +5,10 @@ import { h, s, tex, richTask as rich, plain, feedback, store, logMistake } from 
 import { getStroke } from '../vendor/perfect-freehand/perfect-freehand.mjs';
 import { checkStep } from './checker.js';
 
-export const KINDS = {
-  conj: 'כפל בצמוד', cancel: 'ביטול וצמצום', divide: 'חילוק מונה ומכנה', expand: 'פתיחת סוגריים וזהויות',
-  limit: 'מעבר לגבול', factor: 'פירוק לגורמים', common: 'מכנה משותף', flip: 'כפל בהופכי', bound: 'חסימה',
-  mult: 'כפל שברים', solve: 'פעולה בשני האגפים', signflip: 'היפוך כיוון', abs: 'ערך מוחלט', sets: 'קבוצות וקטעים',
-  square: 'העלאה בריבוע', check: 'בדיקת פתרון', induct: 'אינדוקציה',
-  substitute: 'הצבה', index: 'עבודה עם אינדקסים', pair: 'זיווג מחוברים',
-  split: 'פיצול מונה', exponent: 'התאמת מעריכים', complete: 'השלמה לריבוע',
-  sign: 'בדיקת סימן', subseq: 'תתי־סדרות', difference: 'הפרש שכנים', ratio: 'מנת שכנים',
-  divideBoth: 'חלוקת שני האגפים', sumBounds: 'סכימת חסמים',
-  reciprocal: 'כתיבה באמצעות ההופכי', splitFraction: 'פיצול שבר', rootScale: 'הכנסת גורם לתוך השורש',
-  epsilon: 'דרישת הדיוק', estimate: 'הערכה מלמעלה', findN: 'גילוי N', chooseN: 'בחירת N', conclude: 'מסקנה לפי ההגדרה',
-  guess: 'השערה מהאיברים', fixed: 'נקודת שבת', monotone: 'מונוטוניות',
-};
+import { KINDS } from './kinds.js';
+export { KINDS };
+const LEVELS = [['exam', 'מצב מבחן'], ['learn', 'מצב למידה'], ['detail', 'אלגברה מפורטת']];
+
 
 const strokePath = pts => {
   if (pts.length < 2) return '';
@@ -33,7 +24,7 @@ export function liveBoard(ex) {
   const steps = ex.steps;
   window.addEventListener('hashchange', () => { playing = null; hush(); }, { once: true });
   const pre = ex.pre || '';
-  let shown = 0, playing = null, detail = false, tryMode = false, hintLvl = 0;
+  let shown = 0, playing = null, level = store.get('level', 'learn'), tryMode = false, hintLvl = 0;
   let speed = store.get('speed', 1), voice = store.get('voice', false);
   const board = h('div', { class: 'board', 'aria-live': 'polite' });
   const ink = s('svg', { class: 'ink', 'aria-hidden': 'true' });
@@ -53,28 +44,55 @@ export function liveBoard(ex) {
         ex.domain ? h('div', { class: 'q' }, h('b', {}, 'תנאים'), h('div', { html: rich(ex.domain) })) : null);
     }
     const st = steps[i - 1];
-    const sub = st.expand ? h('ol', { class: 'sub', hidden: !detail },
-      st.expand.map(x => h('li', {},
-        h('div', { class: 'eq', html: tex(x.tex, true) }),
-        x.rule ? h('div', { class: 'r', html: rich('<b>כלל:</b> ' + x.rule) }) : null,
-        x.warn ? h('div', { class: 'w', html: rich('⚠ ' + x.warn) }) : null))) : null;
-    const btn = sub ? h('button', {
-      type: 'button', class: 'btn small', 'aria-expanded': String(detail),
-      onclick() {
-        sub.hidden = !sub.hidden;
-        btn.setAttribute('aria-expanded', String(!sub.hidden));
-        btn.textContent = sub.hidden ? 'פרק את האלגברה' : 'סגור את הפירוק';
-        if (!sub.hidden) fit(sub);
-        redrawInk();
-      },
-    }, detail ? 'סגור את הפירוק' : 'פרק את האלגברה') : null;
-    return h('div', { class: 'expl' },
-      h('span', { class: `kind op-${st.kind}` }, KINDS[st.kind] || ''),
+    const kindChip = h('span', { class: `kind op-${st.kind}` }, KINDS[st.kind] || st.kind);
+    if (level === 'exam') return h('div', { class: 'expl brief' }, kindChip, h('div', { class: 'q' }, h('b', {}, 'מה עשינו'), h('div', { html: rich(st.what) })));
+    const alg = st.expand && st.expand.length ? algebra(i, st) : null;
+    return h('div', { class: 'expl' }, kindChip,
       h('div', { class: 'q' }, h('b', {}, 'מה עשינו'), h('div', { html: rich(st.what) })),
       st.why ? h('div', { class: 'q' }, h('b', {}, 'למה'), h('div', { html: rich(st.why) })) : null,
       st.rule ? h('div', { class: 'rule', html: rich('<b>הכלל:</b> ' + st.rule) }) : null,
       st.goal ? h('div', { class: 'q' }, h('b', {}, 'מה הרווחנו'), h('div', { html: rich(st.goal) })) : null,
-      btn ? h('div', { class: 'row' }, btn) : null, sub);
+      alg ? h('div', { class: 'row' }, alg.btn) : null, alg && alg.panel);
+  }
+
+  /* לוח ביניים של "פרק את האלגברה": השורה שלפני, כל שורות הביניים כמשוואות אמיתיות (אפשר להתקדם שורה אחת בכל פעם), והשורה שבלוח.
+     לכל שורת ביניים אפשר לצרף: what (מה עשינו), why (למה), rule (הכלל), cond (תנאים), gain (מה הרווחנו), warn (אזהרה). */
+  function algebra(i, st) {
+    const rows = st.expand, open0 = level === 'detail';
+    let k = open0 ? rows.length : 1;
+    const panel = h('div', { class: 'algebra', hidden: !open0 });
+    const list = h('ol', { class: 'sub' }), count = h('span', { class: 'note', role: 'status' });
+    const mk = (label, fn) => h('button', { type: 'button', class: 'btn small', onclick: fn }, label);
+    const prevB = mk('→ שורה קודמת', () => { k = Math.max(1, k - 1); draw(true); });
+    const nextB = mk('שורה הבאה ←', () => { k = Math.min(rows.length, k + 1); draw(true); });
+    const allB = mk('הצג את כל השורות', () => { k = rows.length; draw(true); });
+    const eqRow = x => h('div', { class: 'eq', html: tex(x, true) });
+    const lab = (name, text) => text ? h('div', { class: 'q' }, h('b', {}, name), h('div', { html: rich(text) })) : null;
+    function draw(live) {
+      list.replaceChildren(
+        h('li', { class: 'before' }, h('div', { class: 'tag' }, 'לפני'), eqRow(lineTex(i - 1))),
+        ...rows.slice(0, k).map((x, j) => h('li', { class: j === k - 1 && live ? 'new' : '' },
+          h('div', { class: 'tag' }, `שורה ${j + 1}`), eqRow(x.tex),
+          lab('מה עשינו', x.what), lab('למה', x.why), lab('הכלל', x.rule), lab('תנאים', x.cond), lab('מה הרווחנו', x.gain),
+          x.warn ? h('div', { class: 'w', html: rich('⚠ ' + x.warn) }) : null)),
+        k === rows.length ? h('li', { class: 'after' }, h('div', { class: 'tag' }, 'אחרי: השורה בלוח'), eqRow(lineTex(i))) : null);
+      count.textContent = `שורה ${k} מתוך ${rows.length}`;
+      prevB.disabled = k <= 1; nextB.disabled = allB.disabled = k >= rows.length;
+      if (live) { fit(panel); redrawInk(); }
+    }
+    panel.append(h('div', { class: 'row' }, prevB, nextB, allB, count), list);
+    draw(false);
+    const btn = h('button', {
+      type: 'button', class: 'btn small', 'aria-expanded': String(open0),
+      onclick() {
+        panel.hidden = !panel.hidden;
+        btn.setAttribute('aria-expanded', String(!panel.hidden));
+        btn.textContent = panel.hidden ? 'פרק את האלגברה' : 'סגור את הפירוק';
+        if (!panel.hidden) { fit(panel); }
+        redrawInk();
+      },
+    }, open0 ? 'סגור את הפירוק' : 'פרק את האלגברה');
+    return { btn, panel };
   }
 
   function rowFor(i) {
@@ -309,7 +327,7 @@ export function liveBoard(ex) {
     back: h('button', { type: 'button', class: 'btn', 'aria-label': 'צעד אחורה', onclick() { stop(); go(shown - 1); } }, '→ אחורה'),
     next: h('button', { type: 'button', class: 'btn primary', 'aria-label': 'צעד קדימה', onclick() { stop(); if (tryMode) return; go(shown + 1); } }, 'צעד ←'),
     play: h('button', { type: 'button', class: 'btn', onclick() { play(); } }, '▶ נגן'),
-    detail: h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', onclick() { detail = !detail; render(false); } }, 'מצב מפורט'),
+    levels: LEVELS.map(([id, label]) => h('button', { type: 'button', class: 'btn', 'data-level': id, 'aria-pressed': String(level === id), onclick() { level = id; store.set('level', id); render(false); } }, label)),
     tryb: h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', onclick() { tryMode = !tryMode; stop(); render(false); } }, 'נסה לבד'),
     voice: h('button', { type: 'button', class: 'btn', 'aria-pressed': String(voice), onclick() { voice = !voice; store.set('voice', voice); if (!voice) hush(); sync(); } }, 'קריינות'),
     hint: h('button', { type: 'button', class: 'btn', onclick: nextHint }, 'רמז'),
@@ -321,7 +339,7 @@ export function liveBoard(ex) {
     b.back.disabled = shown === 0; b.start.disabled = shown === 0;
     b.next.disabled = shown >= steps.length || tryMode;
     b.play.textContent = playing ? '⏸ עצור' : '▶ נגן';
-    b.detail.setAttribute('aria-pressed', String(detail));
+    b.levels.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.level === level)));
     b.tryb.setAttribute('aria-pressed', String(tryMode));
     b.voice.setAttribute('aria-pressed', String(voice));
     b.hint.disabled = hintLvl >= 5 || shown >= steps.length;
@@ -344,7 +362,7 @@ export function liveBoard(ex) {
   }, { once: true });
   const kinds = [...new Set(steps.map(x => x.kind))];
   const root = h('div', { class: 'live' },
-    h('div', { class: 'ctrl' }, b.start, b.back, b.next, b.play, b.tryb, b.hint, b.detail, b.voice, h('span', { class: 'speed' }, 'מהירות', spd, spdVal)),
+    h('div', { class: 'ctrl' }, b.start, b.back, b.next, b.play, b.tryb, b.hint, h('span', { class: 'seg', role: 'group', 'aria-label': 'רמת פירוט' }, b.levels), b.voice, h('span', { class: 'speed' }, 'מהירות', spd, spdVal)),
     h('div', { class: 'legend', 'aria-label': 'צבעי הפעולות' }, kinds.map(k => h('span', { class: `op-${k}` }, KINDS[k]))),
     board, hintBox, fb.el);
   render(false);
