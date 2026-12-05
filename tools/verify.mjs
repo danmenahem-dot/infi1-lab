@@ -19,6 +19,7 @@ import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { KINDS } from '../js/kinds.js';
 import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
+import { FN_IMAGE } from '../js/data/fn-image-boards.js';
 import { EPS, BIG } from '../js/data/def-helpers.js';
 import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
 
@@ -340,6 +341,7 @@ async function checkFnList(list, count, label) {
   }
 }
 await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
+await checkFnList(FN_IMAGE, 20, 'יחידה 05 תמונה');
 
 // בודק הצעדים: סיווג קלטים לדוגמה
 const s1 = conjugate.steps[2];
