@@ -78,7 +78,7 @@ function chainOk(t) {
 async function checkExample(ex) {
   const w = ex.title;
   kx((ex.pre || '') + ex.start, `${w} start`);
-  for (const t of [ex.task, ex.identify, ex.tool, ex.domain, ex.takeaway, ex.alternative]) texIn(t).forEach(x => kx(x, `${w} text`));
+  for (const t of [ex.task, ex.identify, ex.tool, ex.domain, ex.takeaway, ex.alternative, ex.formal]) texIn(t).forEach(x => kx(x, `${w} text`));
   checkDisplayedText(ex, ex.id);
   for (const frame of boardFrames(ex, 'learn').filter(frame => frame.type === 'main')) {
     const marks = inkPlan(frame);
@@ -95,6 +95,7 @@ async function checkExample(ex) {
       kx(st.trap.tex, where + ' trap');
       st.trap.why ? good() : bad(where + ': חסר הסבר לשורת המלכודת');
       texIn(st.trap.why).forEach(x => kx(x, where + ' trap explanation'));
+      if (st.trap.check) st.trap.check(st.trap.at) ? good() : bad(where + ': אין דוגמה שמראה שהשורה השגויה משנה את הערך');
     }
     for (const t of [st.what, st.why, st.rule, st.goal]) texIn(t).forEach(x => kx(x, where + ' text'));
     if (st.holds) {   // שורת טענה: 300 אינדקסים החל מתחום התרגיל, או רשת של x

@@ -82,6 +82,27 @@ W().addEventListener('error', e => note(false, `שגיאת JS: ${e.message}`));
 W().addEventListener('unhandledrejection', e => note(false, `שגיאת JS: ${e.reason}`));
 if (mobile) note(W().innerWidth === 375, 'רוחב בדיקת הטלפון חייב להיות 375');
 
+await go('#/u03/board/2');
+{
+  const next = btn('צעד ←');
+  btn('נסה לבד').click();
+  note(next.disabled && D().querySelector('.try')?.textContent.includes('מה הצעד הבא?'), 'לוח הייחוס עוצר לפני הנרמול');
+  btn('הראה את הצעד').click();
+  note(!!D().querySelector('.frame-trap.cur .math') && !!D().querySelector('.frame-trap.cur .warning-title'), 'לוח הייחוס מציג נוסחה שגויה ונימוק');
+  note(!!D().querySelector('[data-ink-type="strike"]'), 'לוח הייחוס מסמן את השורה השגויה בקו');
+  next.click();
+  note(!!D().querySelector('.frame-main.cur[data-step="1"]'), 'אחרי המלכודת מופיעה חלוקה נכונה של שתי הקומות');
+  btn('נסה לבד').click();
+  for (let i=0;i<20&&!next.disabled;i++) next.click();
+  await D().fonts.ready;
+  note(D().querySelectorAll('.frame-main').length===8 && !D().querySelector('.frame-detail'), 'מצב למידה מציג שמונה מהלכים מרכזיים');
+  note([...D().querySelectorAll('.frame-main')].every(row=>D().querySelector(`[data-ink-row="${row.dataset.i}"]`)), 'לכל מהלך בלוח הייחוס יש סימון');
+  btn('אלגברה מפורטת').click();
+  note(D().querySelectorAll('.frame-detail > .math .katex').length>=8, 'שורות הביניים נכתבות על הלוח במצב מפורט');
+  if (mobile) scanFormulas(D(), 'לוח הייחוס: כל שורות הביניים', true);
+  scan('u03/board/2 אחרי כל השלבים');
+}
+
 await go('#/u03/board/7');
 {
   btn('מצב למידה').click(); await wait(50);
