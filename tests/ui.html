@@ -195,7 +195,7 @@ await go('#/');
 {
   const cards = [...D().querySelector('.grid-units').querySelectorAll('.ucard')];
   for (const [i, card] of cards.entries()) {
-    const expected = i < 6 ? 'מוכן' : 'בבנייה';
+    const expected = i < 6 ? 'מוכן' : i === 6 ? 'חלקי' : 'בבנייה';
     note(card.querySelector('.pill').textContent === expected, 'סטטוס יחידה ' + (i + 1));
   }
   note(cards.length === 15 && cards[1].getAttribute('href') === '#/u02/summary', 'קישור ליחידה 02');
@@ -384,6 +384,28 @@ await go('#/u06/lab');
   scan('u06/lab');
 }
 await go('#/u06/algebra');scan('u06/algebra');
+
+for (const tab of ['summary','theory','labs']) {
+  await go('#/u07/'+tab);
+  scan('u07/'+tab);
+}
+{
+  const lab = key => D().querySelector(`[data-fn-lab="${key}"]`);
+  const change = (input, value, event = 'change') => { input.value = value; input.dispatchEvent(new Event(event)); };
+  const transforms = lab('transforms'), transformedPoint = transforms.querySelector('svg circle:last-child');
+  const originalX = transformedPoint.getAttribute('cx');
+  change(transforms.querySelector('input[type=range]'), 3, 'input');
+  note(+transforms.querySelector('svg circle:last-child').getAttribute('cx') > +originalX, 'טרנספורמציות: הגדלת ההזזה מעבירה את הנקודה ימינה');
+  const bounds = lab('moving-bounds'), boundStatus = bounds.querySelector('[role=status]');
+  note(boundStatus.textContent.includes('אין מקסימום'), 'חסם מיטבי אינו מתקבל בקצה פתוח');
+  change(bounds.querySelector('select'), 1);
+  note(boundStatus.textContent.includes('ומקסימום'), 'בקצה סגור החסם המיטבי מתקבל');
+  change(bounds.querySelector('input[type=range]'), 0.5, 'input');
+  note(boundStatus.textContent.includes('הקו נמוך מדי'), 'המעבדה מוצאת קלט שמפר את החסם');
+  const composition = lab('direction-composition');
+  change(composition.querySelectorAll('select')[1], 1);
+  note(composition.querySelector('[role=status]').textContent.includes('עולה ממש'), 'שתי פונקציות יורדות מחזירות את סדר הקלטים');
+}
 
 await go('#/u05/lab');
 {
