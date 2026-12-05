@@ -4,7 +4,7 @@
 import { h, s, tex, richTask as rich, plain, feedback, store, logMistake } from './ui.js';
 import { getStroke } from '../vendor/perfect-freehand/perfect-freehand.mjs';
 import { checkStep } from './checker.js';
-import { boardFrames, inkPlan } from './board-flow.js';
+import { boardFrames, inkPlan, inkRows } from './board-flow.js';
 
 import { KINDS } from './kinds.js';
 export { KINDS };
@@ -29,7 +29,7 @@ export function liveBoard(ex) {
   let frames = boardFrames(ex, level, expanded);
   let animating = false;
   let speed = store.get('speed', 1), voice = store.get('voice', false);
-  const board = h('div', { class: 'board', 'aria-live': 'polite' });
+  const board = h('div', { class: 'board', 'aria-live': 'polite', 'data-exercise': ex.id, 'data-pen': ex.pen ? 'manual' : 'none' });
   const ink = s('svg', { class: 'ink', 'aria-hidden': 'true' });
   const fb = feedback();
   const hintBox = h('ol', { class: 'hints' });
@@ -58,7 +58,7 @@ export function liveBoard(ex) {
     const { data, kind, step, type } = frame;
     const caption = (name, content) => content ? h('div', { class: 'q' }, h('b', {}, name), h('div', { html: rich(content) })) : null;
     if (type === 'trap') return h('div', { class: 'expl' },
-      h('b', { class: 'warning-title' }, 'למה אסור'), h('div', { html: rich(data.why) }));
+      h('b', { class: 'warning-title' }, 'שורה שגויה — למה אסור'), h('div', { html: rich(data.why) }));
     const kindChip = h('span', { class: `kind op-${kind}` }, type === 'detail' ? 'שורת ביניים' : KINDS[kind]);
     if (level === 'exam') return h('div', { class: 'expl brief' }, kindChip, caption('מה עשינו', data.what));
     const hasDetails = type === 'main' && level === 'learn' && data.expand?.some(row => !row.onBoard);
@@ -70,6 +70,11 @@ export function liveBoard(ex) {
       data.rule && data.rule !== action ? h('div', { class: 'rule', html: rich('<b>הכלל:</b> ' + data.rule) }) : null,
       caption('תנאים', data.cond), caption('מה הרווחנו', data.gain),
       data.warn ? h('div', { class: 'warning-title', html: rich(data.warn) }) : null,
+      inkPlan(frame).some(mark => mark.label) ? h('span', { class: 'sr-only' }, inkPlan(frame).map(mark => mark.label).filter(Boolean).join('. ')) : null,
+      ex.inkStandard && inkPlan(frame).length ? h('button', { type: 'button', class: 'btn small', onclick() {
+        focusedInk = frames.indexOf(frame);
+        redrawInk();
+      } }, 'הדגש שוב') : null,
       hasDetails ? h('button', { type: 'button', class: 'btn small', 'aria-pressed': String(open), onclick() {
         stop();
         if (open) expanded.delete(step); else expanded.add(step);
@@ -79,7 +84,10 @@ export function liveBoard(ex) {
 
   function rowFor(i) {
     const frame = frames[i];
-    return h('div', { class: `bl frame-${frame.type}`, 'data-i': i, 'data-step': frame.step },
+    const wide = frame.data?.wide || /\\begin\{aligned\}/.test(frame.tex);
+    const targetedTrap = frame.type === 'trap' && inkPlan(frame).length;
+    return h('div', { class: `bl frame-${frame.type}${wide ? ' math-wide' : ''}${targetedTrap ? ' targeted-trap' : ''}`, 'data-i': i, 'data-step': frame.step },
+      frame.type === 'trap' ? h('strong', { class: 'trap-heading' }, 'דוגמה שגויה') : null,
       h('div', { class: frame.type === 'detail' ? 'math eq' : 'math', html: tex(frame.tex, true) }), explFor(frame));
   }
 
@@ -90,16 +98,35 @@ export function liveBoard(ex) {
   }
   const visual = row => row?.querySelector('.math .katex-html') || row?.querySelector('.math');
   const marked = (row, key) => [...(visual(row)?.querySelectorAll('[data-k]') || [])].find(node => node.dataset.k === key);
+  const rowAt = i => board.querySelector(`.bl[data-i="${i}"]`);
+  const target = (i, where, key) => inkRows(frames, i, where).map(index => marked(rowAt(index), key)).find(Boolean);
+  let focusedInk = null;
 
   function markPoints(m, a, bEl) {
     // מעטפת KaTeX היא בגובה שורת טקסט. טבלת השבר כוללת גם את המונה והמכנה.
     const fraction = a.querySelector(':scope > .mord > .mfrac > .vlist-t');
     const r = rel(fraction || a);
+    if (fraction && a.children.length > 1) {
+      const whole = rel(a), right = Math.max(r.x + r.w, whole.x + whole.w);
+      r.x = Math.min(r.x, whole.x);
+      r.w = right - r.x;
+    }
     const pts = [];
     if (m.t === 'circle') {
       const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
       const rx = r.w / 2 + (m.pad ?? (fraction ? 3 : 7)), ry = r.h / 2 + (fraction ? 4 : 5);
       for (let t = 0; t <= 1.12; t += 0.02) { const a2 = -Math.PI * 0.6 + t * Math.PI * 2; const wob = 1 + 0.04 * Math.sin(t * 9); pts.push([cx + rx * wob * Math.cos(a2), cy + ry * wob * Math.sin(a2), 0.5]); }
+    } else if (m.t === 'frame') {
+      const x0 = r.x - 4, x1 = r.x + r.w + 4, y0 = r.y - 4, y1 = r.y + r.h + 3;
+      [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]].forEach(([x, y], i, corners) => {
+        if (!i) return;
+        const [bx, by] = corners[i - 1];
+        for (let t = 0; t <= 1; t += 0.1) pts.push([bx + t * (x - bx), by + t * (y - by), 0.5]);
+      });
+    } else if (m.t === 'brace' || m.t === 'label') {
+      const y = r.y + r.h + 2;
+      [[0, 0], [.08, 4], [.38, 4], [.5, 8], [.62, 4], [.92, 4], [1, 0]]
+        .forEach(([x, offset]) => pts.push([r.x + x * r.w, y + offset, 0.5]));
     } else if (m.t === 'strike') {
       for (let t = 0; t <= 1; t += 0.05) pts.push([r.x - 3 + t * (r.w + 6), r.y + r.h * 0.78 - t * r.h * 0.56 + Math.sin(t * 7) * 1.2, 0.6]);
     } else if (m.t === 'under' || m.t === 'color') {
@@ -107,8 +134,10 @@ export function liveBoard(ex) {
     } else if (m.t === 'arrow') {
       if (!bEl) return null;
       const q = rel(bEl);
-      const x0 = r.x + r.w / 2, y0 = r.y + r.h + 2, x1 = q.x + q.w / 2, y1 = q.y - 2;
-      const cx = (x0 + x1) / 2 + (x1 > x0 ? 30 : -30), cy = (y0 + y1) / 2;
+      const sameLine = a.closest('.bl') === bEl.closest('.bl') && Math.abs(r.y - q.y) < 20;
+      const x0 = r.x + r.w / 2, y0 = sameLine ? r.y - 4 : r.y + r.h + 3, x1 = q.x + q.w / 2, y1 = q.y - 4;
+      const cx = (x0 + x1) / 2 + (sameLine ? 0 : x1 > x0 ? 23 : -23);
+      const cy = sameLine ? Math.min(y0, y1) - (m.bend ?? 26) : (y0 + y1) / 2;
       for (let t = 0; t <= 1; t += 0.04) pts.push([(1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1, 0.5]);
       const [ax, ay] = pts[pts.length - 1], [bx, by] = pts[pts.length - 4];
       const ang = Math.atan2(ay - by, ax - bx);
@@ -118,24 +147,38 @@ export function liveBoard(ex) {
   }
   const opts = { size: 3.4, thinning: 0.45, smoothing: 0.6, streamline: 0.4, simulatePressure: true };
   function drawMarks(i, animate) {
-    const frame = frames[i], cur = board.querySelector(`.bl[data-i="${i}"]`);
+    const frame = frames[i], cur = rowAt(i);
     if (!frame || !cur) return;
     const marks = inkPlan(frame);
     if (!marks.length) return;
-    const previous = [...board.querySelectorAll('.bl')].slice(0, i).findLast(row => !row.classList.contains('frame-trap'));
-    const manualPrevious = board.querySelector(`.frame-main[data-step="${frame.step - 1}"],.frame-start[data-step="${frame.step - 1}"]`);
     for (const m of marks) {
-      const isPrev = m.on === 'prev';
-      const row = isPrev ? previous : cur;
-      const a = marked(row, m.k) || (isPrev && marked(manualPrevious, m.k));
+      const a = target(i, m.on, m.k);
       if (!a) continue;
-      const destination = m.to && marked(m.toRow === 'cur' ? cur : row, m.to);
-      const color = `var(--op-${m.c || frame.kind}, var(--acc))`;
+      const destination = m.to && target(i, m.toRow ?? m.on, m.to);
+      const color = m.tone ? `var(--pen-${m.tone})` : `var(--op-${m.c || frame.kind}, var(--acc))`;
+      const active = focusedInk ?? shown;
+      const opacity = ex.inkStandard && i !== active ? (active - i <= 1 && active > i ? '.55' : '.32') : '.85';
       const pts = markPoints(m, a, destination);
       if (!pts?.length) continue;
-      if (m.t === 'color') { a.style.setProperty('--mark', color); a.classList.add('colored-term'); }
-      const path = s('path', { fill: color, opacity: '0.85', 'data-ink-row': i, 'data-ink-type': m.t, 'data-ink-anchor': m.k });
+      if (m.t === 'color' || m.track) {
+        a.style.setProperty('--mark', color);
+        a.classList.add('colored-term');
+      }
+      const path = s('path', { fill: color, opacity, 'data-ink-row': i, 'data-ink-type': m.t, 'data-ink-anchor': m.k,
+        'data-ink-track': m.track ?? '', 'data-ink-to': m.to ?? '' });
       ink.append(path);
+      if (m.labelTex) {
+        const rect = rel(a);
+        const label = h('span', { class: 'ink-math-label', 'aria-hidden': 'true', html: tex(m.labelTex, false) });
+        Object.assign(label.style, { color, opacity, left: `${rect.x + rect.w / 2}px`, top: `${rect.y + rect.h + 11}px` });
+        board.append(label);
+      } else if (m.label) {
+        const rect = rel(a);
+        const label = s('text', { x: rect.x + rect.w / 2, y: rect.y + rect.h + 20, fill: color, opacity,
+          'text-anchor': 'middle', class: 'ink-label' });
+        label.textContent = m.label;
+        ink.append(label);
+      }
       if (!animate) { path.setAttribute('d', strokePath(getStroke(pts, opts))); continue; }
       const dur = (m.t === 'strike' ? 260 : 450) / speed, t0 = performance.now();
       const tick = now => {
@@ -148,6 +191,7 @@ export function liveBoard(ex) {
   }
   function redrawInk() {
     ink.replaceChildren();
+    board.querySelectorAll('.ink-math-label').forEach(el => el.remove());
     board.querySelectorAll('.colored-term').forEach(el => el.classList.remove('colored-term'));
     for (let i = 0; i <= shown; i++) drawMarks(i, false);
   }
@@ -191,7 +235,8 @@ export function liveBoard(ex) {
 
   function render(animate) {
     animating = false;
-    board.querySelectorAll('.bl,.ghost,.try').forEach(e => e.remove());
+    focusedInk = null;
+    board.querySelectorAll('.bl,.ghost,.try,.ink-math-label').forEach(e => e.remove());
     ink.replaceChildren();
     for (let i = 0; i <= shown; i++) {
       const row = rowFor(i);
@@ -199,13 +244,19 @@ export function liveBoard(ex) {
       board.append(row);
     }
     if (complete() && ex.takeaway) board.append(h('div', { class: 'try', html: rich('<b>מה לוקחים לתרגילים אחרים?</b> ' + ex.takeaway) }));
-    if (complete() && ex.formal) board.append(h('details', { class: 'try alternative', ontoggle(e) {
+    if (complete() && ex.formal) board.append(h('details', { class: 'try alternative', 'data-solution': 'formal', ...(level === 'exam' ? { open: '' } : {}), ontoggle(e) {
       if (e.currentTarget.open) fit(e.currentTarget);
     } }, h('summary', {}, 'ההוכחה בנוסח להגשה'), h('div', { html: rich(ex.formal) })));
-    if (complete() && ex.alternative) board.append(h('details', { class: 'try alternative', ontoggle(e) {
+    if (complete() && ex.alternative) board.append(h('details', { class: 'try alternative', 'data-solution': 'alternative', ontoggle(e) {
       if (e.currentTarget.open) fit(e.currentTarget);
     } }, h('summary', {}, 'דרך חלופית'), h('div', { html: rich(ex.alternative) })));
     if (awaitingAnswer()) board.append(tryBox(nextStep()));
+    for (let i = 0; i <= shown; i++) for (const mark of inkPlan(frames[i])) {
+      if (mark.t === 'arrow' && (mark.toRow ?? mark.on) !== 'prev' && mark.on !== 'prev')
+        rowAt(i)?.querySelector('.math').classList.add('room-above');
+      if (mark.label || mark.labelTex)
+        target(i, mark.on, mark.k)?.closest('.math')?.classList.add('room-below');
+    }
     fit();
     if (animate && shown > 0) {
       for (let i = 0; i < shown; i++) drawMarks(i, false);
@@ -228,7 +279,10 @@ export function liveBoard(ex) {
       return available / formula.getBoundingClientRect().width;
     });
     formulas.forEach((formula, i) => {
-      if (scales[i] < 1) formula.style.fontSize = `${(scales[i] * 0.98).toFixed(4)}em`;
+      if (scales[i] < 1) {
+        const floor = formula.closest('.math-wide') ? 0.85 : 0;
+        formula.style.fontSize = `${Math.max(floor, scales[i] * 0.98).toFixed(4)}em`;
+      }
     });
   }
 

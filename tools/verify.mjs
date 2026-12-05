@@ -18,6 +18,7 @@ import { DEF_BOARDS } from '../js/data/def-boards.js';
 import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { KINDS } from '../js/kinds.js';
 import { boardFrames, inkPlan } from '../js/board-flow.js';
+import { auditBoard, INK_BANKS } from './ink-audit.mjs';
 import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
 import { FN_IMAGE } from '../js/data/fn-image-boards.js';
@@ -82,12 +83,8 @@ async function checkExample(ex) {
   kx((ex.pre || '') + ex.start, `${w} start`);
   for (const t of [ex.task, ex.identify, ex.tool, ex.domain, ex.takeaway, ex.alternative, ex.formal]) texIn(t).forEach(x => kx(x, `${w} text`));
   checkDisplayedText(ex, ex.id);
-  for (const frame of boardFrames(ex, 'detail')) {
-    const marks = inkPlan(frame);
-    const approved = ['u01-e1', 'u01-e2', 'u01-e9', 'lead-4n3', 'lead-n4'].includes(ex.id);
-    (!marks.length || approved && marks.every(m => ['circle','strike','under','arrow','color'].includes(m.t) && m.k))
-      ? good() : bad(ex.id + ' צעד ' + frame.step + ': סימון עט שאינו תואם למוסכמה');
-  }
+  const audit = auditBoard(ex);
+  if (audit.errors.length) audit.errors.forEach(issue => bad(`${ex.id}: ${issue}`)); else good();
   let prev = ex.start;
   for (const [i, st] of ex.steps.entries()) {
     const where = `${w} step ${i + 1}`;
@@ -172,9 +169,15 @@ for (const b of BOARDS) await checkExample(b);
   const frames = boardFrames(reference, 'learn');
   const ink = frames.flatMap(frame => inkPlan(frame).map(mark => `${frame.step}:${mark.t}:${mark.k}`));
   const normalized = String.raw`\frac{\frac{3n^2+1}{n^4}}{\frac{n^4+2n}{n^4}}`;
-  ink.join(',') === '0:circle:dominant,4:strike:leading-ratio,7:circle:vanish-a,7:circle:vanish-b,8:circle:vanish-c' &&
+  ink.join(',') === '0:circle:dominant,4:strike:leading-ratio,5:under:factor-top,5:under:factor-bottom,7:circle:vanish-a,7:circle:vanish-b,8:circle:vanish-c' &&
     reference.steps[0].tex === normalized && frames.every(frame => inkPlan(frame).length <= 2)
     ? good() : bad('לוח הייחוס: חסרה שורת החלוקה המלאה או שסימוני העט חורגים מן הסימונים הידניים שנבחרו');
+}
+{
+  const ids = Object.values(INK_BANKS).flat().filter(board => board.inkStandard === 1).map(board => board.id);
+  const expected = ['u01-e9','u02-e5','lead-4n3','lead-n4','conj-10n','ratio-n2-fact','euler-10','cube-root-diff',
+    'u04-e6','u05-d14','u05-i6','u06-i3','u06-i8'];
+  expected.every(id => ids.includes(id)) ? good() : bad('חסרים לוחות ייחוס בבנקים');
 }
 const limitIds = ['lead-4n3','lead-n4','conj-10n','dominant-alt','bounded-trig','ratio-n2-fact','euler-10','sand-sum','binomial-root','ratio-growth',
   'conj-two-roots','exp-hierarchy','root-of-sum','nested-root','cube-root-diff','euler-hard','factorial-ratio','telescoping'];
@@ -228,7 +231,7 @@ for (const mode of ['learn','detail']) {
   const frames = boardFrames(SEQUENCE_BOARDS[4],mode);
   const indices = ['a_1=', 'a_2=', 'a_3=', 'a_1<a_2'].map(tex => frames.findIndex(frame => frame.type==='main' && frame.tex.startsWith(tex)));
   indices.every((index,i)=>index>=0&&(i===0||indices[i-1]<index)) &&
-    frames.every(frame=>!inkPlan(frame).length) &&
+    frames.flatMap(frame=>inkPlan(frame).map(mark=>mark.k)).join() === 'odd-first,even-first,odd-next,minimum,maximum' &&
     (mode!=='detail'||frames.some(frame=>frame.type==='detail'&&frame.step===3&&frame.tex.includes('(-1)^3')&&frame.data.what))
     ? good() : bad('יחידה 02 לוח 5: סדר איברים, פירוק האיבר השלישי או סימון לא מוזמן');
 }

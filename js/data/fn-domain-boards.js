@@ -47,6 +47,7 @@ export const sq = (m, type) => {
 const UNION = ['איחוד או חיתוך כאן?', 'איחוד: שני ענפים נפרדים של אותו תנאי', 'חיתוך של שני הענפים', r`החיתוך של \((-\infty,-a]\) ו־ \([a,\infty)\) ריק. שני הענפים הם שתי אפשרויות שונות ל־ \(x\) ולכן מאחדים אותם.`];
 const BR = (q, right, wrong, fb) => ({ choice: [q, right, wrong, fb] });
 
+import { domainReference } from './reference-proofs.js';
 export const FN_DOMAIN = [];
 const add = (n, level, title, fx, f, identify, tool, steps, takeaway) =>
   FN_DOMAIN.push(fnBoard('u05-d' + n, level, title, r`מצאו את תחום ההגדרה של \(f(x)=${fx}\).`, `f(x)=${fx}`, identify, tool, steps, takeaway));
@@ -183,3 +184,5 @@ const add = (n, level, title, fx, f, identify, tool, steps, takeaway) =>
       meet(r`(-\infty,-3]\cup[3,6)`, f, x => (x <= -3 || x >= 3) && x < 6, { why: r`החלק הראשון נותן \((-\infty,-3]\cup[3,\infty)\) והשני \((-\infty,6)\). הענף השמאלי כולו קטן מ־ \(6\), ולכן נשאר. הענף הימני נחתך ב־ \(6\), והקצה \(6\) נפסל.`,
         choice: ['מה קורה לענף השמאלי בחיתוך?', 'נשאר כמו שהוא', 'נעלם', r`כל המספרים שקטנים מ־ \(-3\) קטנים גם מ־ \(6\), ולכן התנאי \(x<6\) לא נוגע בו.`] })],
     'שני חלקים: חיתוך, ובדיקה לכל ענף.'); }
+const domainIndex = FN_DOMAIN.findIndex(board => board.id === 'u05-d14');
+FN_DOMAIN[domainIndex] = domainReference(FN_DOMAIN[domainIndex]);

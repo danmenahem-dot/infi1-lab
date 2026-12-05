@@ -3,6 +3,7 @@
    בעזרת truth/holds (טבלת ערכים על רשת של x, או n=1..300).
    truth = האם השורה נכונה בנקודה x. finish() מחבר כל שורה לקודמת: שקילות (ברירת מחדל) או גרירה (irrev). */
 import { INDUCTION_BOARDS } from './induction-boards.js';
+import { inductionReference, signFlipReference } from './reference-proofs.js';
 
 const r = String.raw;
 
@@ -429,4 +430,4 @@ const e10 = {
   takeaway: r`באי־שוויון באינדוקציה: מתחילים באגף שמאל של \(P(k+1)\), משתמשים בהנחה בכיוון הנכון (כפל בגורם חיובי), ומסיימים בהשוואה פשוטה שמסבירים בעזרת תנאי כמו \(k\ge1\).`,
 };
 
-export const FOUNDATIONS = [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, ...INDUCTION_BOARDS];
+export const FOUNDATIONS = [e1, e2, signFlipReference(e3), e4, e5, e6, e7, e8, inductionReference(e9), e10, ...INDUCTION_BOARDS];

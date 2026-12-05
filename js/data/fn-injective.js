@@ -1,6 +1,7 @@
 import { fnBoard, step } from './fn-helpers.js';
 import { signed, lin, fr } from './fn-image-boards.js';
 import { eq } from './sequence-helpers.js';
+import { injectiveDifferenceReference, injectiveSquaresReference } from './reference-proofs.js';
 
 const r=String.raw;
 const pairCheck = predicate => x => [x, x+0.25, x-2, -x].every(y=>predicate(x,y));
@@ -288,3 +289,7 @@ collision(4,r`x^3-9x`,x=>x**3-9*x,0,3,'שואלים לאילו קלטים המכ
 increasingCube(5,5,-2);
 collision(3,r`x^4+2`,x=>x**4+2,-1,1,'חזקה רביעית היא זוגית, ולכן קלטים נגדיים נותנים אותו ערך גם לאחר שמוסיפים שתיים.');
 evenPower(4,4,2,1);
+const differenceIndex = FN_INJECTIVE.findIndex(board => board.id === 'u06-i3');
+const squaresIndex = FN_INJECTIVE.findIndex(board => board.id === 'u06-i8');
+FN_INJECTIVE[differenceIndex] = injectiveDifferenceReference(FN_INJECTIVE[differenceIndex]);
+FN_INJECTIVE[squaresIndex] = injectiveSquaresReference(FN_INJECTIVE[squaresIndex]);

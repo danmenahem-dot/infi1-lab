@@ -3,10 +3,12 @@
 const r = String.raw;
 import { ADDITIONAL_LIMITS } from './seq-limit-bank.js';
 import { HARD_LIMITS } from './seq-limit-hard.js';
+import { withLimitInk } from './limit-ink.js';
+import { cubeConjugateReference, eulerReference, factorialReference, polynomialReference, powerReference, squareConjugateReference } from './reference-sequences.js';
 const A = 'n^2+8n+3';
 const R = `\\sqrt{${A}}`;
 
-export const conjugate = {
+const recordedConjugate = {
   id: 'conj-8n3',
   title: 'גבול עם הפרש שורש: כפל בצמוד',
   task: String.raw`חשבו את הגבול \(\displaystyle\lim_{n\to\infty}\left(\sqrt{n^2+8n+3}-n\right)\).`,
@@ -126,7 +128,7 @@ export const conjugate = {
   ],
   takeaway: 'כשיש הפרש שורשים, או הפרש בין שורש לביטוי אחר, בדקו אם הצמוד יכול להעלים את ההפרש וליצור גורמים שאפשר לחלק בחזקה המובילה. בסוף בודקים שגבול המכנה אינו 0.',
 };
-conjugate.level = 2;
+export const conjugate = withLimitInk({ ...recordedConjugate, level: 2 });
 
 /* רמה 1: מנה של פולינומים מאותה מעלה. תוכן מקורי. */
 export const leading = {
@@ -277,5 +279,10 @@ export const sandwichSum = {
   takeaway: 'כשמספר המחוברים תלוי במשתנה \\(n\\), אי אפשר לחשב גבול של כל מחובר ולסכום. חוסמים כל מחובר בביטוי שאינו תלוי במשתנה \\(k\\), סוכמים, ומשתמשים בסנדוויץ\'.',
 };
 
-export const LIMIT_BANK = [leading, ...ADDITIONAL_LIMITS.slice(0, 6), sandwichSum, ...ADDITIONAL_LIMITS.slice(6), ...HARD_LIMITS];
+const references = {
+  'lead-4n3': polynomialReference, 'lead-n4': powerReference, 'conj-10n': squareConjugateReference,
+  'ratio-n2-fact': factorialReference, 'euler-10': eulerReference, 'cube-root-diff': cubeConjugateReference,
+};
+export const LIMIT_BANK = [leading, ...ADDITIONAL_LIMITS.slice(0, 6), sandwichSum, ...ADDITIONAL_LIMITS.slice(6), ...HARD_LIMITS]
+  .map(board => Object.hasOwn(references, board.id) ? references[board.id](board) : withLimitInk(board));
 export const BOARDS = [...LIMIT_BANK, conjugate];

@@ -16,7 +16,16 @@ export function boardFrames(ex, level, expanded = new Set()) {
     }
     add('main', 'step-' + step, st, (st.rel ?? '=') + (st.noPre ? '' : pre) + st.tex);
   }
-  return frames;
+  return frames.map(frame => ({ ...frame, marks: frame.marks?.filter(mark => !mark.levels || mark.levels.includes(level)) }));
 }
 
 export const inkPlan = frame => frame.marks || [];
+
+export function inkRows(frames, i, where) {
+  if (where !== 'prev') return [i];
+  const detail = frames.slice(0, i).map((frame, index) => frame.step === frames[i].step && frame.type === 'detail' ? index : -1).filter(index => index >= 0).reverse();
+  const previous = frames.findLastIndex((frame, index) => index < i && frame.type !== 'trap');
+  const main = frames.findLastIndex((frame, index) => index < i && frame.step === frames[i].step - 1 &&
+    (frame.type === 'main' || frame.type === 'start'));
+  return [...new Set([previous, ...detail, main])].filter(index => index >= 0);
+}

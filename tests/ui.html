@@ -100,11 +100,11 @@ await go('#/u03/board/2');
   for (let i=0;i<20&&!next.disabled;i++) next.click();
   await D().fonts.ready;
   note(D().querySelectorAll('.frame-main').length===9 && !D().querySelector('.frame-detail'), 'מצב למידה מציג תשעה מהלכים, כולל צמצום נפרד לאחת');
-  note(inkSignature() === 'circle:dominant,strike:leading-ratio,circle:vanish-a,circle:vanish-b,circle:vanish-c', 'בלוח הייחוס מופיעים רק חמשת הסימונים הידניים שנבחרו');
+  note(inkSignature() === 'circle:dominant,strike:leading-ratio,under:factor-top,under:factor-bottom,circle:vanish-a,circle:vanish-b,circle:vanish-c', 'בלוח הייחוס מופיעים בדיוק הסימונים הידניים שנבחרו');
   note(D().querySelector('.frame-main[data-step="3"] [data-k="leading-ratio"]') &&
     D().querySelector('.frame-main[data-step="4"] annotation').textContent.includes(String.raw`}{1+\frac{2n}{n^4}}`), 'שורת הפיצול מראה את המנה לפני צמצומה לאחת');
   note([...D().querySelectorAll('.board .bl')].every(row => ink().filter(path => path.dataset.inkRow === row.dataset.i).length <= 2), 'לוח הייחוס: עד שני סימוני עט לצעד');
-  note(ink().every(path => {
+  note(ink().filter(path => path.dataset.inkType !== 'under').every(path => {
     const term = D().querySelector(`.board .math .katex-html [data-k="${path.dataset.inkAnchor}"]`);
     const target = (term.querySelector(':scope > .mord > .mfrac > .vlist-t') || term).getBoundingClientRect();
     const mark = path.getBoundingClientRect();
@@ -137,7 +137,9 @@ await go('#/u03/board/7');
   btn('סגור את הפירוק', first()).click();
   note(!D().querySelector('.frame-detail'), 'לוח אוילר: סגירת הפירוק');
   btn('צעד ←').click(); btn('צעד ←').click(); btn('צעד ←').click();
-  note(D().querySelector('.bl.cur .kind').textContent === 'התאמת מעריכים', 'לוח אוילר: תווית הצעד השלישי');
+  note(!!D().querySelector('.frame-trap.cur .warning-title'), 'לוח אוילר: מוצגת מלכודת על החלפת המעריך בלי פיצוי');
+  btn('צעד ←').click();
+  note(D().querySelector('.bl.cur .kind')?.textContent === 'התאמת מעריכים', 'לוח אוילר: תווית צעד התאמת המעריכים');
 }
 
 await go('#/u02/board/5');
@@ -147,14 +149,43 @@ await go('#/u02/board/5');
   const math=()=>[...D().querySelectorAll('.frame-main .math annotation')].map(x=>x.textContent.trim());
   const indices=['a_1=','a_2=','a_3=','a_1<a_2'].map(tex=>math().findIndex(line=>line.startsWith(tex)));
   note(indices.every((index,i)=>index>=0&&(i===0||indices[i-1]<index)), 'יחידה 02 לוח 5: חישובי שלושת האיברים מופיעים לפני ההשוואה');
-  note(!D().querySelector('.board .ink path,.board .ghost'), 'יחידה 02 לוח 5: אין סימונים או תנועות אוטומטיות');
+  const anchors = () => [...D().querySelectorAll('.board .ink path')].map(path => path.dataset.inkAnchor).join();
+  note(anchors() === 'odd-first,even-first,odd-next,minimum,maximum', 'יחידה 02 לוח 5: הסימונים מוגבלים לחמשת הביטויים שנבחרו');
   btn('אלגברה מפורטת').click();
   const detail=[...D().querySelectorAll('.frame-detail[data-step="3"]')];
   note(detail.length>=2 && detail.some(row=>row.querySelector('annotation').textContent.includes('(-1)^3')), 'יחידה 02 לוח 5: חישוב האיבר השלישי מופיע בשורה נפרדת');
   note([...D().querySelectorAll('.frame-detail')].every(row=>row.querySelector('.expl .q')?.textContent.includes('מה עשינו')), 'יחידה 02 לוח 5: לכל שורת ביניים תיאור הפעולה');
-  note(!D().querySelector('.board .ink path'), 'יחידה 02 לוח 5: גם במצב מפורט אין סימון אוטומטי');
+  note(anchors() === 'odd-first,even-first,odd-next,minimum,maximum', 'יחידה 02 לוח 5: אותם עוגנים במצב מפורט');
   if(mobile)scanFormulas(D(),'יחידה 02 לוח 5',true);
   scan('u02/board/5 אחרי התיקון');
+  const labels = [...D().querySelectorAll('.ink-math-label .katex annotation')].map(node=>node.textContent);
+  note(D().querySelectorAll('.ink [data-ink-type="brace"]').length === 2 && labels.join() === 'a_1,a_2',
+    'בחסם המתחלף מופיעים שני סוגריים מסולסלים ותוויות מתמטיות');
+}
+
+await go('#/u05/image/6');
+{
+  const next = btn('צעד ←');
+  for (let i=0;i<24&&!next.disabled;i++) next.click();
+  const arrows = [...D().querySelectorAll('.ink [data-ink-type="arrow"]')];
+  note(arrows.map(path=>path.dataset.inkTo).join() === 'dist-x,dist-two', 'חצי הפילוג מגיעים לשני המחוברים');
+  const matches = [...D().querySelectorAll('.ink [data-ink-track="distribution"]')];
+  note(matches.length === 5 && new Set(matches.map(path=>path.getAttribute('fill'))).size === 1,
+    'ביטויי הפילוג והאיבר שעבר אגף שומרים על אותו צבע');
+  btn('מצב מבחן').click();
+  note(!!D().querySelector('.board details[data-solution="formal"][open]'), 'מצב מבחן מציג נוסח מלא פתוח');
+  btn('מצב למידה').click();
+}
+
+await go('#/u01/board/3');
+{
+  const next = btn('צעד ←');
+  next.click(); next.click();
+  note(!!D().querySelector('.frame-trap.cur .trap-heading') && !!D().querySelector('.ink [data-ink-anchor="wrong-direction"]'),
+    'מלכודת אי־שוויון מסומנת כדוגמה שגויה, והקו נמצא על הסימן המדויק');
+  next.click(); next.click();
+  note(D().querySelectorAll('.ink [data-ink-track="inequality-direction"]').length === 3 &&
+    D().querySelector('.ink-math-label annotation')?.textContent === '-3<0', 'כיוון אי־השוויון והמחלק השלילי מסומנים לאורך המעבר');
 }
 
 // מסכים סטטיים
@@ -237,7 +268,7 @@ async function walkBoard(hash) {
   for (let k = 0; k < 20 && !next.disabled; k++) { next.click(); await wait(250); scan(`${hash} צעד ${k + 1}`); }
   const isEuler = /^#\/u03\/board\/(7|10)$/.test(hash);
   if (isEuler) {
-    const alternative = D().querySelector('.board details.alternative');
+    const alternative = D().querySelector('.board details[data-solution="alternative"]');
     note(alternative?.querySelector('summary')?.textContent === 'דרך חלופית', `${hash}: חסרה דרך חלופית לאוילר`);
     if (alternative) {
       alternative.querySelector('summary').click();
@@ -250,8 +281,8 @@ async function walkBoard(hash) {
   const primary = [...D().querySelectorAll('.board .frame-main')];
   const labels = primary.map(row => row.querySelector('.kind').textContent.trim());
   note(labels.length > 0 && labels.every(Boolean), `${hash}: לצעד חסרה תווית פעולה`);
-  const approvedPen = /^#\/(?:u01\/board\/(?:1|2|9)|u03\/board\/[12])$/.test(hash);
-  if (!approvedPen) note(!D().querySelector('.board .ink path'), `${hash}: הופיע סימון עט שלא הוגדר בלוח מאושר`);
+  const board = D().querySelector('.board');
+  if (board?.dataset.pen === 'none') note(!board.querySelector('.ink path'), `${hash}: הופיע סימון עט ללא נתוני עט`);
   btn('מצב מבחן').click(); await wait(100); scan(`${hash} מצב מבחן`);
   note(!D().querySelector('.board .frame-detail,.board .frame-trap'), `${hash}: במצב מבחן אין שורות ביניים או מלכודת`);
   btn('אלגברה מפורטת').click(); await wait(150); scan(`${hash} אלגברה מפורטת`);
