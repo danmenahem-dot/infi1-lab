@@ -346,7 +346,7 @@ async function checkFnList(list, count, label) {
 }
 await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
 await checkFnList(FN_IMAGE, 20, 'יחידה 05 תמונה');
-await checkFnList(FN_INJECTIVE, 15, 'יחידה 06 חד־חד־ערכיות');
+await checkFnList(FN_INJECTIVE, 20, 'יחידה 06 חד־חד־ערכיות');
 for (const it of [...DOMAIN_TOOLS, ...MAPPING_TOOLS]) {
   kx(it.tex, it.lead);
   texIn(it.explain).forEach(t => kx(t, it.lead));
