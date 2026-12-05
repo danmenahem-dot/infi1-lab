@@ -1,5 +1,6 @@
 import { fnBoard, step } from './fn-helpers.js';
 import { eq } from './sequence-helpers.js';
+import { withMappingInk } from './mapping-ink.js';
 
 const r=String.raw;
 const line=(kind,tex,what,why,rule,holds,expand,question)=>{
@@ -116,4 +117,4 @@ export const FN_EXTENSIONS = [
         [[r`D\ne -D`,'התנאי המשותף לשתי התכונות נכשל.']],
         ['מה פוסל את התכונות?', 'תחום לא סימטרי', 'התוצאה של הריבוע']),
     ],'אותה נוסחה על תחום אחר יכולה לאבד תכונה שקיימת לפונקציה המקורית.'),
-];
+].map(withMappingInk);

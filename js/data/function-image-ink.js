@@ -55,7 +55,7 @@ function reciprocalQuadratic({ mark, step }, upper, radicand, numerator, offset,
 }
 
 function linearFraction({ step, mark, annotate }, values) {
-  const { den, num, linear, offset, other, right, coefficient, solution } = values;
+  const { num, linear, offset, other, right, coefficient, solution } = values;
   const same = trace('image-distribution');
   step(2).tex = r`\k{outer-y}{y}\left(\k{linear-piece}{${linear}}\k{constant-piece}{${offset}}\right)=${num}`;
   step(2).marks = ['linear-piece','constant-piece'].map(to=>({ t:'arrow', k:'outer-y', to, ...same }));
@@ -90,14 +90,14 @@ const images = {
   3: edit => parabola(edit,r`\le 3`,r`y\le 3`,r`(-\infty,3]`),
   4: edit => reciprocalQuadratic(edit,r`\le1`,r`\frac{1}{y}-1`,1,1,r`\left(0,1\right]`),
   5: edit => reciprocalQuadratic(edit,r`\le\frac{1}{2}`,r`\frac{2}{y}-4`,2,4,r`\left(0,\frac{1}{2}\right]`),
-  7: edit => linearFraction(edit,{ den:'x-4',num:'3x+2',linear:'x',offset:'-4',other:'3x',right:'4y+2',coefficient:'y-3',solution:r`\frac{4y+2}{y-3}` }),
+  7: edit => linearFraction(edit,{ num:'3x+2',linear:'x',offset:'-4',other:'3x',right:'4y+2',coefficient:'y-3',solution:r`\frac{4y+2}{y-3}` }),
   8: edit => restrictedSquare(edit,'y+4','[-3,5]'),
   9: edit => restrictedSquare(edit,'y+4','[-4,5]'),
   10: edit => parabola(edit,r`\ge-7`,r`y\ge-7`,r`[-7,\infty)`),
   11: edit => parabola(edit,r`\le 8`,r`y\le 8`,r`(-\infty,8]`),
   12: edit => reciprocalQuadratic(edit,r`\le\frac{1}{2}`,r`\frac{3}{y}-6`,3,6,r`\left(0,\frac{1}{2}\right]`),
   13: edit => reciprocalQuadratic(edit,r`\le2`,r`\frac{4}{y}-2`,4,2,r`\left(0,2\right]`),
-  14: edit => linearFraction(edit,{ den:'2x+3',num:'5x-1',linear:'2x',offset:'+3',other:'5x',right:'-3y-1',coefficient:'2y-5',solution:r`\frac{-3y-1}{2y-5}` }),
+  14: edit => linearFraction(edit,{ num:'5x-1',linear:'2x',offset:'+3',other:'5x',right:'-3y-1',coefficient:'2y-5',solution:r`\frac{-3y-1}{2y-5}` }),
   15: ({ step, mark }) => {
     const coefficient = trace('condition-for-division','condition');
     mark(2,r`\left(y-2\right)`,'left-coefficient','color',coefficient);
