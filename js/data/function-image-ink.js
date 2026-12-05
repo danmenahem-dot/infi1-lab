@@ -108,7 +108,19 @@ const images = {
     step(5).marks = ['numerator-factor','denominator-factor'].map(k=>({ t:'strike',k,tone:'operation',group:'cancel-factor' }));
     mark(6,r`\{2\}`,'constant-image','under',result);
   },
-  16: ({ mark }) => {
+  16: ({ step, mark, anchor }) => {
+    // בדיקת הקלט שמצאנו, שורה אחר שורה: מחיקה של 9 ושל 9− בקו בולט, ומסגרת סביב התשובה
+    const line = (tex, what, rule) => ({ tex, what, rule, onBoard: true });
+    const substituted = line(r`f\left(\sqrt{9-y^2}\right)=\sqrt{9-\left(\sqrt{9-y^2}\right)^2}`, 'הצבנו את הקלט שמצאנו במקום כל x בנוסחה.', 'מחליפים כל x, כולל זה שבריבוע.');
+    const squared = line(r`=\sqrt{9-\left(9-y^2\right)}`, 'ריבוע של שורש מחזיר את מה שבתוכו.', r`\(\left(\sqrt a\right)^2=a\) כאשר \(a\ge0\). כאן \(9-y^2\ge0\) כי \(y\le3\).`);
+    const opened = line(r`=\sqrt{9-9+y^2}`, 'פתחנו את הסוגריים: המינוס הופך את הסימן של שני המחוברים.', 'מינוס לפני סוגריים הופך כל מחובר.');
+    const pair = [anchor(opened, '9', 'nine'), anchor(opened, '-9', 'minus-nine')];
+    const cleared = line(r`=\sqrt{y^2}`, 'מחקנו את 9 ואת 9− ונשאר y².', 'מחובר ונגדו מצטמצמים לאפס.');
+    cleared.marks = pair.map(k => ({ t: 'strike', k, on: 'prev', group: 'cancel-nines', tone: 'operation', levels: ['learn', 'detail'] }));
+    const absolute = line(r`=\left|y\right|`, 'שורש של ריבוע הוא ערך מוחלט.', r`\(\sqrt{y^2}=|y|\), ולא \(y\).`);
+    const done = line(r`=\k{answer}{y}`, 'הערך המוחלט של y שווה ל־ y כי y אינו שלילי.', r`\(|y|=y\) כאשר \(y\ge0\).`);
+    done.marks = [{ t: 'frame', k: 'answer', group: 'cancel-nines', tone: 'result', levels: ['learn', 'detail'] }];
+    step(4).expand = [substituted, squared, opened, cleared, absolute, done];
     const endpoint = trace('actual-upper-end','result');
     mark(2,'9-x^2','radicand-bound','under',{tone:'operation'});
     mark(3,r`\le3`,'function-bound','color',endpoint);

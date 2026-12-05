@@ -51,17 +51,17 @@ export function factorialReference(ex) {
       write(r`\frac{a_{n+1}}{a_n}=\frac{${next}}{${original}}`, 'בנינו מנה עם שבר בכל קומה.', 'המחלק חיובי, ולכן אפשר להפוך אותו ולכפול.')];
     mark(1, r`\frac{n!}{n^2\,2^n}`, 'inverse', 'frame', { tone: 'focus' });
     const factors = write(r`\frac{(n+1)(n+1)\,2\cdot2^n}{(n+1)n!}\cdot\frac{n!}{n^2\,2^n}`, 'פתחנו את העצרת, החזקה ואת הריבוע של הגורם החדש.', 'מכאן אפשר להשוות את הגורמים הזהים.');
-    step(2).expand = [step(2).expand[0], factors, step(2).expand[1]];
-    for (const [fragment, name, tone] of [['n!', 'fact', 'operation'], ['2^n', 'power', 'focus']]) {
-      const a = anchor(factors, fragment, `${name}-a`);
-      const b = anchor(factors, fragment, `${name}-b`, 1);
-      step(2).marks.push(...[a, b].map(k => ({ t: 'strike', k, on: 'prev', group: name, tone, levels: ['learn', 'detail'] })));
-    }
-    const pair = ['remaining-up', 'remaining-down'].map((key, i) => anchor(factors, '(n+1)', key, i ? 2 : 0));
-    step(2).marks.push(...pair.map(k => ({ t: 'strike', k, on: 'prev', group: 'extra-factor', tone: 'condition', levels: ['detail'] })));
+    // כל סבב צמצום: שורה עם הזוגות, קו מחיקה על שני האיברים בכל זוג, ושורה הבאה בלעדיהם
+    const strikes = (keys, group, tone) => keys.map(k => ({ t: 'strike', k, on: 'prev', group, tone, levels: ['learn', 'detail'] }));
+    const first = [['n!', 'fact'], ['2^n', 'power']].flatMap(([fragment, name]) => [anchor(factors, fragment, `${name}-a`), anchor(factors, fragment, `${name}-b`, 1)]);
+    const afterFirst = write(r`\frac{(n+1)(n+1)\cdot2}{(n+1)\,n^2}`, r`מחקנו את \(n!\) ואת \(2^n\) משני הצדדים. נשארו רק הגורמים שלא התבטלו.`, 'צמצום מוחק גורם משותף אחד מהמונה ואחד מהמכנה, ושני העותקים נעלמים.');
+    const second = ['remaining-up', 'remaining-down'].map((key, i) => anchor(afterFirst, '(n+1)', key, i ? 2 : 0));
+    afterFirst.marks = strikes(first, 'common-factors', 'operation');
+    const afterSecond = write(r`\frac{(n+1)\cdot2}{n^2}`, r`מחקנו את הגורם \((n+1)\) מהמונה ומהמכנה.`, r`נשאר עותק אחד של \((n+1)\) במונה.`);
+    afterSecond.marks = strikes(second, 'extra-factor', 'condition');
     const one = write(r`\frac{n+1}{n+1}=1\quad(n\ge1)`, 'הזוג השלישי מצטמצם לאחת.', 'רק אחד משני העותקים של הגורם במונה נדרש לצמצום.', false);
-    step(2).expand.push(one);
     annotate(one, '=1', 'pair-one', 'under', { tone: 'condition' });
+    step(2).expand = [step(2).expand[0], factors, afterFirst, one, afterSecond];
     const decay = { ...step(3), marks: [] };
     step(3).tex = r`\frac{a_{n+1}}{a_n}=\frac2n+\frac2{n^2}\le\frac{2}{5}+\frac{2}{25}=\frac{12}{25}<\frac12\quad(n\ge5)`;
     step(3).what = 'מצאנו חסם קבוע למנת השכנים.';

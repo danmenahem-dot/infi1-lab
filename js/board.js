@@ -130,7 +130,7 @@ export function liveBoard(ex) {
       [[0, 0], [.08, 4], [.38, 4], [.5, 8], [.62, 4], [.92, 4], [1, 0]]
         .forEach(([x, offset]) => pts.push([r.x + x * r.w, y + offset, 0.5]));
     } else if (m.t === 'strike') {
-      for (let t = 0; t <= 1; t += 0.05) pts.push([r.x - 3 + t * (r.w + 6), r.y + r.h * 0.78 - t * r.h * 0.56 + Math.sin(t * 7) * 1.2, 0.6]);
+      for (let t = 0; t <= 1; t += 0.05) pts.push([r.x - 4 + t * (r.w + 8), r.y + r.h * 0.9 - t * r.h * 0.8, 0.7]);
     } else if (m.t === 'under' || m.t === 'color') {
       for (let t = 0; t <= 1; t += 0.05) pts.push([r.x + t * r.w, r.y + r.h + 3 + Math.sin(t * 6) * 1.1, 0.5]);
     } else if (m.t === 'arrow') {
@@ -159,10 +159,12 @@ export function liveBoard(ex) {
       const destination = m.to && target(i, m.toRow ?? m.on, m.to);
       const color = m.tone ? `var(--pen-${m.tone})` : `var(--op-${m.c || frame.kind}, var(--acc))`;
       const active = focusedInk ?? shown;
-      const opacity = ex.inkStandard && i !== active ? (active - i <= 1 && active > i ? '.55' : '.32') : '.85';
+      // תקן הלוח: הסימון הפעיל מלא, וסימונים של שורות קודמות נשארים קריאים (לפחות 0.65)
+      const opacity = ex.inkStandard ? (i === active ? '1' : '.7') : '.85';
       const pts = markPoints(m, a, destination);
       if (!pts?.length) continue;
-      if (m.t === 'color' || m.track) {
+      // מעקב וצביעה: הטקסט המתמטי עצמו נצבע. גם זוג מצטמצם נצבע, כדי שהמחיקה תהיה ברורה
+      if (m.t === 'color' || m.t === 'strike' || m.track) {
         a.style.setProperty('--mark', color);
         a.classList.add('colored-term');
       }
@@ -181,11 +183,12 @@ export function liveBoard(ex) {
         label.textContent = m.label;
         ink.append(label);
       }
-      if (!animate) { path.setAttribute('d', strokePath(getStroke(pts, opts))); continue; }
+      const pen = m.t === 'strike' ? { ...opts, size: 5.2, thinning: 0.2 } : opts;   // קו מחיקה בולט
+      if (!animate) { path.setAttribute('d', strokePath(getStroke(pts, pen))); continue; }
       const dur = (m.t === 'strike' ? 260 : 450) / speed, t0 = performance.now();
       const tick = now => {
         const k = Math.min(1, (now - t0) / dur), n = Math.max(2, Math.round(k * pts.length));
-        path.setAttribute('d', strokePath(getStroke(pts.slice(0, n), { ...opts, last: k === 1 })));
+        path.setAttribute('d', strokePath(getStroke(pts.slice(0, n), { ...pen, last: k === 1 })));
         if (k < 1 && path.isConnected) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
