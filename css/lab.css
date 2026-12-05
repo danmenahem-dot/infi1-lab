@@ -100,7 +100,7 @@ select.inp{font:inherit;font-size:.9rem;background:var(--raise);color:var(--ink)
 .board .ghost{position:absolute;pointer-events:none;z-index:3;transition:transform var(--mdur,700ms) cubic-bezier(.3,.7,.2,1);color:var(--hl)}
 .board .pending{opacity:0}
 .board .fresh{animation:fresh 1.6s ease-out}
-.board .colored-term{color:var(--mark);background:color-mix(in srgb,var(--mark) 14%,transparent);border-radius:3px}
+.board .colored-term{color:var(--mark)}
 @keyframes fresh{0%{background:var(--chg);border-radius:4px}100%{background:transparent}}
 .board .try{background:var(--panel);border:1px dashed var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0}
 .board .alternative>summary{cursor:pointer;font-weight:600}

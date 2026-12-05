@@ -38,11 +38,13 @@ let fail = 0, ok = 0;
 const bad = (m) => { fail++; console.log('FAIL', m); };
 const good = () => { ok++; };
 {
-  const example = {start:'2x+2',steps:[{kind:'factor',tex:'2(x+1)',trap:{tex:'x+1'},
+  const mark = { t: 'circle', k: 'factor' };
+  const example = {start:'2x+2',steps:[{kind:'factor',tex:'2(x+1)',marks:[mark],trap:{tex:'x+1'},
     expand:[{tex:'2x+2\\cdot1',onBoard:true},{tex:'x+1'}]}]};
   const order = level => boardFrames(example,level).map(row=>row.type).join();
   order('learn')==='start,trap,detail,main' && order('detail')==='start,trap,detail,detail,main' &&
-    order('exam')==='start,main' && inkPlan(boardFrames(example,'learn')[1])[0].t==='strike'
+    order('exam')==='start,main' && boardFrames(example,'learn').every(frame=>inkPlan(frame).length===0) &&
+    inkPlan(boardFrames({...example,pen:true},'learn').at(-1))[0]===mark
     ? good() : bad('הלוח החי: סדר שורות ביניים ומלכודת או הסימון שלהן שגוי');
 }
 function kx(t, where) { try { katex.renderToString(t, KOPT); good(); } catch (e) { bad(`${where}: KaTeX ${e.message}`); } }
@@ -80,10 +82,11 @@ async function checkExample(ex) {
   kx((ex.pre || '') + ex.start, `${w} start`);
   for (const t of [ex.task, ex.identify, ex.tool, ex.domain, ex.takeaway, ex.alternative, ex.formal]) texIn(t).forEach(x => kx(x, `${w} text`));
   checkDisplayedText(ex, ex.id);
-  for (const frame of boardFrames(ex, 'learn').filter(frame => frame.type === 'main')) {
+  for (const frame of boardFrames(ex, 'detail')) {
     const marks = inkPlan(frame);
-    marks.length && marks.every(m => ['circle','box','strike','under','arrow','color'].includes(m.t) && (m.k || m.target))
-      ? good() : bad(ex.id + ' צעד ' + frame.step + ': אין סימון עט תקף');
+    const approved = ['u01-e1', 'u01-e2', 'u01-e9', 'lead-4n3'].includes(ex.id);
+    (!marks.length || approved && marks.every(m => ['circle','strike','under','arrow','color'].includes(m.t) && m.k))
+      ? good() : bad(ex.id + ' צעד ' + frame.step + ': סימון עט שאינו תואם למוסכמה');
   }
   let prev = ex.start;
   for (const [i, st] of ex.steps.entries()) {
@@ -211,6 +214,14 @@ for (const [i, b] of INDUCTION_BOARDS.entries()) {
 for (const b of SEQUENCE_BOARDS) {
   await checkExample(b);
   b.steps.every(st => st.expand?.length && st.choice && st.holds) ? good() : bad(b.id + ': חסרה בדיקה, שאלה או פירוק');
+}
+for (const mode of ['learn','detail']) {
+  const frames = boardFrames(SEQUENCE_BOARDS[4],mode);
+  const indices = ['a_1=', 'a_2=', 'a_3=', 'a_1<a_2'].map(tex => frames.findIndex(frame => frame.type==='main' && frame.tex.startsWith(tex)));
+  indices.every((index,i)=>index>=0&&(i===0||indices[i-1]<index)) &&
+    frames.every(frame=>!inkPlan(frame).length) &&
+    (mode!=='detail'||frames.some(frame=>frame.type==='detail'&&frame.step===3&&frame.tex.includes('(-1)^3')&&frame.data.what))
+    ? good() : bad('יחידה 02 לוח 5: סדר איברים, פירוק האיבר השלישי או סימון לא מוזמן');
 }
 SEQUENCE_BOARDS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,4,5,4,4,5,5,5,5' ? good() : bad('בנק יחידה 02: עשר רמות לפי המפרט ועוד שש קשות');
 for (let start = 0; start <= 8; start++) for (let end = start; end <= 10; end++) {

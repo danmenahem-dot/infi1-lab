@@ -130,7 +130,7 @@ conjugate.level = 2;
 
 /* רמה 1: מנה של פולינומים מאותה מעלה. תוכן מקורי. */
 export const leading = {
-  id: 'lead-4n3', level: 1,
+  id: 'lead-4n3', pen: true, level: 1,
   title: 'מנה של פולינומים: חילוק בחזקה המובילה',
   task: String.raw`חשבו את הגבול \(\displaystyle\lim_{n\to\infty}\frac{4n^3-2n+1}{8n^3+n^2+3}\).`,
   v: { name: 'n', type: 'n' },

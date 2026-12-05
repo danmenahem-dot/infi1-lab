@@ -63,10 +63,11 @@ export function liveBoard(ex) {
     if (level === 'exam') return h('div', { class: 'expl brief' }, kindChip, caption('מה עשינו', data.what));
     const hasDetails = type === 'main' && level === 'learn' && data.expand?.some(row => !row.onBoard);
     const open = expanded.has(step);
+    const action = data.what || (type === 'detail' ? (data.rule?.length >= 12 ? data.rule : steps[step - 1].what || data.rule) : '');
     return h('div', { class: 'expl' }, kindChip,
-      caption(type === 'detail' ? 'מה השתנה' : 'מה עשינו', data.what),
+      caption('מה עשינו', action),
       caption('למה', data.why),
-      data.rule ? h('div', { class: 'rule', html: rich('<b>הכלל:</b> ' + data.rule) }) : null,
+      data.rule && data.rule !== action ? h('div', { class: 'rule', html: rich('<b>הכלל:</b> ' + data.rule) }) : null,
       caption('תנאים', data.cond), caption('מה הרווחנו', data.gain),
       data.warn ? h('div', { class: 'warning-title', html: rich(data.warn) }) : null,
       hasDetails ? h('button', { type: 'button', class: 'btn small', 'aria-pressed': String(open), onclick() {
@@ -89,59 +90,6 @@ export function liveBoard(ex) {
   }
   const visual = row => row?.querySelector('.math .katex-html') || row?.querySelector('.math');
   const marked = (row, key) => [...(visual(row)?.querySelectorAll('[data-k]') || [])].find(node => node.dataset.k === key);
-  const signature = node => node.textContent.replace(/\s+/g, '');
-  function atoms(row) {
-    const root = visual(row);
-    return [...(root?.querySelectorAll('.mord,.mbin,.mrel,.mop') || [])]
-      .filter(node => signature(node) && !node.querySelector('.mord,.mbin,.mrel,.mop'));
-  }
-
-  function unmatched(from, to) {
-    const pending = atoms(to).map(signature);
-    return atoms(from).filter(node => {
-      const i = pending.indexOf(signature(node));
-      if (i < 0) return true;
-      pending.splice(i, 1);
-      return false;
-    });
-  }
-
-  function targets(aim, row, other) {
-    const root = visual(row);
-    if (!root) return [];
-    const tokens = atoms(row);
-    const query = selector => [...root.querySelectorAll(selector)];
-    const byTarget = {
-      equation: () => [root],
-      relations: () => query('.mrel'),
-      variables: () => tokens.filter(node => /^[a-z]$/i.test(signature(node))),
-      groups: () => query('.minner,.mfrac'),
-      leading: () => {
-        const powers = query('.mord > .msupsub').map(node => node.parentElement);
-        const fractions = query('.mfrac').filter(node => !node.parentElement.closest('.mfrac'));
-        const compartments = fractions.flatMap(fraction => {
-          const rule = fraction.querySelector('.frac-line');
-          const middle = rule?.getBoundingClientRect().top;
-          return [powers.filter(p => fraction.contains(p) && p.getBoundingClientRect().bottom <= middle + 2),
-            powers.filter(p => fraction.contains(p) && p.getBoundingClientRect().top > middle)];
-        });
-        const degree = node => Math.max(0, ...[...signature(node).matchAll(/\d+/g)].map(m => +m[0]));
-        return (compartments.length ? compartments : [powers])
-          .map(part => part.sort((a, b) => degree(b) - degree(a))[0]).filter(Boolean);
-      },
-      denominators: () => query('.mfrac').map(fraction => {
-        const rule = fraction.querySelector('.frac-line');
-        return rule?.parentElement?.previousElementSibling?.querySelector(':scope > span.psize') || fraction;
-      }),
-      removed: () => unmatched(row, other).filter(node => !node.matches('.mrel,.mbin')),
-      changed: () => unmatched(row, other),
-      repeated: () => tokens.filter(node => /^[a-z]$/i.test(signature(node)) && tokens.filter(t => signature(t) === signature(node)).length > 1),
-      result: () => tokens.slice(-1),
-      terms: () => query('.mord:has(> .msupsub),.mord:has(> .sqrt)'),
-    };
-    const items = (byTarget[aim] || byTarget.equation)();
-    return items.length ? items.slice(0, 4) : [root];
-  }
 
   function markPoints(m, a, bEl) {
     const r = rel(a);
@@ -151,13 +99,8 @@ export function liveBoard(ex) {
       for (let t = 0; t <= 1.12; t += 0.02) { const a2 = -Math.PI * 0.6 + t * Math.PI * 2; const wob = 1 + 0.04 * Math.sin(t * 9); pts.push([cx + rx * wob * Math.cos(a2), cy + ry * wob * Math.sin(a2), 0.5]); }
     } else if (m.t === 'strike') {
       for (let t = 0; t <= 1; t += 0.05) pts.push([r.x - 3 + t * (r.w + 6), r.y + r.h * 0.78 - t * r.h * 0.56 + Math.sin(t * 7) * 1.2, 0.6]);
-    } else if (m.t === 'under') {
+    } else if (m.t === 'under' || m.t === 'color') {
       for (let t = 0; t <= 1; t += 0.05) pts.push([r.x + t * r.w, r.y + r.h + 3 + Math.sin(t * 6) * 1.1, 0.5]);
-    } else if (m.t === 'box' || m.t === 'color') {
-      for (const [x0, y0, x1, y1] of [[-3,-3,r.w+3,-3],[r.w+3,-3,r.w+3,r.h+3],[r.w+3,r.h+3,-3,r.h+3],[-3,r.h+3,-3,-3]]) {
-        for (let t = 0; t < 1; t += 0.1) pts.push([r.x+x0+t*(x1-x0),r.y+y0+t*(y1-y0),0.35]);
-      }
-      pts.push([r.x-3,r.y-3,0.35]);
     } else if (m.t === 'arrow') {
       if (!bEl) return null;
       const q = rel(bEl);
@@ -173,35 +116,31 @@ export function liveBoard(ex) {
   const opts = { size: 3.4, thinning: 0.45, smoothing: 0.6, streamline: 0.4, simulatePressure: true };
   function drawMarks(i, animate) {
     const frame = frames[i], cur = board.querySelector(`.bl[data-i="${i}"]`);
-    const previous = [...board.querySelectorAll('.bl')].slice(0, i).findLast(row => !row.classList.contains('frame-trap'));
     if (!frame || !cur) return;
+    const marks = inkPlan(frame);
+    if (!marks.length) return;
+    const previous = [...board.querySelectorAll('.bl')].slice(0, i).findLast(row => !row.classList.contains('frame-trap'));
     const manualPrevious = board.querySelector(`.frame-main[data-step="${frame.step - 1}"],.frame-start[data-step="${frame.step - 1}"]`);
-    for (const m of inkPlan(frame)) {
+    for (const m of marks) {
       const isPrev = m.on === 'prev';
       const row = isPrev ? previous : cur;
-      const other = isPrev ? cur : previous;
-      const key = m.k && (marked(row, m.k) || (isPrev && marked(manualPrevious, m.k)));
-      const chosen = key ? [key] : targets(m.target || 'changed', row, other);
-      const destination = m.to ? marked(m.toRow === 'cur' ? cur : row, m.to) : targets(m.target, other, row)[0];
-      const color = frame.type === 'trap' ? 'var(--bad)' : `var(--op-${m.c || frame.kind}, var(--acc))`;
-      for (const a of chosen) {
-        const uncertainStrike = m.t === 'strike' && frame.type !== 'trap' &&
-          (m.target === 'removed' && a === visual(row) || m.k && !key);
-        const actual = uncertainStrike || m.t === 'arrow' && !destination ? 'under' : m.t;
-        const pts = markPoints({ ...m, t: actual }, a, destination);
-        if (!pts?.length) continue;
-        if (actual === 'color') { a.style.setProperty('--mark', color); a.classList.add('colored-term'); }
-        const path = s('path', { fill: color, opacity: actual === 'color' ? '0.55' : '0.85', 'data-ink-row': i, 'data-ink-type': actual });
-        ink.append(path);
-        if (!animate) { path.setAttribute('d', strokePath(getStroke(pts, opts))); continue; }
-        const dur = (actual === 'strike' ? 260 : 450) / speed, t0 = performance.now();
-        const tick = now => {
-          const k = Math.min(1, (now - t0) / dur), n = Math.max(2, Math.round(k * pts.length));
-          path.setAttribute('d', strokePath(getStroke(pts.slice(0, n), { ...opts, last: k === 1 })));
-          if (k < 1 && path.isConnected) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      }
+      const a = marked(row, m.k) || (isPrev && marked(manualPrevious, m.k));
+      if (!a) continue;
+      const destination = m.to && marked(m.toRow === 'cur' ? cur : row, m.to);
+      const color = `var(--op-${m.c || frame.kind}, var(--acc))`;
+      const pts = markPoints(m, a, destination);
+      if (!pts?.length) continue;
+      if (m.t === 'color') { a.style.setProperty('--mark', color); a.classList.add('colored-term'); }
+      const path = s('path', { fill: color, opacity: '0.85', 'data-ink-row': i, 'data-ink-type': m.t });
+      ink.append(path);
+      if (!animate) { path.setAttribute('d', strokePath(getStroke(pts, opts))); continue; }
+      const dur = (m.t === 'strike' ? 260 : 450) / speed, t0 = performance.now();
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / dur), n = Math.max(2, Math.round(k * pts.length));
+        path.setAttribute('d', strokePath(getStroke(pts.slice(0, n), { ...opts, last: k === 1 })));
+        if (k < 1 && path.isConnected) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     }
   }
   function redrawInk() {
@@ -220,16 +159,8 @@ export function liveBoard(ex) {
     row.style.setProperty('--wdur', `${650 / speed}ms`);
     row.style.setProperty('--wdelay', `${delay}ms`);
     const ghosts = [];
-    const pairs = [...(visual(row)?.querySelectorAll('[data-k]') || [])]
+    const pairs = [...(ex.pen ? visual(row)?.querySelectorAll('[data-k]') || [] : [])]
       .map(el => [marked(previous, el.dataset.k), el]).filter(([src]) => src);
-    if (!pairs.length && frames[i].type !== 'trap') {
-      const dest = atoms(row), source = atoms(previous);
-      const moved = dest.find(el => {
-        const matches = source.filter(src => signature(src) === signature(el));
-        return matches.length === 1 && /^[a-z\d]$/i.test(signature(el)) && Math.abs(rel(matches[0]).x-rel(el).x)>6;
-      });
-      if (moved) pairs.push([source.find(src => signature(src) === signature(moved)), moved]);
-    }
     if (reduced) { redrawInk(); return; }
     animating = true;
     pairs.forEach(([src, el]) => {

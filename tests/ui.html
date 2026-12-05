@@ -89,19 +89,24 @@ await go('#/u03/board/2');
   note(next.disabled && D().querySelector('.try')?.textContent.includes('מה הצעד הבא?'), 'לוח הייחוס עוצר לפני הנרמול');
   btn('הראה את הצעד').click();
   note(!!D().querySelector('.frame-trap.cur .math') && !!D().querySelector('.frame-trap.cur .warning-title'), 'לוח הייחוס מציג נוסחה שגויה ונימוק');
-  note(!!D().querySelector('[data-ink-type="strike"]'), 'לוח הייחוס מסמן את השורה השגויה בקו');
+  note(!D().querySelector('.board .ink path'), 'לוח הייחוס מציג את המלכודת בלי סימון עט אוטומטי');
   next.click();
   note(!!D().querySelector('.frame-main.cur[data-step="1"]'), 'אחרי המלכודת מופיעה חלוקה נכונה של שתי הקומות');
   btn('נסה לבד').click();
   for (let i=0;i<20&&!next.disabled;i++) next.click();
   await D().fonts.ready;
   note(D().querySelectorAll('.frame-main').length===8 && !D().querySelector('.frame-detail'), 'מצב למידה מציג שמונה מהלכים מרכזיים');
-  note([...D().querySelectorAll('.frame-main')].every(row=>D().querySelector(`[data-ink-row="${row.dataset.i}"]`)), 'לכל מהלך בלוח הייחוס יש סימון');
+  note(!D().querySelector('.board .ink path'), 'בלוח הייחוס אין סימוני ברירת מחדל');
   btn('אלגברה מפורטת').click();
   note(D().querySelectorAll('.frame-detail > .math .katex').length>=8, 'שורות הביניים נכתבות על הלוח במצב מפורט');
   if (mobile) scanFormulas(D(), 'לוח הייחוס: כל שורות הביניים', true);
   scan('u03/board/2 אחרי כל השלבים');
 }
+
+await go('#/u03/board/1');
+btn('מצב למידה').click();
+btn('צעד ←').click();
+note(D().querySelectorAll('.board [data-ink-type="circle"]').length === 2, 'יחידה 03 לוח 1: שתי ההקפות הידניות המקוריות נשמרו');
 
 await go('#/u03/board/7');
 {
@@ -117,6 +122,23 @@ await go('#/u03/board/7');
   note(!D().querySelector('.frame-detail'), 'לוח אוילר: סגירת הפירוק');
   btn('צעד ←').click(); btn('צעד ←').click(); btn('צעד ←').click();
   note(D().querySelector('.bl.cur .kind').textContent === 'התאמת מעריכים', 'לוח אוילר: תווית הצעד השלישי');
+}
+
+await go('#/u02/board/5');
+{
+  const next=btn('צעד ←');
+  for(let i=0;i<20&&!next.disabled;i++)next.click();
+  const math=()=>[...D().querySelectorAll('.frame-main .math annotation')].map(x=>x.textContent.trim());
+  const indices=['a_1=','a_2=','a_3=','a_1<a_2'].map(tex=>math().findIndex(line=>line.startsWith(tex)));
+  note(indices.every((index,i)=>index>=0&&(i===0||indices[i-1]<index)), 'יחידה 02 לוח 5: חישובי שלושת האיברים מופיעים לפני ההשוואה');
+  note(!D().querySelector('.board .ink path,.board .ghost'), 'יחידה 02 לוח 5: אין סימונים או תנועות אוטומטיות');
+  btn('אלגברה מפורטת').click();
+  const detail=[...D().querySelectorAll('.frame-detail[data-step="3"]')];
+  note(detail.length>=2 && detail.some(row=>row.querySelector('annotation').textContent.includes('(-1)^3')), 'יחידה 02 לוח 5: חישוב האיבר השלישי מופיע בשורה נפרדת');
+  note([...D().querySelectorAll('.frame-detail')].every(row=>row.querySelector('.expl .q')?.textContent.includes('מה עשינו')), 'יחידה 02 לוח 5: לכל שורת ביניים תיאור הפעולה');
+  note(!D().querySelector('.board .ink path'), 'יחידה 02 לוח 5: גם במצב מפורט אין סימון אוטומטי');
+  if(mobile)scanFormulas(D(),'יחידה 02 לוח 5',true);
+  scan('u02/board/5 אחרי התיקון');
 }
 
 // מסכים סטטיים
@@ -212,7 +234,8 @@ async function walkBoard(hash) {
   const primary = [...D().querySelectorAll('.board .frame-main')];
   const labels = primary.map(row => row.querySelector('.kind').textContent.trim());
   note(labels.length > 0 && labels.every(Boolean), `${hash}: לצעד חסרה תווית פעולה`);
-  note(primary.every(row => D().querySelector(`[data-ink-row="${row.dataset.i}"]`)), `${hash}: לצעד ראשי חסר סימון עט`);
+  const approvedPen = /^#\/(?:u01\/board\/(?:1|2|9)|u03\/board\/1)$/.test(hash);
+  if (!approvedPen) note(!D().querySelector('.board .ink path'), `${hash}: הופיע סימון עט שלא הוגדר בלוח מאושר`);
   btn('מצב מבחן').click(); await wait(100); scan(`${hash} מצב מבחן`);
   note(!D().querySelector('.board .frame-detail,.board .frame-trap'), `${hash}: במצב מבחן אין שורות ביניים או מלכודת`);
   btn('אלגברה מפורטת').click(); await wait(150); scan(`${hash} אלגברה מפורטת`);
