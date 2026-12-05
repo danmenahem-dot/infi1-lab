@@ -2,6 +2,7 @@ import { h, R, tabsNav } from '../ui.js';
 import { boardPage, whichPage } from './shared.js';
 import { MAPPING_TOOLS } from '../data/fn-trainer.js';
 import { FN_INJECTIVE } from '../data/fn-injective.js';
+import { FN_EXTENSIONS } from '../data/fn-mappings-boards.js';
 import { horizontalLab, ontoLab, personalAlgebra } from './mapping-labs.js';
 import { mappingExtensions, machinesLab, inverseLab, parityLab } from './mapping-extensions.js';
 
@@ -41,7 +42,7 @@ export function page(app, tab, arg) {
   app.append(h('div',{class:'note'},'יחידה 06'),h('h1',{},'חד־חד־ערכיות ופונקציה על'),tabsNav('#/u06',TABS,current));
   const parts={summary:injectiveTheory,onto:()=>h('div',{},ontoTheory(),ontoLab()),which:()=>whichPage(MAPPING_TOOLS,'#/u06/which',arg),
     extensions:mappingExtensions,lab:()=>h('div',{},horizontalLab(),ontoLab(),parityLab(),machinesLab(),inverseLab()),algebra:personalAlgebra,
-    board:()=>boardPage(FN_INJECTIVE,'#/u06/board',arg,'נסו לזהות אם כדאי להשוות פלטים, לחשב הפרש, או לחפש דוגמה נגדית.')};
+    board:()=>boardPage([...FN_INJECTIVE,...FN_EXTENSIONS],'#/u06/board',arg,'זהו תחילה איזו טענה צריך להוכיח ועל איזה תחום. ״נסה לבד״ מציג שאלת חשיבה בכל צעד.')};
   app.append(parts[current]());
   return 'יחידה 06 · '+TABS.find(([key])=>key===current)[1];
 }
