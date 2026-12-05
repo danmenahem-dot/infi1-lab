@@ -16,6 +16,7 @@ import { FOUND_ITEMS, inI, interOf, unionOf, fmtI, fmtU, signSolve, fallCount } 
 import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
 import { DEF_BOARDS } from '../js/data/def-boards.js';
 import { DEF_ITEMS } from '../js/data/def-trainer.js';
+import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
 import { EPS, BIG } from '../js/data/def-helpers.js';
 import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
 
@@ -321,6 +322,20 @@ for (const sq of COBWEB_SEQS) {
   fp.length === sq.fixed.length && fp.every((x, i) => Math.abs(x - sq.fixed[i]) < 1e-4) ? good() : bad(`${sq.id}: נקודות שבת ${fp} ≠ ${sq.fixed}`);
   orbit(sq.f, sq.start, 8).every(Number.isFinite) && sq.start >= sq.lo && sq.start <= sq.hi ? good() : bad(sq.id + ': מסלול לא סופי');
 }
+
+// יחידות 05–06: לוחות פונקציות. אותן דרישות כמו ביחידה 04, ו־id ייחודי ורמה 1–5
+const seenFn = new Set();
+async function checkFnList(list, count, label) {
+  list.length === count ? good() : bad(`${label}: צריכים ${count} לוחות, יש ${list.length}`);
+  for (const b of list) {
+    seenFn.has(b.id) ? bad('id כפול ' + b.id) : (seenFn.add(b.id), good());
+    b.level >= 1 && b.level <= 5 ? good() : bad(b.id + ': רמה לא תקינה');
+    await checkExample(b);
+    b.steps.length >= 2 && b.steps.every(st => st.expand?.length && st.choice && st.holds && st.why && st.rule && st.goal) ? good() : bad(b.id + ': חסרים פירוק, שאלה, אימות, הסבר, כלל או מה הרווחנו');
+    b.formal && texIn(b.formal).forEach(x => kx(x, b.id + ' formal'));
+  }
+}
+await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
 
 // בודק הצעדים: סיווג קלטים לדוגמה
 const s1 = conjugate.steps[2];
