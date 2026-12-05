@@ -4,11 +4,12 @@ import { boardPage, whichPage } from './shared.js';
 import { FN_DOMAIN } from '../data/fn-domain-boards.js';
 import { FN_IMAGE } from '../data/fn-image-boards.js';
 import { DOMAIN_TOOLS } from '../data/fn-trainer.js';
+import { functionLabs } from './function-labs.js';
 
 const r = String.raw;
 const heading = title => h('h2', {}, title);
 const box = (type, content) => R(content, 'div', { class: type });
-const TABS = [['summary', 'תיאוריה'], ['tools', 'ארגז כלים'], ['domain', 'לוח תחום'], ['image', 'לוח תמונה'], ['which', 'איזה כלי?']];
+const TABS = [['summary', 'תיאוריה'], ['tools', 'ארגז כלים'], ['domain', 'לוח תחום'], ['image', 'לוח תמונה'], ['which', 'איזה כלי?'], ['lab','מעבדות']];
 
 function summary() {
   return h('div', {},
@@ -62,7 +63,7 @@ export function page(app, tab, arg) {
   app.append(h('div', { class: 'note' }, 'יחידה 05'), h('h1', {}, 'פונקציות, תחום הגדרה ותמונה'), tabsNav('#/u05', TABS, current));
   const intro = 'התקדמו שורה אחת בכל פעם. במצב למידה מסבירים כל פעולה, וב״פרק את האלגברה״ נפתחות שורות הביניים.';
   const pages = {
-    summary, tools,
+    summary, tools, lab:functionLabs,
     domain: () => boardPage(FN_DOMAIN, '#/u05/domain', arg, intro),
     image: () => boardPage(FN_IMAGE, '#/u05/image', arg, intro),
     which: () => whichPage(DOMAIN_TOOLS, '#/u05/which', arg),

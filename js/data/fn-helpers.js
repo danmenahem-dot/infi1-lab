@@ -11,6 +11,7 @@ const FDOM = r`\(x\) הוא מספר ממשי. כל שורה היא טענה ע�
 export const fnBoard = (id, level, title, task, start, identify, tool, steps, takeaway, extra = {}) => ({
   id, level, title, task, start, identify, tool, domain: FDOM, v: { name: 'x' },
   steps: steps.map((s, i) => (level + i) % 2 ? { ...s, choice: { ...s.choice, opts: [...s.choice.opts].reverse() } } : s),
+  formal: steps.map(s => r`<p>${s.what}</p>\[${s.tex}\]`).join(''),
   takeaway, ...extra,
 });
 

@@ -110,7 +110,7 @@ await go('#/');
 {
   const cards = [...D().querySelector('.grid-units').querySelectorAll('.ucard')];
   for (const [i, card] of cards.entries()) {
-    const expected = i < 4 ? 'מוכן' : i === 4 ? 'חלקי' : 'בבנייה';
+    const expected = i < 5 ? 'מוכן' : 'בבנייה';
     note(card.querySelector('.pill').textContent === expected, 'סטטוס יחידה ' + (i + 1));
   }
   note(cards.length === 15 && cards[1].getAttribute('href') === '#/u02/summary', 'קישור ליחידה 02');
@@ -284,6 +284,30 @@ await walkWhich('#/u03/which', TOOL_ITEMS);
 await walkWhich('#/u01/which', FOUND_ITEMS);
 if (DEF_ITEMS.length) await walkWhich('#/u04/which', DEF_ITEMS);
 await walkWhich('#/u05/which', DOMAIN_TOOLS);
+
+await go('#/u05/lab');
+{
+  const lab = key => D().querySelector('[data-fn-lab="'+key+'"]');
+  const arrows = lab('arrows');
+  const arrowInputs = arrows.querySelectorAll('input');
+  arrowInputs[1].click();
+  note(arrows.querySelector('[role=status]').textContent.includes('כמה פלטים'), 'חצים: זיהוי קלט עם שני פלטים');
+  arrowInputs[0].click(); arrowInputs[1].click();
+  note(arrows.querySelector('[role=status]').textContent.includes('ללא פלט'), 'חצים: זיהוי קלט ללא פלט');
+  const vertical = lab('vertical');
+  const curve = vertical.querySelector('select');
+  curve.value=1;curve.dispatchEvent(new Event('change'));
+  note(vertical.querySelectorAll('circle').length===2, 'קו אנכי: שני חיתוכים עם מעגל');
+  const image=lab('image');
+  image.querySelectorAll('input[type=checkbox]')[1].click();
+  note(image.querySelector('[role=status]').textContent.includes('5)'), 'מעבדת תמונה: פתיחת הקצה העליון');
+  const snake=lab('snake');
+  btn('הצג טבלה ונחש',snake).click();
+  note(snake.querySelectorAll('svg path').length===3, 'שיטת הנחש: עקומה בכל קטע');
+  const compare=lab('compare');
+  note(compare.querySelectorAll('circle').length===13, 'השוואת סדרה לפונקציה: נקודות הסדרה והקלט הנבחר');
+  scan('u05/lab');
+}
 
 // מעבדת יחידה 01: מחוונים, תיבות סימון ובחירות
 await go('#/u01/lab');

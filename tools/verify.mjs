@@ -21,6 +21,7 @@ import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
 import { FN_IMAGE } from '../js/data/fn-image-boards.js';
 import { DOMAIN_TOOLS } from '../js/data/fn-trainer.js';
+import { DOMAINS, SNAKES, RELATIONS, matchesDomain, snakeState, quadraticImage, numberLine } from '../js/data/fn-labs.js';
 import { EPS, BIG } from '../js/data/def-helpers.js';
 import { STRIP_SEQS, stripState, stripPoints, COBWEB_SEQS, orbit, fixedPoints } from '../js/data/def-lab.js';
 
@@ -352,6 +353,31 @@ for (const it of DOMAIN_TOOLS) {
     for (const o of q.opts) for (const value of [o.t, o.fb]) texIn(value).forEach(t => kx(t, it.lead));
   }
 }
+for (const ex of DOMAINS) {
+  kx(ex.tex, 'מעבדת תחום');
+  kx(ex.answer, 'מעבדת תחום תשובה');
+  const pts = [...GRID,...ex.roots,...numberLine(ex.roots).map(x=>x.probe)];
+  pts.every(x=>Number.isFinite(ex.value(x))===ex.conditions.every(c=>c.test(x))) ? good() : bad('מעבדת תחום: התנאים אינם תואמים לנוסחה');
+}
+for (const [i, answer] of ['[2,∞)','(-∞,4)','[3,5) ∪ (-∞,-3]'].entries())
+  matchesDomain(answer,DOMAINS[i]) ? good() : bad('מעבדת תחום: תשובה נכונה נדחתה');
+for (const invalid of ['[3,5)','(-∞,-3) ∪ [3,5)','(-∞,-3] ∪ [3,5]','[-∞,-3] ∪ [3,5)'])
+  !matchesDomain(invalid,DOMAINS[2]) ? good() : bad('מעבדת תחום: התקבל קצה או ענף שגוי');
+for (const [i, ex] of SNAKES.entries()) {
+  kx(ex.tex, 'שיטת הנחש');
+  kx(ex.answer, 'שיטת הנחש תשובה');
+  const {intervals,points}=snakeState(ex);
+  const wanted=[[2],[2],[2],[1,3],[2],[2,3],[2]][i];
+  intervals.every((p,j)=>p.included===wanted.includes(j+1)) && points.every(p=>Boolean(p.den) === (ex.denominator(p.at)===0))
+    ? good() : bad('שיטת הנחש: סימנים או נקודת איפוס שגויים');
+}
+for(const [a,b,openA,openB,lo,hi,openLo,openHi] of [[-2,3,false,true,-4,5,false,true],[-3,-1,true,false,-3,5,false,true],[-2,2,true,false,-4,0,false,false],[0,3,true,false,-4,5,true,false]]) {
+  const p=quadraticImage(a,b,openA,openB);
+  [p.lo,p.hi,p.openLo,p.openHi].every((v,i)=>v===[lo,hi,openLo,openHi][i]) && p.attained((lo+hi)/2)
+    ? good() : bad('מעבדת תמונה: נקודות קצה או ערך ביניים שגויים');
+}
+RELATIONS[1].atX(0).length===2 && RELATIONS[1].atX(2).length===1 && RELATIONS[1].atX(3).length===0
+  ? good() : bad('מעבדת קו אנכי: מספר נקודות החיתוך שגוי');
 
 // בודק הצעדים: סיווג קלטים לדוגמה
 const s1 = conjugate.steps[2];
