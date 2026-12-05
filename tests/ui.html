@@ -89,7 +89,7 @@ await go('#/u03/board/7');
   btn('פרק את האלגברה', first).click();
   await D().fonts.ready;
   scanFormulas(D(), 'לוח אוילר: פתיחת פירוק בכפתור', true);
-  note(first.querySelector('.kind').textContent === 'פיצול מונה', 'לוח אוילר: תווית הצעד הראשון');
+  note(first.querySelector('.kind').textContent === 'זהות מוכרת', 'לוח אוילר: תווית הצעד הראשון');
   btn('סגור את הפירוק', first).click();
   note(first.querySelector('.algebra').hidden, 'לוח אוילר: סגירת הפירוק');
   btn('פרק את האלגברה', first).click();
@@ -98,7 +98,7 @@ await go('#/u03/board/7');
   await wait(30);
   note(!!first.querySelector('.algebra .sub li.before') && !!first.querySelector('.algebra .sub li.after'), 'לוח אוילר: שורת לפני ושורת אחרי בלוח הפירוק');
   btn('סגור את הפירוק', first).click();
-  btn('צעד ←').click(); btn('צעד ←').click();
+  btn('צעד ←').click(); btn('צעד ←').click(); btn('צעד ←').click();
   note(D().querySelector('.bl.cur .kind').textContent === 'התאמת מעריכים', 'לוח אוילר: תווית הצעד השלישי');
 }
 
