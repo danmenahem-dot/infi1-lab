@@ -284,7 +284,7 @@ await walkWhich('#/u03/which', TOOL_ITEMS);
 await walkWhich('#/u01/which', FOUND_ITEMS);
 if (DEF_ITEMS.length) await walkWhich('#/u04/which', DEF_ITEMS);
 await walkWhich('#/u05/which', DOMAIN_TOOLS);
-for(const tab of ['summary','onto']) {
+for(const tab of ['summary','onto','extensions']) {
   await go('#/u06/'+tab);
   scan('u06/'+tab);
 }
