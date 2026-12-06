@@ -1,0 +1,6 @@
+.env
+.env.*
+*.local
+.playwright-mcp/
+node_modules/
+*.log
