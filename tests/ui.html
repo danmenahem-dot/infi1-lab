@@ -101,11 +101,11 @@ await go('#/u03/board/2');
   for (let i=0;i<20&&!next.disabled;i++) next.click();
   await D().fonts.ready;
   note(D().querySelectorAll('.frame-main').length===9 && !D().querySelector('.frame-detail'), 'מצב למידה מציג תשעה מהלכים, כולל צמצום נפרד לאחת');
-  note(inkSignature() === 'circle:dominant,strike:leading-ratio,under:factor-top,under:factor-bottom,circle:vanish-a,circle:vanish-b,circle:vanish-c', 'בלוח הייחוס מופיעים בדיוק הסימונים הידניים שנבחרו');
+  note(inkSignature() === 'circle:dominant,strike:leading-ratio,under:factor-top,under:factor-bottom,circle:vanish-a,circle:vanish-b,circle:vanish-c,frame:final-answer', 'בלוח הייחוס מופיעים בדיוק הסימונים הידניים שנבחרו');
   note(D().querySelector('.frame-main[data-step="3"] [data-k="leading-ratio"]') &&
     D().querySelector('.frame-main[data-step="4"] annotation').textContent.includes(String.raw`}{1+\frac{2n}{n^4}}`), 'שורת הפיצול מראה את המנה לפני צמצומה לאחת');
   note([...D().querySelectorAll('.board .bl')].every(row => ink().filter(path => path.dataset.inkRow === row.dataset.i).length <= 2), 'לוח הייחוס: עד שני סימוני עט לצעד');
-  note(ink().filter(path => path.dataset.inkType !== 'under').every(path => {
+  note(ink().filter(path => !['under', 'frame'].includes(path.dataset.inkType)).every(path => {
     const term = D().querySelector(`.board .math .katex-html [data-k="${path.dataset.inkAnchor}"]`);
     const target = (term.querySelector(':scope > .mord > .mfrac > .vlist-t') || term).getBoundingClientRect();
     const mark = path.getBoundingClientRect();

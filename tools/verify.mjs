@@ -169,7 +169,7 @@ for (const b of BOARDS) await checkExample(b);
   const frames = boardFrames(reference, 'learn');
   const ink = frames.flatMap(frame => inkPlan(frame).map(mark => `${frame.step}:${mark.t}:${mark.k}`));
   const normalized = String.raw`\frac{\frac{3n^2+1}{n^4}}{\frac{n^4+2n}{n^4}}`;
-  ink.join(',') === '0:circle:dominant,4:strike:leading-ratio,5:under:factor-top,5:under:factor-bottom,7:circle:vanish-a,7:circle:vanish-b,8:circle:vanish-c' &&
+  ink.join(',') === '0:circle:dominant,4:strike:leading-ratio,5:under:factor-top,5:under:factor-bottom,7:circle:vanish-a,7:circle:vanish-b,8:circle:vanish-c,9:frame:final-answer' &&
     reference.steps[0].tex === normalized && frames.every(frame => inkPlan(frame).length <= 2)
     ? good() : bad('לוח הייחוס: חסרה שורת החלוקה המלאה או שסימוני העט חורגים מן הסימונים הידניים שנבחרו');
 }

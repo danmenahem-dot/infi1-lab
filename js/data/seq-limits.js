@@ -4,6 +4,8 @@ const r = String.raw;
 import { ADDITIONAL_LIMITS } from './seq-limit-bank.js';
 import { HARD_LIMITS } from './seq-limit-hard.js';
 import { withLimitInk } from './limit-ink.js';
+import { withStageB } from './ink-stage-b.js';
+import './stage-b-03.js';
 import { cubeConjugateReference, eulerReference, factorialReference, polynomialReference, powerReference, squareConjugateReference } from './reference-sequences.js';
 const A = 'n^2+8n+3';
 const R = `\\sqrt{${A}}`;
@@ -284,5 +286,5 @@ const references = {
   'ratio-n2-fact': factorialReference, 'euler-10': eulerReference, 'cube-root-diff': cubeConjugateReference,
 };
 export const LIMIT_BANK = [leading, ...ADDITIONAL_LIMITS.slice(0, 6), sandwichSum, ...ADDITIONAL_LIMITS.slice(6), ...HARD_LIMITS]
-  .map(board => Object.hasOwn(references, board.id) ? references[board.id](board) : withLimitInk(board));
-export const BOARDS = [...LIMIT_BANK, conjugate];
+  .map(board => Object.hasOwn(references, board.id) ? references[board.id](board) : withLimitInk(board)).map(withStageB);
+export const BOARDS = [...LIMIT_BANK, withStageB(conjugate)];
