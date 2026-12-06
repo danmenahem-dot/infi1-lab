@@ -1,5 +1,7 @@
 /* יחידה 05 · תחום הגדרה: 17 תרגילים (9 שנלמדו ו־8 חדשים לפי SITE-SPEC-U05-06.md, סעיף 5).
    התנאים נבנים ב־fn-helpers.js; כאן הפתרון של כל תנאי והרישום בקטעים. כל שורה נבדקת מספרית מול הפונקציה. */
+import { withStageB } from './ink-stage-b.js';
+import './stage-b-05.js';
 import { fnBoard, cbrt, den, evenRoot, rootDen, oddRoot, oddRootDen, logArg, lnRoot, solve, meet, notation } from './fn-helpers.js';
 const r = String.raw;
 const G = (t, f) => ({ t, f });
@@ -186,5 +188,5 @@ const add = (n, level, title, fx, f, identify, tool, steps, takeaway) =>
         choice: ['מה קורה לענף השמאלי בחיתוך?', 'נשאר כמו שהוא', 'נעלם', r`כל המספרים שקטנים מ־ \(-3\) קטנים גם מ־ \(6\), ולכן התנאי \(x<6\) לא נוגע בו.`] })],
     'שני חלקים: חיתוך, ובדיקה לכל ענף.'); }
 for (const [index, board] of FN_DOMAIN.entries()) {
-  FN_DOMAIN[index] = board.id === 'u05-d14' ? domainReference(board) : withDomainInk(board);
+  FN_DOMAIN[index] = withStageB(board.id === 'u05-d14' ? domainReference(board) : withDomainInk(board));
 }

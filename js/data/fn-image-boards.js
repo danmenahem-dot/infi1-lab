@@ -1,6 +1,8 @@
 /* יחידה 05 · תמונה של פונקציה: 20 תרגילים (9 שנלמדו ו־11 חדשים, SITE-SPEC-U05-06.md סעיף 6).
    כל תמונה מוכחת בשני חלקים: חסם (הערכים לא יוצאים מהקטע) והוכחה שכל ערך בקטע אכן מתקבל (מציגים קלט).
    holds(y) משתמש ברשת כערכי y: אם הערך בתמונה, הקלט שמצאנו באמת נותן אותו; אם לא, סריקה צפופה לא מוצאת קלט. */
+import { withStageB } from './ink-stage-b.js';
+import './stage-b-05.js';
 import { fnBoard, step } from './fn-helpers.js';
 const r = String.raw;
 const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
@@ -264,5 +266,5 @@ reciprocal(19, 3, 2, 5);
 quadDomain(20, 3, 0, -3, -1, false, false, 'קטע שלילי');
 FN_IMAGE.sort((a, b) => +a.id.split('-i')[1] - +b.id.split('-i')[1]);
 for (const [index, board] of FN_IMAGE.entries()) {
-  FN_IMAGE[index] = board.id === 'u05-i6' ? imageReference(board) : withImageInk(board);
+  FN_IMAGE[index] = withStageB(board.id === 'u05-i6' ? imageReference(board) : withImageInk(board));
 }
