@@ -40,8 +40,11 @@ function helpers({ board, step }) {
       else line.tex = `\\k{${key}}{${line.tex}}`;
       line.marks = (line.marks ?? []).filter(mark => !(replace && mark.k === key));
       // תקציב הסימון: כשכבר יש שתי קבוצות, המסגרת מצטרפת לקבוצה הראשונה
-      const first = line.marks.find(m => m.group ?? m.track);
-      if (learnGroups(line.marks).size >= 2 && first) options.group ??= first.group ?? first.track;
+      if (learnGroups(line.marks).size >= 2) {
+        const first = line.marks.find(m => m.group ?? m.track), name = first ? first.group ?? first.track : 'final-answer';
+        line.marks = line.marks.map(mark => ({ ...mark, group: name }));
+        options.group ??= name;
+      }
       line.marks.push({ t: 'frame', k: key, tone: 'result', ...options });
     },
     // חצי פילוג: חץ מהגורם החיצוני לכל מחובר. line: שורת פירוק במקום שורת הצעד.

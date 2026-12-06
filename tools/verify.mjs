@@ -231,7 +231,7 @@ for (const mode of ['learn','detail']) {
   const frames = boardFrames(SEQUENCE_BOARDS[4],mode);
   const indices = ['a_1=', 'a_2=', 'a_3=', 'a_1<a_2'].map(tex => frames.findIndex(frame => frame.type==='main' && frame.tex.startsWith(tex)));
   indices.every((index,i)=>index>=0&&(i===0||indices[i-1]<index)) &&
-    frames.flatMap(frame=>inkPlan(frame).map(mark=>mark.k)).join() === 'odd-first,even-first,odd-next,minimum,maximum' &&
+    frames.flatMap(frame=>inkPlan(frame).map(mark=>mark.k)).join() === 'odd-first,even-first,odd-next,trap5,minimum,maximum,final-answer' &&
     (mode!=='detail'||frames.some(frame=>frame.type==='detail'&&frame.step===3&&frame.tex.includes('(-1)^3')&&frame.data.what))
     ? good() : bad('יחידה 02 לוח 5: סדר איברים, פירוק האיבר השלישי או סימון לא מוזמן');
 }
