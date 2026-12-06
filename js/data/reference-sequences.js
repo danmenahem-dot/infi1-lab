@@ -87,7 +87,7 @@ export function cubeConjugateReference(ex) {
     const firstPair = r`${p}^2${right}`, secondPair = r`${left}${q}^2`;
     const six = [r`${left}\cdot${p}^2`, r`${left}\cdot${p}\cdot${q}`, r`${left}\cdot${q}^2`,
       r`${right}\cdot${p}^2`, r`${right}\cdot${p}\cdot${q}`, r`${right}\cdot${q}^2`];
-    const grouped = r`\begin{aligned}&\left(${left}-${right}\right)C_n={}\\ &${six[0]}+${six[1]}\\ &{}+${six[2]}-${six[3]}\\ &{}-${six[4]}-${six[5]}\end{aligned}`;
+    const grouped = r`\begin{aligned}&\left(${left}-${right}\right)C_n={}\\ &${six[0]}\\ &{}+${six[1]}\\ &{}+${six[2]}-${six[3]}\\ &{}-${six[4]}-${six[5]}\end{aligned}`;
     const normalized = r`\frac{1}{\left(1+\frac1n\right)^{2/3}+\left(1+\frac1n\right)^{1/3}+1}`;
     board.identify = 'ההפרש הוא בין שני שורשים שלישיים שגדלים. נברר את גודלו אחרי שנכתוב אותו כשבר בעזרת הצמוד.';
     step(1).what = 'זיהינו הפרש של שני שורשים שלישיים והכנו את הזהות.';

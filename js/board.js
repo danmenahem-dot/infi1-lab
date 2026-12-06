@@ -130,7 +130,8 @@ export function liveBoard(ex) {
       [[0, 0], [.08, 4], [.38, 4], [.5, 8], [.62, 4], [.92, 4], [1, 0]]
         .forEach(([x, offset]) => pts.push([r.x + x * r.w, y + offset, 0.5]));
     } else if (m.t === 'strike') {
-      for (let t = 0; t <= 1; t += 0.05) pts.push([r.x - 4 + t * (r.w + 8), r.y + r.h * 0.9 - t * r.h * 0.8, 0.7]);
+      // מפינה לפינה בתוך האיבר בלבד: שני איברים צמודים (9 ו־−9) מקבלים שני קווים נפרדים ולא קו אחד רציף
+      for (let t = 0; t <= 1; t += 0.05) pts.push([r.x + 1 + t * (r.w - 2), r.y + r.h * 0.95 - t * r.h * 0.9, 0.7]);
     } else if (m.t === 'under' || m.t === 'color') {
       for (let t = 0; t <= 1; t += 0.05) pts.push([r.x + t * r.w, r.y + r.h + 3 + Math.sin(t * 6) * 1.1, 0.5]);
     } else if (m.t === 'arrow') {
@@ -183,7 +184,8 @@ export function liveBoard(ex) {
         label.textContent = m.label;
         ink.append(label);
       }
-      const pen = m.t === 'strike' ? { ...opts, size: 5.2, thinning: 0.2 } : opts;   // קו מחיקה בולט
+      // קו מחיקה בולט, ועוביו יחסי לגובה האיבר כדי שהספרה שמתחתיו תישאר קריאה
+      const pen = m.t === 'strike' ? { ...opts, size: Math.max(2.8, Math.min(3.9, Math.abs(pts[0][1] - pts.at(-1)[1]) * 0.15)), thinning: 0.15 } : opts;
       if (!animate) { path.setAttribute('d', strokePath(getStroke(pts, pen))); continue; }
       const dur = (m.t === 'strike' ? 260 : 450) / speed, t0 = performance.now();
       const tick = now => {

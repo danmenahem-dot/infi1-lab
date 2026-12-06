@@ -39,7 +39,9 @@ export function tex(t, display) {
 }
 // טקסט עברי עם נוסחאות \( \) ו־\[ \]
 export function rich(str) {
-  return String(str).replace(/\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g, (m, d, i) => d != null ? `<div class="eq">${tex(d, true)}</div>` : tex(i));
+  // סימן פיסוק שצמוד לנוסחה נשאר איתה באותה שורה (.nobr), והנוסחה עצמה עדיין נשברת כרגיל
+  return String(str).replace(/\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)([.,:;?!]+)?/g, (m, d, i, p) =>
+    d != null ? `<div class="eq">${tex(d, true)}</div>` : p ? `<span class="nobr">${tex(i)}${p}</span>` : tex(i));
 }
 // מספר או ביטוי מספרי מחוץ ל־KaTeX (סליידרים, טבלאות, טקסט ב־SVG): מינוס אמיתי ובידוד LTR, כדי שהמינוס לא יקפוץ לצד הלא נכון בהקשר RTL
 export const ltr = v => `\u2066${String(v).replace(/-/g, '−')}\u2069`;

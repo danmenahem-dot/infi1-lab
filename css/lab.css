@@ -20,7 +20,7 @@ h1{font-size:1.65rem;margin:.2em 0 .35em}h2{font-size:1.3rem;margin:1.1em 0 .4em
 p{margin:.5em 0}
 .note{color:var(--dim);font-size:.9rem}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
-.eq{direction:ltr;text-align:center;margin:.5em 0;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px}
+.nobr{white-space:nowrap}.nobr>.ltr{white-space:normal;max-width:calc(100% - .6em)}.eq{direction:ltr;text-align:center;margin:.5em 0;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px}
 .katex{font-size:1.12em}
 .katex-display{margin:.4em 0;overflow:visible;padding:0 3px}
 .btn{font:inherit;font-size:.88rem;background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.35em .85em;cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:.35em}
