@@ -11,6 +11,7 @@ function engine() {
 export function strip(t) {
   return String(t)
     .replace(/\\(?:k|op)\{[^}]*\}/g, '')
+    .replace(/\{([+\-−])\}/g, '$1')   // עוגן סביב סימן בודד (חצי פילוג של מינוס)
     .replace(/\\lim_\{[^}]*\}/g, '')
     .replace(/\\(?:left|right)(?=[()[\]|.])/g, '')
     .replace(/\\[,;!]/g, ' ')

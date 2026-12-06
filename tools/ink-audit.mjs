@@ -25,11 +25,12 @@ function keys(tex) {
 
 export function auditBoard(ex) {
   const errors = new Set(), warnings = new Set();
-  const strict = ex.inkStandard === 1;
+  const strict = ex.inkStandard >= 1, stageB = ex.inkStandard === 2;
   const kinds = new Set(ex.steps.map(step => step.kind));
   const add = (messages, step, message) => messages.add(`צעד ${step}: ${message}`);
   if (strict && ex.pen !== true) errors.add('לוח שנבדק לפי התקן דורש pen: true');
   if (!strict) warnings.add('הלוח טרם הוסב לתקן המלא');
+  else if (!stageB) warnings.add('ממתין לשלב ב של תקן הסימון');
   for (const [index, step] of ex.steps.entries()) {
     if (!Object.hasOwn(KINDS, step.kind)) add(errors, index + 1, `פעולה לא מוכרת ${step.kind}`);
     if (NEEDS.has(step.kind) && !step.expand?.some(row => row.tex?.trim())) add(errors, index + 1, 'חסר פירוק אלגברי');
@@ -64,7 +65,9 @@ export function auditBoard(ex) {
         if (mark.t === 'arrow' && find(mark.to, mark.toRow ?? mark.on) === undefined) add(errors, frame.step, `${prefix}: יעד החץ חסר`);
         if (mark.t === 'label' && !(mark.labelTex || mark.label)?.trim()) add(errors, frame.step, `${prefix}: תווית ריקה`);
         const allowed = INK_FOR[frame.kind];
-        if (strict && frame.type !== 'trap' && allowed && !allowed.includes(mark.t)) add(errors, frame.step, `${prefix}: סימון ${mark.t} אינו מתאים לפעולה ${frame.kind}`);
+        // מסגרת סביב התשובה הסופית מותרת בכל סוג פעולה
+        const finalFrame = mark.t === 'frame' && frame.type === 'main' && frame.step === ex.steps.length;
+        if (strict && frame.type !== 'trap' && allowed && !allowed.includes(mark.t) && !finalFrame) add(errors, frame.step, `${prefix}: סימון ${mark.t} אינו מתאים לפעולה ${frame.kind}`);
         const signature = [mark.t, mark.k, mark.on ?? 'cur', mark.to, mark.toRow ?? mark.on ?? 'cur'].join('|');
         if (signatures.has(signature)) add(errors, frame.step, `${prefix}: סימון כפול`);
         signatures.add(signature);
@@ -88,6 +91,20 @@ export function auditBoard(ex) {
       if (tones.size !== 1 || tones.has(undefined)) add(errors, step, `${level}: למעקב ${track} נדרש צבע קבוע`);
     }
     if (level !== 'learn') continue;
+    if (stageB) {
+      // תקן הסימון, שלב ב: צמצום במחיקה, פילוג בחץ, ומסגרת סביב התשובה הסופית
+      const stepMarks = step => frames.filter(frame => frame.step === step && frame.type !== 'trap').flatMap(inkPlan);
+      ex.steps.forEach((st, index) => {
+        const marks = stepMarks(index + 1);
+        if (st.inkReason?.trim()) return;
+        if (st.kind === 'cancel' && !marks.some(mark => mark.t === 'strike')) add(errors, index + 1, 'צמצום ללא קו מחיקה');
+        if (st.kind === 'expand' && !marks.some(mark => mark.t === 'arrow')) add(errors, index + 1, 'פילוג ללא חץ במצב למידה');
+      });
+      const last = ex.steps.length;
+      if (!frames.some(frame => frame.step === last && frame.type === 'main' && inkPlan(frame).some(mark => mark.t === 'frame')))
+        add(errors, last, 'התשובה הסופית ללא מסגרת');
+      if ((ex.level ?? 0) >= 3 && !ex.steps.some(st => st.trap)) errors.add('לוח ברמה 3 ומעלה ללא מלכודת');
+    }
     for (const frame of frames) {
       if (frame.type !== 'main' && frame.type !== 'start') continue;
       const stepGroups = groups.get(frame.step);
@@ -112,15 +129,16 @@ export function reportInk(banks = INK_BANKS, write = console.log) {
     const results = boards.map(board => ({ board, ...auditBoard(board) }));
     const failed = results.filter(result => result.errors.length);
     const warnings = results.reduce((count, result) => count + result.warnings.length, 0);
-    const reviewed = results.filter(result => !result.errors.length && result.board.inkStandard === 1).length;
+    const reviewed = results.filter(result => !result.errors.length && result.board.inkStandard >= 1).length;
     errors += failed.reduce((count, result) => count + result.errors.length, 0);
     const steps = boards.reduce((count, board) => count + board.steps.length, 0);
     const actions = [...new Set(results.flatMap(result => result.kinds))].sort().join(', ');
-    write(`${unit} | ${boards.length} לוחות, ${steps} צעדים | ${reviewed} עומדים בתקן, ${failed.length} נכשלו, ${boards.length - reviewed - failed.length} ממתינים להסבה | ${warnings} אזהרות`);
+    const stageB = results.filter(result => !result.errors.length && result.board.inkStandard === 2).length;
+    write(`${unit} | ${boards.length} לוחות, ${steps} צעדים | ${reviewed} עומדים בתקן (${stageB} בשלב ב), ${failed.length} נכשלו, ${boards.length - reviewed - failed.length} ממתינים להסבה | ${warnings - (reviewed - stageB)} אזהרות`);
     write(`  פעולות: ${actions}`);
     for (const { board, errors, warnings } of results) {
       for (const issue of errors) write(`  כשל ${board.id}: ${issue}`);
-      for (const issue of warnings.filter(warning => warning !== 'הלוח טרם הוסב לתקן המלא')) write(`  אזהרה ${board.id}: ${issue}`);
+      for (const issue of warnings.filter(warning => !['הלוח טרם הוסב לתקן המלא', 'ממתין לשלב ב של תקן הסימון'].includes(warning))) write(`  אזהרה ${board.id}: ${issue}`);
     }
   }
   return errors;

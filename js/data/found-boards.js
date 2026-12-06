@@ -2,6 +2,8 @@
    כל שורה בלוח נבדקת ב־tools/verify.mjs: שורות שוויון בהצבה (Compute Engine), ושורות אי־שוויון, קבוצות והוכחה
    בעזרת truth/holds (טבלת ערכים על רשת של x, או n=1..300).
    truth = האם השורה נכונה בנקודה x. finish() מחבר כל שורה לקודמת: שקילות (ברירת מחדל) או גרירה (irrev). */
+import { withStageB } from './ink-stage-b.js';
+import './stage-b-01.js';
 import { INDUCTION_BOARDS } from './induction-boards.js';
 import { inductionReference, signFlipReference } from './reference-proofs.js';
 import { withFoundationInk } from './foundation-ink.js';
@@ -431,4 +433,4 @@ const e10 = {
   takeaway: r`באי־שוויון באינדוקציה: מתחילים באגף שמאל של \(P(k+1)\), משתמשים בהנחה בכיוון הנכון (כפל בגורם חיובי), ומסיימים בהשוואה פשוטה שמסבירים בעזרת תנאי כמו \(k\ge1\).`,
 };
 
-export const FOUNDATIONS = [e1, e2, signFlipReference(e3), e4, e5, e6, e7, e8, inductionReference(e9), e10, ...INDUCTION_BOARDS].map(withFoundationInk);
+export const FOUNDATIONS = [e1, e2, signFlipReference(e3), e4, e5, e6, e7, e8, inductionReference(e9), e10, ...INDUCTION_BOARDS].map(withFoundationInk).map(withStageB);

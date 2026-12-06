@@ -174,7 +174,7 @@ for (const b of BOARDS) await checkExample(b);
     ? good() : bad('לוח הייחוס: חסרה שורת החלוקה המלאה או שסימוני העט חורגים מן הסימונים הידניים שנבחרו');
 }
 {
-  const ids = Object.values(INK_BANKS).flat().filter(board => board.inkStandard === 1).map(board => board.id);
+  const ids = Object.values(INK_BANKS).flat().filter(board => board.inkStandard >= 1).map(board => board.id);
   const expected = ['u01-e9','u02-e5','lead-4n3','lead-n4','conj-10n','ratio-n2-fact','euler-10','cube-root-diff',
     'u04-e6','u05-d14','u05-i6','u06-i3','u06-i8'];
   expected.every(id => ids.includes(id)) ? good() : bad('חסרים לוחות ייחוס בבנקים');
