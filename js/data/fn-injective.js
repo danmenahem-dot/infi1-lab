@@ -1,4 +1,6 @@
 import { fnBoard, step } from './fn-helpers.js';
+import { withStageB } from './ink-stage-b.js';
+import './stage-b-06.js';
 import { signed, lin, fr } from './fn-image-boards.js';
 import { eq } from './sequence-helpers.js';
 import { injectiveDifferenceReference, injectiveSquaresReference } from './reference-proofs.js';
@@ -292,5 +294,5 @@ collision(3,r`x^4+2`,x=>x**4+2,-1,1,'חזקה רביעית היא זוגית, ו
 evenPower(4,4,2,1);
 for (const [index, board] of FN_INJECTIVE.entries()) {
   const edit = board.id === 'u06-i3' ? injectiveDifferenceReference : board.id === 'u06-i8' ? injectiveSquaresReference : withMappingInk;
-  FN_INJECTIVE[index] = edit(board);
+  FN_INJECTIVE[index] = withStageB(edit(board));
 }

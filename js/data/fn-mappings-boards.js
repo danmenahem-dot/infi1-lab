@@ -1,4 +1,6 @@
 import { fnBoard, step } from './fn-helpers.js';
+import { withStageB } from './ink-stage-b.js';
+import './stage-b-06.js';
 import { eq } from './sequence-helpers.js';
 import { withMappingInk } from './mapping-ink.js';
 import { FN_ADVANCED } from './mapping-advanced.js';
@@ -119,4 +121,4 @@ const introductoryMappings = [
         ['מה פוסל את התכונות?', 'תחום לא סימטרי', 'התוצאה של הריבוע']),
     ],'אותה נוסחה על תחום אחר יכולה לאבד תכונה שקיימת לפונקציה המקורית.'),
 ].map(withMappingInk);
-export const FN_EXTENSIONS = [...introductoryMappings, ...FN_ADVANCED];
+export const FN_EXTENSIONS = [...introductoryMappings, ...FN_ADVANCED].map(withStageB);
