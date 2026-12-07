@@ -403,7 +403,7 @@ await checkFnList(FN_INVERSE, 4, 'יחידה 06 פונקציה הפוכה');
 { const { PAIRS, runPair } = await import('../js/pages/composition.js').catch(() => ({}));
   if (PAIRS) { runPair(PAIRS[1], 2).y === 1/3 && runPair(PAIRS[1], 1).stop === 'outer' && runPair(PAIRS[4], 10).stop === 'outer' && Math.abs(runPair(PAIRS[4], 3).y - 1/(Math.SQRT2-3)) < 1e-12 && runPair(PAIRS[4], 0).stop === 'inner' ? good() : bad('מעבדת ההרכבה: מצב שגוי'); } }
 const { BEHAVIOR_TOOLS, FUNCTION_BEHAVIOR } = await import('../js/data/function-behavior-boards.js');
-await checkFnList(FUNCTION_BEHAVIOR, 10, 'יחידה 07 חסמים ומונוטוניות');
+await checkFnList(FUNCTION_BEHAVIOR, 13, 'יחידה 07 חסמים ומונוטוניות');
 for (const board of FUNCTION_BEHAVIOR.filter(b=>b.level>=3))
   board.steps.some(step=>step.trap?.check && step.trap?.marks?.length) ? good() : bad(board.id + ': חסרה מלכודת מסומנת ומאומתת');
 {

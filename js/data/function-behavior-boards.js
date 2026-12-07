@@ -1,6 +1,9 @@
 import { fnBoard, step } from './fn-helpers.js';
 import { eq } from './sequence-helpers.js';
 import { reference } from './reference-ink.js';
+import { withStageB } from './ink-stage-b.js';
+import './stage-b-07.js';
+import { BEHAVIOR_BOUNDS, BEHAVIOR_PERIOD } from './behavior-bounds-boards.js';
 
 const r = String.raw;
 const markTrack = (track, tone = 'operation') => ({ track, tone, levels: ['learn', 'detail'] });
@@ -20,7 +23,7 @@ const parabola = x => 1-2*(x-3)**2;
 const wave = x => Math.sin(x)-2*Math.cos(x);
 const joinWith = (x,a,b) => x<0 ? x+2 : a*x+b;
 
-export const FUNCTION_BEHAVIOR = [
+const BOARDS = [
   lesson(1, 1, 'תמונה ומחזור של קוסינוס מוזז',
     r`מצאו את התמונה ואת המחזור היסודי של \(f(x)=2+3\cos x\).`, r`f(x)=2+3\cos x`,
     'גובה הגרף משתנה בכפל ובהוספה. הקלט של הקוסינוס נשאר אותו קלט.', 'התחילו מהטווח של הקוסינוס והעבירו את שני הקצוות דרך הפעולות.',
@@ -299,6 +302,9 @@ f(x_2)-f(x_1)&=2(x_2-x_1)>0 &&(0\le x_1<x_2)
       step(4).trap={tex:r`b\k{wrong-strictness}{>2}`,why:r`בדקו \(a=1,b=2\). שני הענפים מתחברים ל־ \(f(x)=x+2\), העולה ממש בכל הישר. לכן מותר גם שגובה החיבור יהיה בדיוק שתיים.`,marks:[{t:'strike',k:'wrong-strictness',tone:'error'}],check:()=>joinWith(-1,1,2)<joinWith(0,1,2)&&joinWith(0,1,2)<joinWith(1,1,2)};
     }),
 ];
+
+// לוחות ההעשרה נכנסים לפי רמה: החסימות אחרי לוחות רמה 3 הראשונים, המחזור אחרי רמה 4
+export const FUNCTION_BEHAVIOR = [...BOARDS.slice(0, 6), ...BEHAVIOR_BOUNDS, ...BOARDS.slice(6, 8), ...BEHAVIOR_PERIOD, ...BOARDS.slice(8)].map(withStageB);
 
 const strategy = (tex, lead, right, wrong, explain) => ({
   tex, lead, explain,
