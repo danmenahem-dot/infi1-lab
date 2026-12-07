@@ -3,5 +3,5 @@
 export const NEEDS = new Set([
   'conj', 'divide', 'common', 'expand', 'factor', 'flip', 'mult', 'cancel', 'solve', 'signflip', 'square', 'split', 'exponent', 'complete',
   'divideBoth', 'pair', 'reciprocal', 'splitFraction', 'rootScale', 'ratio', 'difference', 'substitute', 'index', 'multiply', 'simplify',
-  'restore', 'mark', 'identity', 'define', 'choose',
+  'restore', 'collect', 'reorder', 'mark', 'identity', 'define', 'choose',
 ]);

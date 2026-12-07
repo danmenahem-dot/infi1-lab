@@ -215,6 +215,9 @@ for (const c of [-5,0,5]) for (const d of [-2,0,2]) {
 }
 for (const f of FRACTIONS) await checkExample(f);
 FRACTIONS.length === 10 ? good() : bad('צריך 10 תרגילי שברים');
+{ const { ALGEBRA_SKILLS } = await import('../js/data/algebra-skills.js');
+  ALGEBRA_SKILLS.length === 7 ? good() : bad('צריך 7 לוחות מיומנויות אלגבריות');
+  for (const b of ALGEBRA_SKILLS) await checkExample(b); }
 for (const f of FOUNDATIONS) await checkExample(f);
 FOUNDATIONS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,5,5,4,4,5,5,5,5'
   ? good() : bad('בנק יחידה 01: צפויים 10 לוחות יסוד ו־6 לוחות אינדוקציה נוספים');
@@ -393,6 +396,10 @@ await checkFnList(FN_DOMAIN, 17, 'יחידה 05 תחום');
 await checkFnList(FN_IMAGE, 20, 'יחידה 05 תמונה');
 await checkFnList(FN_INJECTIVE, 23, 'יחידה 06 חד־חד־ערכיות');
 await checkFnList(FN_EXTENSIONS, 10, 'יחידה 06 זוגיות, הרכבה והופכית');
+const { FN_COMPOSITION } = await import('../js/data/composition-boards.js');
+await checkFnList(FN_COMPOSITION, 4, 'יחידה 06 הרכבת פונקציות');
+{ const { PAIRS, runPair } = await import('../js/pages/composition.js').catch(() => ({}));
+  if (PAIRS) { runPair(PAIRS[1], 2).y === 1/3 && runPair(PAIRS[1], 1).stop === 'outer' && runPair(PAIRS[4], 10).stop === 'outer' && Math.abs(runPair(PAIRS[4], 3).y - 1/(Math.SQRT2-3)) < 1e-12 && runPair(PAIRS[4], 0).stop === 'inner' ? good() : bad('מעבדת ההרכבה: מצב שגוי'); } }
 const { BEHAVIOR_TOOLS, FUNCTION_BEHAVIOR } = await import('../js/data/function-behavior-boards.js');
 await checkFnList(FUNCTION_BEHAVIOR, 10, 'יחידה 07 חסמים ומונוטוניות');
 for (const board of FUNCTION_BEHAVIOR.filter(b=>b.level>=3))

@@ -4,6 +4,7 @@ import * as seq from './pages/seq-limit.js';
 import * as found from './pages/found.js';
 import * as sequences from './pages/sequences.js';
 import * as frac from './pages/fractions.js';
+import * as skills from './pages/algebra-skills.js';
 import * as defs from './pages/defs.js';
 import * as functions from './pages/functions.js';
 import * as mappings from './pages/mappings.js';
@@ -35,6 +36,7 @@ const UNITS = [
   ['13', 'אינטגרלים לא מסוימים'], ['14', 'שברים רציונליים ואינטגרציה טריגונומטרית'], ['15', 'אינטגרל מסוים ויישומים'],
 ];
 const ALG = [
+  ['מיומנויות שהתגלו כקשות: פילוג, כפל מקוצר, מינוס, השלמה לריבוע, שורש וערך מוחלט', '#/alg/skills/learn', 'מוכן'],
   ['שברים: צמצום, מכנה משותף, חילוק ושברים מורכבים', '#/alg/fractions/learn'], ['סדר פעולות וכללי סימנים'], ['פירוק לגורמים והפרש ריבועים'],
   ['פתיחת סוגריים'], ['חוקי חזקות ושורשים'], ['כפל בצמוד'], ['משוואות ריבועיות'], ['אי־שוויונים, היפוך כיוון וטבלת סימנים'], ['ערך מוחלט'],
   ['מעבדת האלגברה האישית', '#/u06/algebra'],
@@ -73,7 +75,7 @@ function home() {
 function algZone() {
   app.append(h('h1', {}, 'אלגברה שאינפי מניח שאתה יודע'),
     R('זה אזור ליבה ולא נספח: רוב הטעויות באינפי הן טעויות אלגברה. כל נושא כאן מחובר לתרגילים שבהם הוא נדרש.', 'p'),
-    h('div', { class: 'grid-units' }, ALG.map(([t, href]) => ucard('דרגת חשיבות קריטית', t, href, null, 'בבנייה'))));
+    h('div', { class: 'grid-units' }, ALG.map(([t, href, status]) => ucard('דרגת חשיבות קריטית', t, href, null, status || 'בבנייה'))));
 }
 function soon(title, text) { app.append(h('h1', {}, title), h('div', { class: 'card', html: rich(text) })); }
 function mistakes() {
@@ -97,6 +99,7 @@ function route() {
   else if (id === 'u06') title = mappings.page(app, a, b);
   else if (id === 'u07') title = behavior.page(app, a, b);
   else if (id === 'alg' && a === 'fractions') title = frac.page(app, b, c);
+  else if (id === 'alg' && a === 'skills') title = skills.page(app, b, c);
   else if (id === 'alg') { algZone(); title = 'אלגברה'; }
   else if (id === 'proofs') { soon('הוכחות', 'אזור ההוכחות ייבנה בשלבים הבאים: מה נתון, מה רוצים, האינטואיציה, איך מגלים את האסטרטגיה, ההוכחה הפורמלית ולמה כל מעבר תקף.'); title = 'הוכחות'; }
   else if (id === 'exam') { soon('מבחן', 'סימולציות מבחן מקוריות ייבנו בשלבים הבאים. הן יסומנו כמבחני אימון, ולא כבחינות רשמיות.'); title = 'מבחן'; }

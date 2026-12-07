@@ -196,7 +196,7 @@ await go('#/');
 {
   const cards = [...D().querySelector('.grid-units').querySelectorAll('.ucard')];
   for (const [i, card] of cards.entries()) {
-    const expected = i < 7 ? 'מוכן' : 'בבנייה';
+    const expected = i < 6 ? 'מוכן' : 'בבנייה';
     note(card.querySelector('.pill').textContent === expected, 'סטטוס יחידה ' + (i + 1));
   }
   note(cards.length === 15 && cards[1].getAttribute('href') === '#/u02/summary', 'קישור ליחידה 02');
@@ -340,6 +340,8 @@ for (let i = 1; i <= SEQUENCE_BOARDS.length; i++) await walkBoard(`#/u02/board/$
 for (let i = 1; i <= LIMIT_BANK.length; i++) await walkBoard(`#/u03/board/${i}`);
 for (let i = 1; i <= DEF_BOARDS.length; i++) await walkBoard(`#/u04/board/${i}`);
 for (let i = 1; i <= FUNCTION_BEHAVIOR.length; i++) await walkBoard(`#/u07/board/${i}`);
+for (let i = 1; i <= 4; i++) await walkBoard(`#/u06/compose/${i}`);
+for (let i = 1; i <= 7; i++) await walkBoard(`#/alg/skills/board/${i}`);
 await walkBoard('#/u03/board/demo');
 for (let i = 1; i <= 10; i++) await walkBoard(`#/alg/fractions/board/${i}`);
 
@@ -371,7 +373,7 @@ await walkWhich('#/u03/which', TOOL_ITEMS);
 await walkWhich('#/u01/which', FOUND_ITEMS);
 if (DEF_ITEMS.length) await walkWhich('#/u04/which', DEF_ITEMS);
 await walkWhich('#/u05/which', DOMAIN_TOOLS);
-for(const tab of ['summary','onto','extensions']) {
+for(const tab of ['summary','onto','extensions','compose']) {
   await go('#/u06/'+tab);
   scan('u06/'+tab);
 }
@@ -388,6 +390,7 @@ await go('#/u06/lab');
   scan('u06/lab');
 }
 await go('#/u06/algebra');scan('u06/algebra');
+await go('#/alg/skills/learn');scan('alg/skills/learn');
 
 for (const tab of ['summary','theory','labs']) {
   await go('#/u07/'+tab);
