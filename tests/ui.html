@@ -30,6 +30,7 @@ import { FUNCTION_LIMITS } from '../js/data/function-limit-boards.js';
 import { CONTINUITY } from '../js/data/continuity-boards.js';
 import { DERIVATIVES } from '../js/data/derivative-boards.js';
 import { THEOREMS } from '../js/data/theorem-boards.js';
+import { INVESTIGATION } from '../js/data/investigation-boards.js';
 const f = document.getElementById('f'), log = document.getElementById('log'), sum = document.getElementById('sum');
 const BAD = /\[object|undefined|NaN|\bnull\b/;
 const SPOKEN_N = /(?<![\p{L}\p{M}])אן(?![\p{L}\p{M}])/u;
@@ -351,6 +352,7 @@ for (let i = 1; i <= FUNCTION_LIMITS.length; i++) await walkBoard(`#/u08/board/$
 for (let i = 1; i <= CONTINUITY.length; i++) await walkBoard(`#/u09/board/${i}`);
 for (let i = 1; i <= DERIVATIVES.length; i++) await walkBoard(`#/u10/board/${i}`);
 for (let i = 1; i <= THEOREMS.length; i++) await walkBoard(`#/u11/board/${i}`);
+for (let i = 1; i <= INVESTIGATION.length; i++) await walkBoard(`#/u12/board/${i}`);
 for (let i = 1; i <= 4; i++) await walkBoard(`#/u06/compose/${i}`);
 for (let i = 1; i <= 10; i++) await walkBoard(`#/u06/inverse/${i}`);
 for (let i = 1; i <= 7; i++) await walkBoard(`#/alg/skills/board/${i}`);
@@ -442,6 +444,13 @@ for (const tab of ['summary','theory','labs']) {
   if (ct) { ct.value = 0.5; ct.dispatchEvent(new Event('input')); }
   note(!!mvt && mvt.querySelector('[role=status]').textContent.includes('נקודת לגרנז'), 'מעבדת לגרנז׳: c=5/2 לא זוהתה');
   scan('u11/labs אחרי שינוי');
+  for (const tab of ['summary','theory','labs']) { await go('#/u12/'+tab); scan('u12/'+tab); }
+  const rev = D().querySelector('[data-fn-lab="reveal"]'), nextBtn = rev?.querySelector('button.primary');
+  const dots = () => rev.querySelectorAll('svg circle').length, before = rev ? dots() : 0;
+  for (let i = 0; i < 6; i++) nextBtn?.click();
+  note(!!rev && nextBtn.disabled && dots() > before && rev.querySelector('[role=status]').textContent.replace(/[⁦⁩]/g, '').includes('7 מתוך 7'), 'חקירה הדרגתית: לא הגיעה לשלב 7 או שלא נוספו נקודות');
+  note(!!D().querySelector('[data-fn-lab="triple"]') && D().querySelectorAll('[data-fn-lab="triple"] svg').length >= 3, 'מעבדת f ונגזרותיה: חסרים גרפים');
+  scan('u12/labs אחרי שינוי');
   await go('#/u07/labs'); // הבדיקות שאחרי הבלוק הזה שייכות למעבדות של 07
 }
 {

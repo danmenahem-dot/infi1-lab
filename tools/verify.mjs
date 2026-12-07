@@ -425,6 +425,17 @@ const { THEOREMS } = await import('../js/data/theorem-boards.js');
 await checkFnList(THEOREMS, 10, 'יחידה 11 משפטים ולופיטל');
 for (const board of THEOREMS.filter(b=>b.level>=3))
   board.steps.some(step=>step.trap?.check?.() && step.trap?.marks?.length) ? good() : bad(board.id + ': חסרה מלכודת מסומנת ומאומתת');
+const { INVESTIGATION } = await import('../js/data/investigation-boards.js');
+await checkFnList(INVESTIGATION, 10, 'יחידה 12 חקירת פונקציות');
+for (const board of INVESTIGATION.filter(b=>b.level>=3))
+  board.steps.some(step=>step.trap?.check?.() && step.trap?.marks?.length) ? good() : bad(board.id + ': חסרה מלכודת מסומנת ומאומתת');
+{ const { STUDIES, STAGES } = await import('../js/pages/investigation.js').catch(() => ({}));
+  if (STUDIES) for (const s of STUDIES) {
+    const h = 1e-5, d = (fn, x) => (fn(x + h) - fn(x - h))/(2*h);
+    s.text.length === STAGES.length ? good() : bad(s.tex + ': מספר שלבים שגוי');
+    [-2.7, -1.3, 0.4, 1.7, 2.9].every(x => Math.abs(d(s.f, x) - s.df(x)) < 1e-4 && Math.abs(d(s.df, x) - s.d2(x)) < 1e-4) ? good() : bad(s.tex + ': נגזרות שגויות');
+    s.zeros.every(z => Math.abs(s.f(z)) < 1e-9) && s.ext.every(([x]) => Math.abs(s.df(x)) < 1e-9) && s.infl.every(x => Math.abs(s.d2(x)) < 1e-9) ? good() : bad(s.tex + ': נקודות מיוחדות שגויות');
+  } }
 { const { GROWTH } = await import('../js/pages/theorems.js').catch(() => ({}));
   if (GROWTH) { const at = x => GROWTH.map(g => g.f(x)); [20, 50, 100].every(x => at(x).every((v, i, a) => i === 0 || a[i-1] < v)) ? good() : bad('מעבדת קצבי הגידול: הסדר שגוי'); } }
 { const { deltaWorks } = await import('../js/pages/function-limits.js').catch(() => ({}));

@@ -20,10 +20,11 @@ import { FUNCTION_LIMITS } from '../js/data/function-limit-boards.js';
 import { CONTINUITY } from '../js/data/continuity-boards.js';
 import { DERIVATIVES } from '../js/data/derivative-boards.js';
 import { THEOREMS } from '../js/data/theorem-boards.js';
+import { INVESTIGATION } from '../js/data/investigation-boards.js';
 
 export const INK_BANKS = {
   '01': FOUNDATIONS, '02': SEQUENCE_BOARDS, '03': BOARDS, '04': DEF_BOARDS,
-  '05': [...FN_DOMAIN, ...FN_IMAGE], '06': [...FN_INJECTIVE, ...FN_EXTENSIONS, ...FN_COMPOSITION, ...FN_INVERSE], '07': FUNCTION_BEHAVIOR, '08': FUNCTION_LIMITS, '09': CONTINUITY, '10': DERIVATIVES, '11': THEOREMS, 'אלגברה': FRACTIONS, 'מיומנויות': ALGEBRA_SKILLS,
+  '05': [...FN_DOMAIN, ...FN_IMAGE], '06': [...FN_INJECTIVE, ...FN_EXTENSIONS, ...FN_COMPOSITION, ...FN_INVERSE], '07': FUNCTION_BEHAVIOR, '08': FUNCTION_LIMITS, '09': CONTINUITY, '10': DERIVATIVES, '11': THEOREMS, '12': INVESTIGATION, 'אלגברה': FRACTIONS, 'מיומנויות': ALGEBRA_SKILLS,
 };
 
 function keys(tex) {
