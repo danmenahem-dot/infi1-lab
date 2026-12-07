@@ -5,6 +5,7 @@ import { FN_INJECTIVE } from '../data/fn-injective.js';
 import { FN_EXTENSIONS } from '../data/fn-mappings-boards.js';
 import { horizontalLab, ontoLab, personalAlgebra } from './mapping-labs.js';
 import { compositionPage } from './composition.js';
+import { inversePage } from './inverse.js';
 import { mappingExtensions, machinesLab, inverseLab, parityLab } from './mapping-extensions.js';
 
 const r = String.raw;
@@ -36,13 +37,13 @@ export function ontoTheory() {
     box('intu',r`הריבוע על \(\mathbb R\) נותן רק פלטים אי־שליליים. אם \(Y=\mathbb R\), הפלט \(-1\) חסר. אם משנים את היעד ל־ \([0,\infty)\), לכל פלט ביעד יש הקלט \(x=\sqrt y\), ולכן הפונקציה על. תחום ההגדרה נשאר \(\mathbb R\), ולכן \(1\) וגם \(-1\) ממשיכים לתת אותו פלט.`));
 }
 
-const TABS = [['summary','חד־חד־ערכיות'],['onto','פונקציה על'],['extensions','זוגיות, הרכבה והופכית'],['compose','הרכבת פונקציות'],['board','לוח חי'],['which','איזה כלי?'],['lab','מעבדות'],['algebra','אלגברה אישית']];
+const TABS = [['summary','חד־חד־ערכיות'],['onto','פונקציה על'],['extensions','זוגיות, הרכבה והופכית'],['compose','הרכבת פונקציות'],['inverse','פונקציה הפוכה'],['board','לוח חי'],['which','איזה כלי?'],['lab','מעבדות'],['algebra','אלגברה אישית']];
 
 export function page(app, tab, arg) {
   const current=TABS.some(([key])=>key===tab)?tab:'summary';
   app.append(h('div',{class:'note'},'יחידה 06'),h('h1',{},'חד־חד־ערכיות ופונקציה על'),tabsNav('#/u06',TABS,current));
   const parts={summary:injectiveTheory,onto:()=>h('div',{},ontoTheory(),ontoLab()),which:()=>whichPage(MAPPING_TOOLS,'#/u06/which',arg),
-    extensions:mappingExtensions,compose:()=>compositionPage(arg),lab:()=>h('div',{},horizontalLab(),ontoLab(),parityLab(),machinesLab(),inverseLab()),algebra:personalAlgebra,
+    extensions:mappingExtensions,compose:()=>compositionPage(arg),inverse:()=>inversePage(arg),lab:()=>h('div',{},horizontalLab(),ontoLab(),parityLab(),machinesLab(),inverseLab()),algebra:personalAlgebra,
     board:()=>boardPage([...FN_INJECTIVE,...FN_EXTENSIONS],'#/u06/board',arg,'זהו תחילה איזו טענה צריך להוכיח ועל איזה תחום. ״נסה לבד״ מציג שאלת חשיבה בכל צעד.')};
   app.append(parts[current]());
   return 'יחידה 06 · '+TABS.find(([key])=>key===current)[1];

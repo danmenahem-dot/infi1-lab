@@ -398,6 +398,8 @@ await checkFnList(FN_INJECTIVE, 23, 'יחידה 06 חד־חד־ערכיות');
 await checkFnList(FN_EXTENSIONS, 10, 'יחידה 06 זוגיות, הרכבה והופכית');
 const { FN_COMPOSITION } = await import('../js/data/composition-boards.js');
 await checkFnList(FN_COMPOSITION, 4, 'יחידה 06 הרכבת פונקציות');
+const { FN_INVERSE } = await import('../js/data/inverse-boards.js');
+await checkFnList(FN_INVERSE, 4, 'יחידה 06 פונקציה הפוכה');
 { const { PAIRS, runPair } = await import('../js/pages/composition.js').catch(() => ({}));
   if (PAIRS) { runPair(PAIRS[1], 2).y === 1/3 && runPair(PAIRS[1], 1).stop === 'outer' && runPair(PAIRS[4], 10).stop === 'outer' && Math.abs(runPair(PAIRS[4], 3).y - 1/(Math.SQRT2-3)) < 1e-12 && runPair(PAIRS[4], 0).stop === 'inner' ? good() : bad('מעבדת ההרכבה: מצב שגוי'); } }
 const { BEHAVIOR_TOOLS, FUNCTION_BEHAVIOR } = await import('../js/data/function-behavior-boards.js');

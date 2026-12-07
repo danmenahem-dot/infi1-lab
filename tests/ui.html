@@ -105,15 +105,16 @@ await go('#/u03/board/2');
   note(D().querySelector('.frame-main[data-step="3"] [data-k="leading-ratio"]') &&
     D().querySelector('.frame-main[data-step="4"] annotation').textContent.includes(String.raw`}{1+\frac{2n}{n^4}}`), 'שורת הפיצול מראה את המנה לפני צמצומה לאחת');
   note([...D().querySelectorAll('.board .bl')].every(row => ink().filter(path => path.dataset.inkRow === row.dataset.i).length <= 2), 'לוח הייחוס: עד שני סימוני עט לצעד');
-  note(ink().filter(path => !['under', 'frame'].includes(path.dataset.inkType)).every(path => {
+  const offCenter = ink().filter(path => !['under', 'frame'].includes(path.dataset.inkType)).filter(path => {
     const term = D().querySelector(`.board .math .katex-html [data-k="${path.dataset.inkAnchor}"]`);
     const target = (term.querySelector(':scope > .mord > .mfrac > .vlist-t') || term).getBoundingClientRect();
     const mark = path.getBoundingClientRect();
-    const centered = Math.abs(mark.left + mark.width / 2 - target.left - target.width / 2) < 5 &&
-      Math.abs(mark.top + mark.height / 2 - target.top - target.height / 2) < 5;
-    return centered && (path.dataset.inkType !== 'circle' ||
-      mark.left <= target.left && mark.right >= target.right && mark.top <= target.top && mark.bottom >= target.bottom);
-  }), `לוח הייחוס: הסימונים ממורכזים על האיברים ברוחב ${W().innerWidth}`);
+    const dx = mark.left + mark.width / 2 - target.left - target.width / 2, dy = mark.top + mark.height / 2 - target.top - target.height / 2;
+    path.dataset.offset = `dx=${dx.toFixed(1)} dy=${dy.toFixed(1)}`;
+    return !(Math.abs(dx) < 5 && Math.abs(dy) < 5 && (path.dataset.inkType !== 'circle' ||
+      mark.left <= target.left && mark.right >= target.right && mark.top <= target.top && mark.bottom >= target.bottom));
+  }).map(path => `${path.dataset.inkType}:${path.dataset.inkAnchor} ${path.dataset.offset}`);
+  note(!offCenter.length, `לוח הייחוס: הסימונים ממורכזים על האיברים ברוחב ${W().innerWidth}${offCenter.length ? ' — ' + offCenter.join(', ') : ''}`);
   btn('אלגברה מפורטת').click();
   note(D().querySelectorAll('.frame-detail > .math .katex').length>=8, 'שורות הביניים נכתבות על הלוח במצב מפורט');
   if (mobile) scanFormulas(D(), 'לוח הייחוס: כל שורות הביניים', true);
@@ -341,6 +342,7 @@ for (let i = 1; i <= LIMIT_BANK.length; i++) await walkBoard(`#/u03/board/${i}`)
 for (let i = 1; i <= DEF_BOARDS.length; i++) await walkBoard(`#/u04/board/${i}`);
 for (let i = 1; i <= FUNCTION_BEHAVIOR.length; i++) await walkBoard(`#/u07/board/${i}`);
 for (let i = 1; i <= 4; i++) await walkBoard(`#/u06/compose/${i}`);
+for (let i = 1; i <= 10; i++) await walkBoard(`#/u06/inverse/${i}`);
 for (let i = 1; i <= 7; i++) await walkBoard(`#/alg/skills/board/${i}`);
 await walkBoard('#/u03/board/demo');
 for (let i = 1; i <= 10; i++) await walkBoard(`#/alg/fractions/board/${i}`);
@@ -373,7 +375,7 @@ await walkWhich('#/u03/which', TOOL_ITEMS);
 await walkWhich('#/u01/which', FOUND_ITEMS);
 if (DEF_ITEMS.length) await walkWhich('#/u04/which', DEF_ITEMS);
 await walkWhich('#/u05/which', DOMAIN_TOOLS);
-for(const tab of ['summary','onto','extensions','compose']) {
+for(const tab of ['summary','onto','extensions','compose','inverse']) {
   await go('#/u06/'+tab);
   scan('u06/'+tab);
 }

@@ -12,13 +12,14 @@ import { FN_IMAGE } from '../js/data/fn-image-boards.js';
 import { FN_INJECTIVE } from '../js/data/fn-injective.js';
 import { FN_EXTENSIONS } from '../js/data/fn-mappings-boards.js';
 import { FN_COMPOSITION } from '../js/data/composition-boards.js';
+import { FN_INVERSE } from '../js/data/inverse-boards.js';
 import { ALGEBRA_SKILLS } from '../js/data/algebra-skills.js';
 import { FRACTIONS } from '../js/data/fractions.js';
 import { FUNCTION_BEHAVIOR } from '../js/data/function-behavior-boards.js';
 
 export const INK_BANKS = {
   '01': FOUNDATIONS, '02': SEQUENCE_BOARDS, '03': BOARDS, '04': DEF_BOARDS,
-  '05': [...FN_DOMAIN, ...FN_IMAGE], '06': [...FN_INJECTIVE, ...FN_EXTENSIONS, ...FN_COMPOSITION], '07': FUNCTION_BEHAVIOR, 'אלגברה': FRACTIONS, 'מיומנויות': ALGEBRA_SKILLS,
+  '05': [...FN_DOMAIN, ...FN_IMAGE], '06': [...FN_INJECTIVE, ...FN_EXTENSIONS, ...FN_COMPOSITION, ...FN_INVERSE], '07': FUNCTION_BEHAVIOR, 'אלגברה': FRACTIONS, 'מיומנויות': ALGEBRA_SKILLS,
 };
 
 function keys(tex) {
