@@ -9,6 +9,10 @@ import * as defs from './pages/defs.js';
 import * as functions from './pages/functions.js';
 import * as mappings from './pages/mappings.js';
 import * as behavior from './pages/function-behavior.js';
+import * as fnLimits from './pages/function-limits.js';
+import * as continuity from './pages/continuity.js';
+import * as derivatives from './pages/derivatives.js';
+import * as theorems from './pages/theorems.js';
 import { FOUNDATIONS } from './data/found-boards.js';
 import { SEQUENCE_BOARDS } from './data/sequence-boards.js';
 import { LIMIT_BANK } from './data/seq-limits.js';
@@ -18,6 +22,10 @@ import { FN_IMAGE } from './data/fn-image-boards.js';
 import { FN_INJECTIVE } from './data/fn-injective.js';
 import { FN_EXTENSIONS } from './data/fn-mappings-boards.js';
 import { FUNCTION_BEHAVIOR } from './data/function-behavior-boards.js';
+import { FUNCTION_LIMITS } from './data/function-limit-boards.js';
+import { CONTINUITY } from './data/continuity-boards.js';
+import { DERIVATIVES } from './data/derivative-boards.js';
+import { THEOREMS } from './data/theorem-boards.js';
 
 if (window.MathfieldElement) window.MathfieldElement.soundsDirectory = null;   // בלי צלילי מקלדת
 
@@ -31,8 +39,8 @@ const UNITS = [
   ['04', 'הוכחות גבול וסדרות רקורסיביות', '#/u04/summary', DEF_BOARDS.length, 16, 'תיאוריה, ארגז כלים, לוח חי, מאמן ומעבדות ε–N וקורי עכביש'],
   ['05', 'פונקציות, תחום הגדרה ותמונה', '#/u05/summary', FN_DOMAIN.length + FN_IMAGE.length, 37, '37 לוחות, שיטת הנחש ומעבדות פונקציות'],
   ['06', 'חד־חד־ערכיות, על, זוגיות, הרכבה והופכית', '#/u06/summary', FN_INJECTIVE.length+FN_EXTENSIONS.length, 33, 'נקודת ההמשך שלי: פונקציה על'],
-  ['07', 'חסימות, מונוטוניות, מחזוריות וגרפים', '#/u07/summary', FUNCTION_BEHAVIOR.length, 13, 'תיאוריה, לוח חי ומעבדות', 'בבנייה'], ['08', 'גבולות של פונקציות'], ['09', 'רציפות ואי־רציפות'],
-  ['10', 'הגדרת הנגזרת וכללי גזירה'], ['11', 'משפטי החשבון הדיפרנציאלי ולופיטל'], ['12', 'חקירת פונקציות ובעיות קיצון'],
+  ['07', 'חסימות, מונוטוניות, מחזוריות וגרפים', '#/u07/summary', FUNCTION_BEHAVIOR.length, 13, 'תיאוריה, לוח חי ומעבדות', 'בבנייה'], ['08', 'גבולות של פונקציות', '#/u08/summary', FUNCTION_LIMITS.length, 15, 'תיאוריה, לוח חי ומעבדת ε–δ', 'בבנייה'], ['09', 'רציפות ואי־רציפות', '#/u09/summary', CONTINUITY.length, 10, 'תיאוריה, לוח חי, פרמטרים וחצייה', 'בבנייה'],
+  ['10', 'הגדרת הנגזרת וכללי גזירה', '#/u10/summary', DERIVATIVES.length, 14, 'תיאוריה, לוח חי, מיתר ומשיק, שרשרת', 'בבנייה'], ['11', 'משפטי החשבון הדיפרנציאלי ולופיטל', '#/u11/summary', THEOREMS.length, 12, 'תיאוריה, לוח חי, משיק מקביל למיתר, קצבי גידול', 'בבנייה'], ['12', 'חקירת פונקציות ובעיות קיצון'],
   ['13', 'אינטגרלים לא מסוימים'], ['14', 'שברים רציונליים ואינטגרציה טריגונומטרית'], ['15', 'אינטגרל מסוים ויישומים'],
 ];
 const ALG = [
@@ -98,6 +106,10 @@ function route() {
   else if (id === 'u05') title = functions.page(app, a, b);
   else if (id === 'u06') title = mappings.page(app, a, b);
   else if (id === 'u07') title = behavior.page(app, a, b);
+  else if (id === 'u08') title = fnLimits.page(app, a, b);
+  else if (id === 'u09') title = continuity.page(app, a, b);
+  else if (id === 'u10') title = derivatives.page(app, a, b);
+  else if (id === 'u11') title = theorems.page(app, a, b);
   else if (id === 'alg' && a === 'fractions') title = frac.page(app, b, c);
   else if (id === 'alg' && a === 'skills') title = skills.page(app, b, c);
   else if (id === 'alg') { algZone(); title = 'אלגברה'; }

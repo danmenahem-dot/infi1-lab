@@ -404,6 +404,32 @@ await checkFnList(FN_INVERSE, 4, 'יחידה 06 פונקציה הפוכה');
   if (PAIRS) { runPair(PAIRS[1], 2).y === 1/3 && runPair(PAIRS[1], 1).stop === 'outer' && runPair(PAIRS[4], 10).stop === 'outer' && Math.abs(runPair(PAIRS[4], 3).y - 1/(Math.SQRT2-3)) < 1e-12 && runPair(PAIRS[4], 0).stop === 'inner' ? good() : bad('מעבדת ההרכבה: מצב שגוי'); } }
 const { BEHAVIOR_TOOLS, FUNCTION_BEHAVIOR } = await import('../js/data/function-behavior-boards.js');
 await checkFnList(FUNCTION_BEHAVIOR, 13, 'יחידה 07 חסמים ומונוטוניות');
+const { FUNCTION_LIMITS } = await import('../js/data/function-limit-boards.js');
+await checkFnList(FUNCTION_LIMITS, 9, 'יחידה 08 גבולות של פונקציות');
+for (const board of FUNCTION_LIMITS.filter(b=>b.level>=3))
+  board.steps.some(step=>step.trap?.check?.() && step.trap?.marks?.length) ? good() : bad(board.id + ': חסרה מלכודת מסומנת ומאומתת');
+const { CONTINUITY } = await import('../js/data/continuity-boards.js');
+await checkFnList(CONTINUITY, 9, 'יחידה 09 רציפות');
+for (const board of CONTINUITY.filter(b=>b.level>=3))
+  board.steps.some(step=>step.trap?.check?.() && step.trap?.marks?.length) ? good() : bad(board.id + ': חסרה מלכודת מסומנת ומאומתת');
+{ const { bisect } = await import('../js/pages/continuity.js').catch(() => ({}));
+  if (bisect) { const rows = bisect(x => x**3 + x - 1, 0, 1, 30), last = rows.at(-1);
+    last.hi - last.lo < 1e-8 && Math.abs(last.m - 0.6823278038) < 1e-7 ? good() : bad('מעבדת החצייה: שורש שגוי'); } }
+const { DERIVATIVES } = await import('../js/data/derivative-boards.js');
+await checkFnList(DERIVATIVES, 10, 'יחידה 10 נגזרות');
+for (const board of DERIVATIVES.filter(b=>b.level>=3))
+  board.steps.some(step=>step.trap?.check?.() && step.trap?.marks?.length) ? good() : bad(board.id + ': חסרה מלכודת מסומנת ומאומתת');
+{ const { chainRates } = await import('../js/pages/derivatives.js').catch(() => ({}));
+  if (chainRates) { const c = chainRates(0.3, 1e-5); Math.abs(c.dy - c.predicted) < 1e-8 && Math.abs(c.du - 3e-5) < 1e-12 ? good() : bad('מעבדת השרשרת: חיזוי שגוי'); } }
+const { THEOREMS } = await import('../js/data/theorem-boards.js');
+await checkFnList(THEOREMS, 10, 'יחידה 11 משפטים ולופיטל');
+for (const board of THEOREMS.filter(b=>b.level>=3))
+  board.steps.some(step=>step.trap?.check?.() && step.trap?.marks?.length) ? good() : bad(board.id + ': חסרה מלכודת מסומנת ומאומתת');
+{ const { GROWTH } = await import('../js/pages/theorems.js').catch(() => ({}));
+  if (GROWTH) { const at = x => GROWTH.map(g => g.f(x)); [20, 50, 100].every(x => at(x).every((v, i, a) => i === 0 || a[i-1] < v)) ? good() : bad('מעבדת קצבי הגידול: הסדר שגוי'); } }
+{ const { deltaWorks } = await import('../js/pages/function-limits.js').catch(() => ({}));
+  if (deltaWorks) { const lin = { f: x => 3*x + 1, a: 2, L: 7 };
+    deltaWorks(lin, 1, 1/3 - 1e-9).ok && !deltaWorks(lin, 1, 0.5).ok ? good() : bad('מעבדת ε–δ: בדיקת δ שגויה'); } }
 for (const board of FUNCTION_BEHAVIOR.filter(b=>b.level>=3))
   board.steps.some(step=>step.trap?.check && step.trap?.marks?.length) ? good() : bad(board.id + ': חסרה מלכודת מסומנת ומאומתת');
 {

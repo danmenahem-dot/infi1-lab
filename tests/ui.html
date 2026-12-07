@@ -26,6 +26,10 @@ import { DEF_BOARDS } from '../js/data/def-boards.js';
 import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { DOMAIN_TOOLS, MAPPING_TOOLS } from '../js/data/fn-trainer.js';
 import { BEHAVIOR_TOOLS, FUNCTION_BEHAVIOR } from '../js/data/function-behavior-boards.js';
+import { FUNCTION_LIMITS } from '../js/data/function-limit-boards.js';
+import { CONTINUITY } from '../js/data/continuity-boards.js';
+import { DERIVATIVES } from '../js/data/derivative-boards.js';
+import { THEOREMS } from '../js/data/theorem-boards.js';
 const f = document.getElementById('f'), log = document.getElementById('log'), sum = document.getElementById('sum');
 const BAD = /\[object|undefined|NaN|\bnull\b/;
 const SPOKEN_N = /(?<![\p{L}\p{M}])אן(?![\p{L}\p{M}])/u;
@@ -77,9 +81,11 @@ function badMinus() {
 async function go(hash) { W().location.hash = hash; await wait(350); }
 const btn = (label, root = D()) => [...root.querySelectorAll('button')].find(b => b.textContent.trim() === label);
 
+// חריגה בקוד הבדיקה עצמו: מוצגת בסיכום, כדי שריצה שנעצרה לא תיראה כ״רץ…״
+for (const ev of ['error', 'unhandledrejection']) window.addEventListener(ev, e => { sum.textContent = `הבדיקה נעצרה ב־${f.contentWindow?.location.hash}: ${e.message ?? e.reason}`; });
 await new Promise(r => f.complete || f.contentDocument?.readyState === 'complete' ? r() : f.addEventListener('load', r, { once: true }));
 await wait(800);
-W().addEventListener('error', e => note(false, `שגיאת JS: ${e.message}`));
+W().addEventListener('error', e => note(false, `שגיאת JS ב־${W().location.hash}: ${e.message}`));
 W().addEventListener('unhandledrejection', e => note(false, `שגיאת JS: ${e.reason}`));
 if (mobile) note(W().innerWidth === 375, 'רוחב בדיקת הטלפון חייב להיות 375');
 
@@ -341,6 +347,10 @@ for (let i = 1; i <= SEQUENCE_BOARDS.length; i++) await walkBoard(`#/u02/board/$
 for (let i = 1; i <= LIMIT_BANK.length; i++) await walkBoard(`#/u03/board/${i}`);
 for (let i = 1; i <= DEF_BOARDS.length; i++) await walkBoard(`#/u04/board/${i}`);
 for (let i = 1; i <= FUNCTION_BEHAVIOR.length; i++) await walkBoard(`#/u07/board/${i}`);
+for (let i = 1; i <= FUNCTION_LIMITS.length; i++) await walkBoard(`#/u08/board/${i}`);
+for (let i = 1; i <= CONTINUITY.length; i++) await walkBoard(`#/u09/board/${i}`);
+for (let i = 1; i <= DERIVATIVES.length; i++) await walkBoard(`#/u10/board/${i}`);
+for (let i = 1; i <= THEOREMS.length; i++) await walkBoard(`#/u11/board/${i}`);
 for (let i = 1; i <= 4; i++) await walkBoard(`#/u06/compose/${i}`);
 for (let i = 1; i <= 10; i++) await walkBoard(`#/u06/inverse/${i}`);
 for (let i = 1; i <= 7; i++) await walkBoard(`#/alg/skills/board/${i}`);
@@ -397,6 +407,42 @@ await go('#/alg/skills/learn');scan('alg/skills/learn');
 for (const tab of ['summary','theory','labs']) {
   await go('#/u07/'+tab);
   scan('u07/'+tab);
+}
+for (const tab of ['summary','theory','labs']) {
+  await go('#/u08/'+tab);
+  scan('u08/'+tab);
+}
+{
+  const eps = D().querySelector('[data-fn-lab="eps-delta"]'), d = eps?.querySelectorAll('input[type=range]')[1];
+  if (d) { d.value = 1.4; d.dispatchEvent(new Event('input')); }
+  note(eps?.querySelector('[role=status]').textContent.includes('גדול מדי'), 'מעבדת ε–δ: δ גדול לא נפסל');
+  if (d) { d.value = 0.3; d.dispatchEvent(new Event('input')); }
+  note(eps?.querySelector('[role=status]').textContent.includes('מתאים'), 'מעבדת ε–δ: δ קטן לא התקבל');
+  scan('u08/labs אחרי שינוי');
+}
+for (const tab of ['summary','theory','labs']) {
+  await go('#/u09/'+tab);
+  scan('u09/'+tab);
+}
+{
+  const par = D().querySelector('[data-fn-lab="parameter-fix"]'), a = par?.querySelector('input[type=range]');
+  if (a) { a.value = 3; a.dispatchEvent(new Event('input')); }
+  note(!!par && par.querySelector('[role=status]').textContent.includes('נפגשים'), 'מעבדת פרמטר: a=3 לא נותן רציפות');
+  const bis = D().querySelector('[data-fn-lab="bisection"]');
+  for (let k = 0; k < 3; k++) bis?.querySelector('button')?.click();
+  note(!!bis && bis.querySelector('[role=status]').textContent.includes('צעד 3'), 'מעבדת חצייה: הצעד לא התקדם');
+  scan('u09/labs אחרי שינוי');
+  for (const tab of ['summary','theory','labs']) { await go('#/u10/'+tab); scan('u10/'+tab); }
+  const sec = D().querySelector('[data-fn-lab="secant"]'), hs = sec?.querySelector('input[type=range]');
+  if (hs) { hs.value = 0.01; hs.dispatchEvent(new Event('input')); }
+  note(!!sec && sec.querySelector('[role=status]').textContent.split('ההפרש:')[1].includes('0.01'), 'מעבדת המיתר: ב־h=0.01 ההפרש צריך להיות 0.01');
+  scan('u10/labs אחרי שינוי');
+  for (const tab of ['summary','theory','labs']) { await go('#/u11/'+tab); scan('u11/'+tab); }
+  const mvt = D().querySelector('[data-fn-lab="mvt"]'), ct = mvt?.querySelector('input[type=range]');
+  if (ct) { ct.value = 0.5; ct.dispatchEvent(new Event('input')); }
+  note(!!mvt && mvt.querySelector('[role=status]').textContent.includes('נקודת לגרנז'), 'מעבדת לגרנז׳: c=5/2 לא זוהתה');
+  scan('u11/labs אחרי שינוי');
+  await go('#/u07/labs'); // הבדיקות שאחרי הבלוק הזה שייכות למעבדות של 07
 }
 {
   const lab = key => D().querySelector(`[data-fn-lab="${key}"]`);

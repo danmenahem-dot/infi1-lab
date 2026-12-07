@@ -422,11 +422,17 @@ export function liveBoard(ex) {
   }
 
   board.append(ink);
-  let lastSize = '';
+  let lastSize = '', prevSize = '';
   const refit = () => { fit(); if (!animating) redrawInk(); };
   const resize = new ResizeObserver(() => {
     const size = board.clientWidth + ':' + getComputedStyle(board).fontSize;
-    if (size !== lastSize) { lastSize = size; refit(); }
+    if (size === lastSize) { if (!animating) redrawInk(); return; }
+    // התאמת הגודל משנה את גובה הדף, פס הגלילה מופיע ונעלם, והרוחב קופץ בין שני ערכים.
+    // בקפיצה חוזרת מתאימים רק לרוחב הצר, שמתאים גם לרחב, וכך הלולאה נעצרת
+    const pingPong = size === prevSize, narrower = parseFloat(size) < parseFloat(lastSize);
+    prevSize = lastSize; lastSize = size;
+    // ההתאמה נדחית לפריים הבא: שינוי גודל בתוך ההתראה עצמה יוצר את שגיאת ResizeObserver loop
+    if (!pingPong || narrower) requestAnimationFrame(refit);
     else if (!animating) redrawInk();
   });
   resize.observe(board);
