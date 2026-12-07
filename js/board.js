@@ -436,10 +436,12 @@ export function liveBoard(ex) {
     else if (!animating) redrawInk();
   });
   resize.observe(board);
-  document.fonts.addEventListener('loadingdone', refit);
+  // טעינת גופני KaTeX משנה את מידות הנוסחאות. מציירים מחדש גם באמצע אנימציה, אחרת הסימונים נשארים במקום הישן עד סופה
+  const refont = () => { fit(); redrawInk(); };
+  document.fonts.addEventListener('loadingdone', refont);
   window.addEventListener('hashchange', () => {
     resize.disconnect();
-    document.fonts.removeEventListener('loadingdone', refit);
+    document.fonts.removeEventListener('loadingdone', refont);
   }, { once: true });
   const kinds = [...new Set(steps.map(x => x.kind))];
   const root = h('div', { class: 'live' },

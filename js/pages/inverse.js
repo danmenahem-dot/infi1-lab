@@ -30,13 +30,13 @@ export function inverseTrackLab() {
     const ya = p.f(p.a), yb = p.f(p.b);
     layer.append(line(lo, lo, hi, hi, { stroke: 'var(--dim)', 'stroke-dasharray': '6 5' }),
       curve(p.f, p.a, p.b),
-      curve(p.inv, Math.min(ya, yb), Math.max(ya, yb)),
+      Object.assign(curve(p.inv, Math.min(ya, yb), Math.max(ya, yb)), { style: 'stroke: var(--op-bound)' }),
       line(x, y, y, x, { stroke: 'var(--acc)', 'stroke-dasharray': '3 4' }),
       point(x, y), point(y, x, true));
     trace.replaceChildren(
       h('p', {}, 'על f: הקלט ', valueText(x), ' נותן ', valueText(y), '. הנקודה ', ltr(`(${fmt(x)}, ${fmt(y)})`), '.'),
       h('p', {}, 'על ההופכית: הקלט ', valueText(y), ' מחזיר ', valueText(p.inv(y)), '. הנקודה ', ltr(`(${fmt(y)}, ${fmt(x)})`), ', כלומר הקואורדינטות התחלפו.'),
-      h('p', { class: 'note' }, 'הקו המקווקו בין שתי הנקודות ניצב לאלכסון y=x, והאלכסון חוצה אותו באמצע: זה השיקוף.'));
+      h('p', { class: 'note' }, 'כחול: f. ורוד: ההופכית. הקו המקווקו בין שתי הנקודות ניצב לאלכסון y=x, והאלכסון חוצה אותו באמצע: זה השיקוף.'));
   };
   pick.addEventListener('change', draw); t.input.addEventListener('input', draw); draw();
   return card('inverse-track', 'מעקב אחרי נקודה ואחרי השתקפותה', pick, formula, t.el, graph, trace);

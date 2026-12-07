@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>אבחון מירכוז סימוני עט</title>
+<!-- מודד את סטיית הסימונים בלוח הייחוס מיד אחרי ההקלקות (כמו ui.html) ושוב אחרי שהאנימציה הסתיימה -->
+<style>html,body{margin:0}iframe{border:0;width:100%;height:520px}</style>
+<pre id="out">רץ…</pre>
+<iframe id="f" src="../index.html?test=1#/"></iframe>
+<script type="module">
+const f = document.getElementById('f'); if (new URLSearchParams(location.search).get('w')) f.style.width = new URLSearchParams(location.search).get('w') + 'px';
+const out = document.getElementById('out');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await new Promise(r => f.contentDocument?.readyState === 'complete' ? r() : f.addEventListener('load', r, { once: true }));
+await wait(+(new URLSearchParams(location.search).get('delay') ?? 800));
+const D = () => f.contentDocument, btn = l => [...D().querySelectorAll('button')].find(b => b.textContent.trim() === l);
+const fontEvents = [];
+D().fonts.addEventListener('loadingdone', e => fontEvents.push(Math.round(performance.now()) + ':' + e.fontfaces.map(x => x.family).join('/')));
+f.contentWindow.location.hash = '#/u03/board/2'; await wait(350);
+const next = btn('צעד ←');
+for (let i = 0; i < 20 && !next.disabled; i++) next.click();
+await D().fonts.ready;
+const t0time = Math.round(performance.now());
+const measure = () => [...D().querySelectorAll('.board .ink path')].filter(p => !['under', 'frame'].includes(p.dataset.inkType)).map(p => {
+  const term = D().querySelector(`.board .math .katex-html [data-k="${p.dataset.inkAnchor}"]`);
+  const t = (term.querySelector(':scope > .mord > .mfrac > .vlist-t') || term).getBoundingClientRect(), m = p.getBoundingClientRect();
+  return `${p.dataset.inkAnchor} dx=${(m.left + m.width / 2 - t.left - t.width / 2).toFixed(1)} dy=${(m.top + m.height / 2 - t.top - t.height / 2).toFixed(1)}`;
+});
+const t0 = measure(), writing = D().querySelectorAll('.math.write').length, ghosts = D().querySelectorAll('.ghost').length;
+await wait(1500);
+out.textContent = JSON.stringify({ t0time, width: f.contentWindow.innerWidth, writing, ghosts, fontEvents, immediate: t0, settled: measure() });
+</script>

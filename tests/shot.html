@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>צילום מסך לביקורת</title>
+<!-- shot.html?h=<hash>&theme=dark&steps=all&click=<כפתור>&times=N : מצלמים עם chrome --headless --screenshot --virtual-time-budget -->
+<style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style>
+<iframe id="f" src="../index.html?test=1"></iframe>
+<script type="module">
+const q = new URLSearchParams(location.search), f = document.getElementById('f');
+if (q.get('w')) f.style.width = q.get('w') + 'px'; // בחלון headless הרוחב המינימלי גדול מ־375
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await new Promise(r => f.addEventListener('load', r, { once: true }));
+await wait(600);
+const D = () => f.contentDocument, btn = label => [...D().querySelectorAll('button')].find(b => b.textContent.trim() === label);
+if (q.get('theme')) D().documentElement.setAttribute('data-theme', q.get('theme'));
+f.contentWindow.location.hash = q.get('h'); await wait(600);
+if (q.get('level')) { btn(q.get('level'))?.click(); await wait(300); }
+if (q.has('steps')) { const next = btn('צעד ←'); for (let k = 0; k < 30 && next && !next.disabled; k++) { next.click(); await wait(400); } }
+if (q.get('click')) for (let k = 0; k < +(q.get('times') || 1); k++) { btn(q.get('click'))?.click(); await wait(200); }
+if (q.get('scroll')) D().querySelector(q.get('scroll'))?.scrollIntoView();
+await wait(1500);
+</script>

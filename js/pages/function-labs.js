@@ -6,7 +6,7 @@ const valueText = x => ltr(Number.isFinite(x) ? Math.round(x*100)/100 : x<0 ? 'â
 const card = (key, title, ...kids) => h('section', { class: 'card', 'data-fn-lab': key }, h('h2', {}, title), kids);
 const button = (label, onclick) => h('button', {class:'btn',type:'button',onclick}, label);
 const slider = (label,min,max,value,step=0.25) => {
-  const input=h('input',{type:'range',min,max,value,step,'aria-label':label});
+  const input=h('input',{type:'range',min,max,step,value,'aria-label':label});
   const output=h('output',{},valueText(value));
   input.addEventListener('input',()=>{output.textContent=valueText(+input.value);});
   return {input, el:h('label',{class:'slider'},label,input,output)};

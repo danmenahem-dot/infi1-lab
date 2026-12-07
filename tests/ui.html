@@ -47,7 +47,7 @@ function scan(where) {
   note(!SPOKEN_N.test(txt.normalize('NFD').replace(/\p{M}/gu, '')), `${where}: כתיב קריינות של המשתנה מופיע בטקסט הגלוי`);
   const mb = badMinus(); note(!mb.length, `${where}: מינוס בצד הלא נכון: "${mb[0]}"`);
   note(!m, `${where}: נמצא "${m && m[0]}" ליד: ${m ? txt.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ') : ''}`);
-  if (/u0[2356]/.test(where)) {
+  if (/u0[2-9]|u1[0-2]/.test(where)) {
     note(!D().querySelector('#app .katex-error'), `${where}: שגיאת KaTeX`);
     note(D().documentElement.scrollWidth <= W().innerWidth + 2, `${where}: גלישה אופקית של העמוד`);
   }
@@ -79,7 +79,8 @@ function badMinus() {
   }
   return out;
 }
-async function go(hash) { W().location.hash = hash; await wait(350); }
+const THEME = new URLSearchParams(location.search).get('theme');
+async function go(hash) { if (THEME) D().documentElement.setAttribute('data-theme', THEME); W().location.hash = hash; await wait(350); }
 const btn = (label, root = D()) => [...root.querySelectorAll('button')].find(b => b.textContent.trim() === label);
 
 // חריגה בקוד הבדיקה עצמו: מוצגת בסיכום, כדי שריצה שנעצרה לא תיראה כ״רץ…״
@@ -327,7 +328,7 @@ async function walkBoard(hash) {
     note(!!D().querySelector('.bl[data-i="1"]'), `${hash}: לא התקדם אחרי תשובה שקולה`);
     return;
   }
-  const choice = (hash.startsWith('#/u02/board/') ? SEQUENCE_BOARDS[i] : hash.startsWith('#/u03/board/') ? LIMIT_BANK[i] : hash.startsWith('#/u04/board/') ? DEF_BOARDS[i] : hash.startsWith('#/u07/board/') ? FUNCTION_BEHAVIOR[i] : null)?.steps[0].choice;
+  const choice = (hash.startsWith('#/u02/board/') ? SEQUENCE_BOARDS[i] : hash.startsWith('#/u03/board/') ? LIMIT_BANK[i] : hash.startsWith('#/u04/board/') ? DEF_BOARDS[i] : hash.startsWith('#/u07/board/') ? FUNCTION_BEHAVIOR[i] : hash.startsWith('#/u08/board/') ? FUNCTION_LIMITS[i] : hash.startsWith('#/u09/board/') ? CONTINUITY[i] : hash.startsWith('#/u10/board/') ? DERIVATIVES[i] : hash.startsWith('#/u11/board/') ? THEOREMS[i] : hash.startsWith('#/u12/board/') ? INVESTIGATION[i] : null)?.steps[0].choice;
   for (let k = 0; k < (choice ? 4 : 6); k++) { const hb = btn('רמז'); if (!hb || hb.disabled) break; hb.click(); await wait(60); }
   scan(`${hash} רמזים`);
   if (choice) {
