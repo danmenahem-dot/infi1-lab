@@ -1,6 +1,7 @@
 /* שורות הפתרון החי מתוך נתוני הלוח המלמד. מודול טהור, נבדק ב־tools/verify.mjs. */
 import { boardFrames, nestFrac } from "./board-flow.js";
 import { KINDS } from "./kinds.js";
+import { CHALK_FIX } from "./data/chalk-fix.js";
 
 export const CHALK_MACROS = {
   '\\k': '#2', '\\op': '#2',
@@ -45,8 +46,59 @@ function bodyOf(tex, key) {
 const keysOf = tex => [...tex.matchAll(/\\k\{([^}]+)\}\{/g)].map(m => m[1]);
 const RANK = { hl: 1, tz: 2, xo: 3, ans: 4 };
 
+// תיקוני גיר שלא נוגעים בלוח המלמד (ראו js/data/chalk-fix.js). תיקון שלא מצא שורה יחידה נרשם כאן, ו־verify נכשל עליו.
+export const CHALK_FIX_MISSES = [];
+
+function applyFix(id, rows, ops) {
+  rows = rows.slice();
+  const row = r => [r[0], nestFrac(r[1])];
+  for (const op of ops) {
+    if (op.end) { rows.push(...op.end.map(row)); continue; }
+    if (op.induction) { rows = inductionNotes(rows); continue; }
+    const hit = rows.flatMap((r, i) => r[1].includes(op.at) ? [i] : []);
+    if (hit.length !== 1) { CHALK_FIX_MISSES.push(`${id}: ${hit.length} שורות עם ״${op.at}״`); continue; }
+    const i = hit[0], add = (op.after || []).map(row);
+    const cur = op.drop ? [] : [[op.label ?? rows[i][0], op.tex != null ? nestFrac(op.tex) : rows[i][1]]];
+    rows.splice(i, 1, ...(op.before || []).map(row), ...cur, ...add);
+  }
+  return rows;
+}
+
+// התווית מ־KINDS לפי kind לא תמיד מתאימה לשורה: מסקנה ממשפט אינה ״לפי ההגדרה״, נגזרת אינה ״זהות מוכרת״, δ אינה ״גורם״
+function contextNote(note, tex) {
+  if (note === 'מסקנה לפי ההגדרה' && !/\\varepsilon|\\delta|N|M/.test(tex)) return 'מסקנה';
+  if (note === 'זהות מוכרת' && tex.includes("'")) return 'גזירה';
+  if (note === 'בחירת הגורם' && tex.includes('\\delta')) return 'בחירת δ';
+  return note;
+}
+
+// לוח אינדוקציה שכל שורותיו מתויגות ״אינדוקציה״: בסיס, הנחה, מה צריך להוכיח, צעד ומסקנה, לפי מקום השורה ותוכנה
+function inductionNotes(rows) {
+  const idx = rows.flatMap((r, i) => r[0] === 'אינדוקציה' ? [i] : []);
+  return rows.map((r, i) => {
+    const k = idx.indexOf(i);
+    if (k < 0) return r;
+    const hyp = /P\(k\):|^[A-Z]_k=|Q\(k\)=/.test(r[1]), goal = /\?/.test(r[1]);
+    const note = k === 0 ? 'בסיס האינדוקציה' : k === idx.length - 1 ? 'מסקנה מהאינדוקציה'
+      : hyp && goal ? 'הנחה ומה צריך להוכיח' : hyp ? 'הנחת האינדוקציה' : goal ? 'מה צריך להוכיח' : 'צעד האינדוקציה';
+    return [note, r[1]];
+  });
+}
+
+// הוכחה לפי ההגדרה (ε או M) נפתחת בכמת: שורה שנייה ״יהי ε>0״ או ״יהי M>0״, לפי הנוסח להגשה
+function openQuantifier(ex, rows) {
+  const m = /יהי \\\((\\varepsilon>0|M>0)\\\)/.exec(ex.formal || '');
+  return m ? [rows[0], ['פתיחה: יהי', m[1]], ...rows.slice(1)] : rows;   // המילה העברית בהערה, לא בתוך הנוסחה
+}
+
 export function chalkRows(ex) {
-  if (ex.rows) return ex.rows;   // תרגיל שנכתב ישירות לגיר
+  const fix = CHALK_FIX[ex.id];
+  if (ex.rows) return fix ? applyFix(ex.id, ex.rows, fix) : ex.rows;   // תרגיל שנכתב ישירות לגיר
+  const rows = openQuantifier(ex, baseRows(ex)).map(([n, t]) => [contextNote(n, t), t]);
+  return fix ? applyFix(ex.id, rows, fix) : rows;
+}
+
+function baseRows(ex) {
   // שורות הלוח: שורות ראשיות, ושורות ביניים שהלוח המלמד מסמן עליהן (עוגן) או מציג תמיד. כללים כלליים ומלכודות נשארים בחוץ.
   const frames = boardFrames({ ...ex, pen: true }, 'detail')
     .filter(f => f.type !== 'trap' && (f.type !== 'detail' || f.data?.onBoard || f.tex.includes('\\k{')));

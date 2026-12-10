@@ -184,7 +184,7 @@ export const DEF_LIMIT = [
         n => eq(Math.abs(Math.sqrt(n + 1) - Math.sqrt(n)), Math.sqrt(n + 1) - Math.sqrt(n)) && Math.sqrt(n + 1) > Math.sqrt(n),
         [[r`\sqrt{n+1}>\sqrt n\ \Rightarrow\ \sqrt{n+1}-\sqrt n>0`, 'השורש עולה, ולכן אפשר להסיר ערך מוחלט.']],
         ['למה אפשר להסיר את הערך המוחלט?', 'כי ההפרש חיובי.', 'כי תמיד אפשר להסיר ערך מוחלט.', 'ערך מוחלט של מספר שלילי משנה את הסימן. כאן ההפרש חיובי.']),
-      step('multiply', r`\sqrt{n+1}-\sqrt n=\frac{\left(\sqrt{n+1}-\sqrt n\right)\left(\sqrt{n+1}+\sqrt n\right)}{\sqrt{n+1}+\sqrt n}`, 'כפלנו ומחלקנו בצמוד.',
+      step('multiply', r`\sqrt{n+1}-\sqrt n=\frac{\left(\sqrt{n+1}-\sqrt n\right)\left(\sqrt{n+1}+\sqrt n\right)}{\sqrt{n+1}+\sqrt n}`, 'כפלנו וחילקנו בצמוד.',
         r`אי אפשר לפתור \(\sqrt{n+1}-\sqrt n<\varepsilon\) ישירות: שני השורשים גדלים והחיסור מסתיר את הגודל. כופלים ומחלקים באותו סכום חיובי, כך שהערך לא משתנה, והמונה מוכן לנוסחת הפרש ריבועים.`,
         'כפל בשבר ששווה לאחת שומר על הערך.', 'במונה מכפלה של הפרש וסכום.',
         n => eq(Math.sqrt(n + 1) - Math.sqrt(n), (Math.sqrt(n + 1) - Math.sqrt(n)) * (Math.sqrt(n + 1) + Math.sqrt(n)) / (Math.sqrt(n + 1) + Math.sqrt(n))),
@@ -267,7 +267,7 @@ export const DEF_LIMIT = [
   board(13, 5, 'שורש פחות n שואף לחצי', r`הוכיחו לפי ההגדרה: \(\displaystyle\lim_{n\to\infty}\left(\sqrt{n^2+n}-n\right)=\frac12\).`, r`\left|\sqrt{n^2+n}-n-\frac12\right|`,
     'הפרש שורש ואינדקס. כדי לנחש את הגבול מכפילים בצמוד, ומקבלים \\(\\frac12\\). אבל כאן צריך מרחק מהגבול, ולכן נדרש עוד שלב.',
     'כפל בצמוד ליצירת שבר, חישוב המרחק מ־ \\(\\frac12\\) בעזרת צמוד נוסף, הערכה מלמעלה בעזרת \\(S>2n\\), ומציאת N.', [
-      step('multiply', r`\sqrt{n^2+n}-n=\frac{\left(\sqrt{n^2+n}-n\right)\left(\sqrt{n^2+n}+n\right)}{\sqrt{n^2+n}+n}`, 'כפלנו ומחלקנו בצמוד.',
+      step('multiply', r`\sqrt{n^2+n}-n=\frac{\left(\sqrt{n^2+n}-n\right)\left(\sqrt{n^2+n}+n\right)}{\sqrt{n^2+n}+n}`, 'כפלנו וחילקנו בצמוד.',
         r`הפרש של שורש ו־ \(n\) אינו מאפשר לראות את הגודל. כופלים ומחלקים באותו סכום חיובי: הערך לא משתנה, והמונה מוכן לנוסחת הפרש ריבועים.`,
         'כפל בשבר ששווה לאחת שומר על הערך.', 'במונה מכפלה של הפרש וסכום.',
         n => eq(Math.sqrt(n * n + n) - n, (Math.sqrt(n * n + n) - n) * (Math.sqrt(n * n + n) + n) / (Math.sqrt(n * n + n) + n)),

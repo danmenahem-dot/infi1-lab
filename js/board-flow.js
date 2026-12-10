@@ -41,7 +41,7 @@ export function nestFrac(t) {
       const m = /^\\([a-zA-Z]+|.)/.exec(t.slice(i)); let cmd = m[0];
       const isFrac = /^\\[dt]?frac$/.test(cmd);
       if (pendingFrac) pendingFrac--;              // פקודה כארגומנט בודד של שבר
-      if (isFrac) { if (cmd === '\\frac' && inFrac()) cmd = '\\dfrac'; pendingFrac = 2; }
+      if (isFrac) { if (cmd === '\\frac' && (inFrac() || ctx.includes('s'))) cmd = '\\dfrac'; pendingFrac = 2; }   // גם שבר במעריך בגודל מלא (בקשת דן, 2026-12-10)
       out.push(cmd); i += m[0].length - 1; continue;
     }
     if (c === '^' || c === '_') { pendingScript = true; out.push(c); continue; }

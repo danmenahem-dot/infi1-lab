@@ -19,7 +19,7 @@ import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { KINDS } from '../js/kinds.js';
 import { boardFrames, inkPlan, nestFrac } from '../js/board-flow.js';
 import { auditBoard, INK_BANKS } from './ink-audit.mjs';
-import { chalkRows, applyChalk, CHALK_MACROS } from '../js/chalk-rows.js';
+import { chalkRows, applyChalk, CHALK_MACROS, CHALK_FIX_MISSES } from '../js/chalk-rows.js';
 import { CHALK_EXTRA, CHALK_CHECKS } from '../js/data/chalk-extra.js';
 import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
@@ -240,7 +240,7 @@ for (const mode of ['learn','detail']) {
     (mode!=='detail'||frames.some(frame=>frame.type==='detail'&&frame.step===3&&frame.tex.includes('(-1)^3')&&frame.data.what))
     ? good() : bad('יחידה 02 לוח 5: סדר איברים, פירוק האיבר השלישי או סימון לא מוזמן');
 }
-SEQUENCE_BOARDS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,4,5,4,4,5,5,5,5' ? good() : bad('בנק יחידה 02: עשר רמות לפי המפרט ועוד שש קשות');
+SEQUENCE_BOARDS.map(b => b.level).join() === '1,1,2,2,3,3,3,4,4,4,4,4,5,5,5,5' ? good() : bad('בנק יחידה 02: רמות לפי המפרט, e10 הורד לרמה 4 (ביקורת 2026-12-10)');
 for (let start = 0; start <= 8; start++) for (let end = start; end <= 10; end++) {
   const model = geometricWindow(start, end);
   model.count === end - start + 1 && model.sum === 3 ** (end + 1) - 3 ** start
@@ -533,18 +533,29 @@ for (const [inp, cur, st, want] of cases) {
     rows.length > 1 ? good() : bad(`פתרון חי ${unit}/${ex.id}: אין שורות`);
     for (const [, t] of rows) { try { katex.renderToString('\\displaystyle ' + t, { ...KC, macros: { ...CHALK_MACROS } }); good(); } catch (e) { bad(`פתרון חי ${unit}/${ex.id}: ${e.message.slice(0, 80)}`); } }
   }
-  for (const list of Object.values(CHALK_EXTRA)) for (const ex of list) for (const [, t] of ex.rows) {
+  for (const list of Object.values(CHALK_EXTRA)) for (const ex of list) for (const [, t] of chalkRows(ex)) {
     try { katex.renderToString('\\displaystyle ' + t, { ...KC, macros: { ...CHALK_MACROS } }); good(); } catch (e) { bad(`פתרון חי ${ex.id}: ${e.message.slice(0, 80)}`); }
   }
+  // מבנה הוכחה (ביקורת דן 2026-12-10): צעד אינדוקציה אחרי בסיס מוצג; הוכחה מההגדרה נפתחת בכמת ונסגרת בגרירה n>N ⇒
+  const all = [...Object.values(INK_BANKS).flat(), ...Object.values(CHALK_EXTRA).flat()];
+  for (const ex of all) {
+    const rows = chalkRows(ex), at = rows.findIndex(r => /אינדוקציה/.test(r[0]) && r[0] !== 'בסיס האינדוקציה');
+    at < 0 || rows.slice(0, at).some(r => r[0] === 'בסיס האינדוקציה') ? good() : bad(`פתרון חי ${ex.id}: אינדוקציה בלי בסיס`);
+    if (/יהי \\\((\\varepsilon|M)>0\\\)/.test(ex.formal || '')) {
+      rows[1]?.[0] === 'פתיחה: יהי' ? good() : bad(`פתרון חי ${ex.id}: חסר כמת בפתיחה`);
+      /n>N\\ \\Rightarrow/.test(rows.at(-1)[1]) ? good() : bad(`פתרון חי ${ex.id}: חסרה גרירה n>N ⇒ בסיום`);
+    }
+  }
+  CHALK_FIX_MISSES.length ? CHALK_FIX_MISSES.forEach(m => bad(`תיקון גיר: ${m}`)) : good();
   for (const [id, f, a, want] of CHALK_CHECKS)
     [1e-3, -1e-3, 1e-4].every(dx => Math.abs(f(a + dx) - want) < 1e-2) ? good() : bad(`פתרון חי ${id}: הגבול אינו ${want}`);
   applyChalk(String.raw`\frac{\k{a}{n^2}}{\k{b}{\op{x}{n^2}}}`, { a: 'xo', b: 'xo' }) === String.raw`\frac{\xo{n^2}}{\xo{{n^2}}}` ? good() : bad('applyChalk');
 }
 
-// שבר מקונן בלוח: הפנימי ב־\dfrac, שבר במעריך נשאר קטן
+// שבר מקונן בלוח, וגם שבר במעריך: \dfrac
 for (const [inp, want] of [[String.raw`\frac{\frac{4n^3}{n^3}+1}{8}`, String.raw`\frac{\dfrac{4n^3}{n^3}+1}{8}`],
-  [String.raw`e^{\frac1n}\cdot\frac{a}{b}`, String.raw`e^{\frac1n}\cdot\frac{a}{b}`], [String.raw`\frac1{\k{x}{\frac{2}{3}}}`, String.raw`\frac1{\k{x}{\dfrac{2}{3}}}`],
-  [String.raw`\frac{2^{\frac{1}{2}}}{3}`, String.raw`\frac{2^{\frac{1}{2}}}{3}`]])
+  [String.raw`e^{\frac1n}\cdot\frac{a}{b}`, String.raw`e^{\dfrac1n}\cdot\frac{a}{b}`], [String.raw`\frac1{\k{x}{\frac{2}{3}}}`, String.raw`\frac1{\k{x}{\dfrac{2}{3}}}`],
+  [String.raw`\frac{2^{\frac{1}{2}}}{3}`, String.raw`\frac{2^{\dfrac{1}{2}}}{3}`]])
   nestFrac(inp) === want ? good() : bad(`nestFrac(${inp}) = ${nestFrac(inp)}`);
 
 console.log(`\n${ok} בדיקות עברו, ${fail} נכשלו`);
