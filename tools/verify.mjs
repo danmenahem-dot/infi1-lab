@@ -17,7 +17,7 @@ import { TOOL_ITEMS, EPS_SEQS } from '../js/data/seq-trainer.js';
 import { DEF_BOARDS } from '../js/data/def-boards.js';
 import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { KINDS } from '../js/kinds.js';
-import { boardFrames, inkPlan } from '../js/board-flow.js';
+import { boardFrames, inkPlan, nestFrac } from '../js/board-flow.js';
 import { auditBoard, INK_BANKS } from './ink-audit.mjs';
 import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
@@ -521,6 +521,12 @@ for (const [inp, cur, st, want] of cases) {
   const r = await checkStep(inp, cur, st, v);
   r.status === want ? good() : bad(`checkStep(${inp}) = ${r.status}, ציפיתי ${want}`);
 }
+
+// שבר מקונן בלוח: הפנימי ב־\dfrac, שבר במעריך נשאר קטן
+for (const [inp, want] of [[String.raw`\frac{\frac{4n^3}{n^3}+1}{8}`, String.raw`\frac{\dfrac{4n^3}{n^3}+1}{8}`],
+  [String.raw`e^{\frac1n}\cdot\frac{a}{b}`, String.raw`e^{\frac1n}\cdot\frac{a}{b}`], [String.raw`\frac1{\k{x}{\frac{2}{3}}}`, String.raw`\frac1{\k{x}{\dfrac{2}{3}}}`],
+  [String.raw`\frac{2^{\frac{1}{2}}}{3}`, String.raw`\frac{2^{\frac{1}{2}}}{3}`]])
+  nestFrac(inp) === want ? good() : bad(`nestFrac(${inp}) = ${nestFrac(inp)}`);
 
 console.log(`\n${ok} בדיקות עברו, ${fail} נכשלו`);
 process.exit(fail ? 1 : 0);

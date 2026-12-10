@@ -4,7 +4,7 @@
 import { h, s, tex, richTask as rich, plain, feedback, store, logMistake } from './ui.js';
 import { getStroke } from '../vendor/perfect-freehand/perfect-freehand.mjs';
 import { checkStep } from './checker.js';
-import { boardFrames, inkPlan, inkRows } from './board-flow.js';
+import { boardFrames, inkPlan, inkRows, nestFrac } from './board-flow.js';
 
 import { KINDS } from './kinds.js';
 export { KINDS };
@@ -90,7 +90,7 @@ export function liveBoard(ex) {
     const targetedTrap = frame.type === 'trap' && inkPlan(frame).length;
     return h('div', { class: `bl frame-${frame.type}${wide ? ' math-wide' : ''}${targetedTrap ? ' targeted-trap' : ''}`, 'data-i': i, 'data-step': frame.step },
       frame.type === 'trap' ? h('strong', { class: 'trap-heading' }, 'דוגמה שגויה') : null,
-      h('div', { class: frame.type === 'detail' ? 'math eq' : 'math', html: tex(frame.tex, true) }), explFor(frame));
+      h('div', { class: frame.type === 'detail' ? 'math eq' : 'math', html: tex(nestFrac(frame.tex), true) }), explFor(frame));
   }
 
   /* ---------- סימוני עט ---------- */

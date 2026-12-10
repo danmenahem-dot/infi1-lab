@@ -14,6 +14,8 @@ import * as continuity from './pages/continuity.js';
 import * as derivatives from './pages/derivatives.js';
 import * as theorems from './pages/theorems.js';
 import * as investigation from './pages/investigation.js';
+import * as proofs from './pages/proofs.js';
+import * as exam from './pages/exam.js';
 import { FOUNDATIONS } from './data/found-boards.js';
 import { SEQUENCE_BOARDS } from './data/sequence-boards.js';
 import { LIMIT_BANK } from './data/seq-limits.js';
@@ -116,8 +118,8 @@ function route() {
   else if (id === 'alg' && a === 'fractions') title = frac.page(app, b, c);
   else if (id === 'alg' && a === 'skills') title = skills.page(app, b, c);
   else if (id === 'alg') { algZone(); title = 'אלגברה'; }
-  else if (id === 'proofs') { soon('הוכחות', 'אזור ההוכחות ייבנה בשלבים הבאים: מה נתון, מה רוצים, האינטואיציה, איך מגלים את האסטרטגיה, ההוכחה הפורמלית ולמה כל מעבר תקף.'); title = 'הוכחות'; }
-  else if (id === 'exam') { soon('מבחן', 'סימולציות מבחן מקוריות ייבנו בשלבים הבאים. הן יסומנו כמבחני אימון, ולא כבחינות רשמיות.'); title = 'מבחן'; }
+  else if (id === 'proofs') title = proofs.page(app);
+  else if (id === 'exam') title = exam.page(app);
   else if (id === 'mistakes') { mistakes(); title = 'טעויות'; }
   else { home(); }
   crumbs.textContent = title;

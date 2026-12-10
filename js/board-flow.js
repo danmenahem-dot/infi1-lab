@@ -29,3 +29,26 @@ export function inkRows(frames, i, where) {
     (frame.type === 'main' || frame.type === 'start'));
   return [...new Set([previous, ...detail, main])].filter(index => index >= 0);
 }
+
+// שבר בתוך מונה או מכנה של שבר נכתב ב־\dfrac, כדי שלא יוקטן בלוח. שבר בתוך מעריך או אינדקס נשאר קטן.
+export function nestFrac(t) {
+  const ctx = [], saved = [], out = [];   // ctx: לכל סוגר פתוח, 'f' (ארגומנט של שבר), 's' (מעריך/אינדקס) או null
+  let pendingFrac = 0, pendingScript = false;
+  const inFrac = () => { for (let k = ctx.length - 1; k >= 0; k--) if (ctx[k]) return ctx[k] === 'f'; return false; };
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === '\\') {
+      const m = /^\\([a-zA-Z]+|.)/.exec(t.slice(i)); let cmd = m[0];
+      const isFrac = /^\\[dt]?frac$/.test(cmd);
+      if (pendingFrac) pendingFrac--;              // פקודה כארגומנט בודד של שבר
+      if (isFrac) { if (cmd === '\\frac' && inFrac()) cmd = '\\dfrac'; pendingFrac = 2; }
+      out.push(cmd); i += m[0].length - 1; continue;
+    }
+    if (c === '^' || c === '_') { pendingScript = true; out.push(c); continue; }
+    if (c === '{') { ctx.push(pendingFrac ? 'f' : pendingScript ? 's' : null); saved.push(pendingFrac ? pendingFrac - 1 : 0); pendingFrac = 0; pendingScript = false; out.push(c); continue; }
+    if (c === '}') { ctx.pop(); pendingFrac = saved.pop() ?? 0; out.push(c); continue; }
+    if (!/\s/.test(c)) { if (pendingFrac) pendingFrac--; pendingScript = false; }
+    out.push(c);
+  }
+  return out.join('');
+}

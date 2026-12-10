@@ -153,3 +153,6 @@ table.sg{border-collapse:collapse;margin:8px auto;direction:ltr;font-family:var(
 table.sg th,table.sg td{border:1px solid var(--line);padding:4px 12px;text-align:center}
 table.sg th{background:var(--raise);font-weight:600}
 table.sg .pos{color:var(--ok)}table.sg .neg{color:var(--bad)}
+/* נוסחה בתא טבלה לא נשברת באמצע; הטבלה נגללת בתוך tb-wrap במסך צר */
+table.tb .katex{white-space:nowrap}
+@media(max-width:600px){table.tb{font-size:.92rem}table.tb th,table.tb td{padding:5px 6px}}

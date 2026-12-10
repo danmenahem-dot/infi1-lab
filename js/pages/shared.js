@@ -6,14 +6,20 @@ const clampIdx = (arg, n) => Math.max(0, Math.min(n - 1, (parseInt(arg, 10) || 1
 
 export function boardPage(list, base, arg, intro) {
   const i = clampIdx(arg, list.length), ex = list[i];
+  // סט התרגילים מוצג לפי רמות קושי עולות; מספר התרגיל והקישור נשארים לפי סדר הבנק
+  const order = list.map((_, k) => k).sort((a, b) => (list[a].level ?? 0) - (list[b].level ?? 0) || a - b);
+  const levels = [...new Set(order.map(k => list[k].level))];
+  const next = order[order.indexOf(i) + 1];
+  const btn = k => h('a', { class: 'btn small', href: `${base}/${k + 1}`, 'aria-current': k === i ? 'page' : null, style: k === i ? { borderColor: 'var(--acc)' } : null, title: list[k].title }, String(k + 1));
   return h('div', {},
-    h('div', { class: 'row' }, list.map((x, k) => h('a', { class: 'btn small', href: `${base}/${k + 1}`, style: k === i ? { borderColor: 'var(--acc)' } : null, title: x.title }, `${k + 1} · רמה ${x.level}`))),
+    h('div', { class: 'levels' }, levels.map(lv => h('div', { class: 'row' },
+      h('span', { class: 'note' }, lv == null ? 'תרגילים' : `רמה ${lv}:`), order.filter(k => list[k].level === lv).map(btn)))),
     h('div', { class: 'sheet' },
       h('div', { class: 'note' }, `${ex.title} · רמה ${ex.level} מתוך 5`),
       h('span', { class: 'qnum' }, `תרגיל ${i + 1}.`), h('span', { class: 'task', html: richTask(ex.task) })),
     R(intro, 'p', { class: 'note' }),
     liveBoard(ex),
-    h('div', { class: 'row' }, i < list.length - 1 ? h('a', { class: 'btn primary', href: `${base}/${i + 2}` }, 'לתרגיל הבא') : null));
+    h('div', { class: 'row' }, next != null ? h('a', { class: 'btn primary', href: `${base}/${next + 1}` }, 'לתרגיל הבא') : null));
 }
 
 export function whichPage(items, base, arg) {
