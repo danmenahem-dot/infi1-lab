@@ -1,25 +1,33 @@
 /* רכיבי עמוד משותפים לכל היחידות: דף תרגילים עם לוח חי, ומאמן "איזה כלי?". */
 import { h, R, M, rich, richTask, feedback } from '../ui.js';
 import { liveBoard } from '../board.js';
+import { chalkBoard } from '../chalk.js';
+import { CHALK_EXTRA } from '../data/chalk-extra.js';
 
 const clampIdx = (arg, n) => Math.max(0, Math.min(n - 1, (parseInt(arg, 10) || 1) - 1));
 
-export function boardPage(list, base, arg, intro) {
-  const i = clampIdx(arg, list.length), ex = list[i];
+// שני מצבים לאותו סט: הלוח המלמד (#/…/board/5) ופתרון חי על לוח גיר (#/…/board/c5), בלי הסבר.
+export function boardPage(bank, base, arg, intro) {
+  const chalk = /^c/.test(arg || '');
+  const list = chalk ? [...bank, ...(CHALK_EXTRA[base] || [])] : bank;
+  const i = clampIdx(chalk ? arg.slice(1) : arg, list.length), ex = list[i], pre = chalk ? 'c' : '';
   // סט התרגילים מוצג לפי רמות קושי עולות; מספר התרגיל והקישור נשארים לפי סדר הבנק
   const order = list.map((_, k) => k).sort((a, b) => (list[a].level ?? 0) - (list[b].level ?? 0) || a - b);
   const levels = [...new Set(order.map(k => list[k].level))];
   const next = order[order.indexOf(i) + 1];
-  const btn = k => h('a', { class: 'btn small', href: `${base}/${k + 1}`, 'aria-current': k === i ? 'page' : null, style: k === i ? { borderColor: 'var(--acc)' } : null, title: list[k].title }, String(k + 1));
+  const btn = k => h('a', { class: 'btn small', href: `${base}/${pre}${k + 1}`, 'aria-current': k === i ? 'page' : null, style: k === i ? { borderColor: 'var(--acc)' } : null, title: list[k].title }, String(k + 1));
+  const mode = (on, href, label) => h('a', { class: on ? 'btn small primary' : 'btn small', href, 'aria-current': on ? 'page' : null }, label);
   return h('div', {},
+    h('div', { class: 'row', role: 'group', 'aria-label': 'מצב' },
+      mode(!chalk, `${base}/${i < bank.length ? i + 1 : 1}`, 'לוח מלמד'), mode(chalk, `${base}/c${i + 1}`, 'פתרון חי')),
     h('div', { class: 'levels' }, levels.map(lv => h('div', { class: 'row' },
       h('span', { class: 'note' }, lv == null ? 'תרגילים' : `רמה ${lv}:`), order.filter(k => list[k].level === lv).map(btn)))),
     h('div', { class: 'sheet' },
       h('div', { class: 'note' }, `${ex.title} · רמה ${ex.level} מתוך 5`),
       h('span', { class: 'qnum' }, `תרגיל ${i + 1}.`), h('span', { class: 'task', html: richTask(ex.task) })),
-    R(intro, 'p', { class: 'note' }),
-    liveBoard(ex),
-    h('div', { class: 'row' }, next != null ? h('a', { class: 'btn primary', href: `${base}/${next + 1}` }, 'לתרגיל הבא') : null));
+    chalk ? null : R(intro, 'p', { class: 'note' }),
+    chalk ? chalkBoard(ex) : liveBoard(ex),
+    h('div', { class: 'row' }, next != null ? h('a', { class: 'btn primary', href: `${base}/${pre}${next + 1}` }, 'לתרגיל הבא') : null));
 }
 
 export function whichPage(items, base, arg) {

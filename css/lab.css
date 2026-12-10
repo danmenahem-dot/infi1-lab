@@ -156,3 +156,21 @@ table.sg .pos{color:var(--ok)}table.sg .neg{color:var(--bad)}
 /* נוסחה בתא טבלה לא נשברת באמצע; הטבלה נגללת בתוך tb-wrap במסך צר */
 table.tb .katex{white-space:nowrap}
 @media(max-width:600px){table.tb{font-size:.92rem}table.tb th,table.tb td{padding:5px 6px}}
+/* פתרון חי: לוח גיר (js/chalk.js). צבעי הלוח קבועים בבהיר ובכהה, כמו לוח אמיתי */
+.chalk{position:relative;background:radial-gradient(ellipse at 30% 20%,#2a4b3a 0,transparent 60%),radial-gradient(ellipse at 80% 90%,#24412f 0,transparent 55%) #1e3a2c;border:10px solid #7a5232;border-radius:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.45);color:#f4f1e6;padding:16px clamp(10px,3vw,26px) 22px;min-height:260px;margin:12px 0}
+.chalk .tray{position:absolute;bottom:-10px;left:8%;right:8%;height:6px;background:#5e3d22;border-radius:3px}
+.chalk-row{margin:4px 0 10px}
+.chalk-note{display:flex;align-items:center;gap:6px;font:700 1.05rem/1.1 "Segoe Print","Comic Sans MS",var(--font,inherit);color:#ffe680;opacity:0;min-height:28px}
+.chalk-note svg{width:22px;height:26px;flex:none}
+.chalk-note path{fill:none;stroke:#ffe680;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.chalk-ln{position:relative;direction:ltr;text-align:left;overflow-x:auto;overflow-y:hidden;padding:4px 2px}
+.chalk-wr{display:inline-block;position:relative;font-size:clamp(17px,2.4vw,23px);text-shadow:0 0 1px rgba(255,255,255,.45);padding:8px 2px;clip-path:inset(-20% 100% -20% 0)}
+.chalk-wr .katex{color:#f4f1e6}
+.chalk-tip{position:absolute;top:50%;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;opacity:0;left:0}
+.chalk .hl{border-radius:4px;padding:0 1px}
+.chalk .xo{position:relative;display:inline-block}
+.chalk .tz{color:#ffe680;opacity:0;display:inline-block}
+.chalk .ans{display:inline-block;color:#9ef0b8}
+.chalk .strike{position:absolute;left:-10%;right:-10%;top:50%;height:2.5px;margin-top:-1px;background:#ff8a8a;border-radius:2px;transform-origin:left center;transform:rotate(-24deg) scaleX(0);pointer-events:none}
+.chalk-done{font:700 1.2rem/1.2 "Segoe Print","Comic Sans MS",inherit;color:#9ef0b8;opacity:0;margin-top:6px}
+.chalk-ctl .btn[aria-pressed=true]{border-color:var(--acc);background:var(--raise)}

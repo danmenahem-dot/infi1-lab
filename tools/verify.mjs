@@ -19,6 +19,8 @@ import { DEF_ITEMS } from '../js/data/def-trainer.js';
 import { KINDS } from '../js/kinds.js';
 import { boardFrames, inkPlan, nestFrac } from '../js/board-flow.js';
 import { auditBoard, INK_BANKS } from './ink-audit.mjs';
+import { chalkRows, applyChalk, CHALK_MACROS } from '../js/chalk-rows.js';
+import { CHALK_EXTRA, CHALK_CHECKS } from '../js/data/chalk-extra.js';
 import { NEEDS } from '../js/kinds-needs.js';
 import { FN_DOMAIN } from '../js/data/fn-domain-boards.js';
 import { FN_IMAGE } from '../js/data/fn-image-boards.js';
@@ -520,6 +522,23 @@ for (const [inp, cur, st, want] of cases) {
   const v = cases.indexOf(cases.find(c => c[0] === inp)) >= 6 ? (inp.includes('x') ? FRACTIONS[1].v : undefined) : conjugate.v;
   const r = await checkStep(inp, cur, st, v);
   r.status === want ? good() : bad(`checkStep(${inp}) = ${r.status}, ציפיתי ${want}`);
+}
+
+// פתרון חי (לוח גיר): כל שורה בכל יחידה עוברת KaTeX עם מאקרו הגיר, יש לפחות שורה אחת אחרי ההתחלה,
+// ותרגילי הגיר הישירים נבדקים מספרית ליד הנקודה
+{
+  const KC = { throwOnError: true, strict: 'ignore', trust: true, macros: CHALK_MACROS };
+  for (const [unit, bank] of Object.entries(INK_BANKS)) for (const ex of bank) {
+    const rows = chalkRows(ex);
+    rows.length > 1 ? good() : bad(`פתרון חי ${unit}/${ex.id}: אין שורות`);
+    for (const [, t] of rows) { try { katex.renderToString('\\displaystyle ' + t, { ...KC, macros: { ...CHALK_MACROS } }); good(); } catch (e) { bad(`פתרון חי ${unit}/${ex.id}: ${e.message.slice(0, 80)}`); } }
+  }
+  for (const list of Object.values(CHALK_EXTRA)) for (const ex of list) for (const [, t] of ex.rows) {
+    try { katex.renderToString('\\displaystyle ' + t, { ...KC, macros: { ...CHALK_MACROS } }); good(); } catch (e) { bad(`פתרון חי ${ex.id}: ${e.message.slice(0, 80)}`); }
+  }
+  for (const [id, f, a, want] of CHALK_CHECKS)
+    [1e-3, -1e-3, 1e-4].every(dx => Math.abs(f(a + dx) - want) < 1e-2) ? good() : bad(`פתרון חי ${id}: הגבול אינו ${want}`);
+  applyChalk(String.raw`\frac{\k{a}{n^2}}{\k{b}{\op{x}{n^2}}}`, { a: 'xo', b: 'xo' }) === String.raw`\frac{\xo{n^2}}{\xo{{n^2}}}` ? good() : bad('applyChalk');
 }
 
 // שבר מקונן בלוח: הפנימי ב־\dfrac, שבר במעריך נשאר קטן
