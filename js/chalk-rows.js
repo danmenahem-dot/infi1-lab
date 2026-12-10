@@ -60,6 +60,14 @@ export function chalkRows(ex) {
       if (bodyOf(f.tex, key) === '0' && before && before !== '0') put(j, key, 'tz');
     }
   });
-  return frames.map((f, i) => [f.type === 'main' ? KINDS[f.kind] || '' : '', nestFrac(applyChalk(f.tex, eff[i]))]);
+  return frames.map((f, i) => [noteOf(f), nestFrac(applyChalk(f.tex, eff[i]))]);
+}
+
+// הערת גיר קצרה: שם הפעולה בשורה ראשית; בשורת עזר הכלל הקצר שלה מהלוח המלמד, ואם הוא ארוך או עם נוסחה, ״חישוב עזר״
+function noteOf(f) {
+  if (f.type === 'main') return KINDS[f.kind] || '';
+  if (f.type !== 'detail') return '';
+  const rule = String(f.data?.rule || '').trim().replace(/[.:]$/, '');
+  return rule && rule.length <= 32 && !/[\\<]/.test(rule) ? rule : 'חישוב עזר';
 }
 
